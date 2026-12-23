@@ -1,15 +1,13 @@
 {% extends "base.html" %}
 {% from "workspace/icons.html" import icon, tool_icons %}
-{% set migrated = tool.id in ["pdf_merge","pdf_split","pdf_watermark","pdf_rotate","pdf_compress","pdf_protect","pdf_to_word","image_to_pdf","word_to_pdf","image_compress","image_convert","qr_gen","fcst_merge","invoice_printer","reimbursement","json_formatter","timestamp","base64","url_codec","uuid_gen","hash_calc","regex_tester","sql_formatter"] %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
-{% if migrated %}<link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />{% endif %}
+<link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />
 {% if tool.id in ['fcst_merge','invoice_printer','reimbursement'] %}
 <link rel="stylesheet" href="{{ 'css/tool-business.css'|static_url }}" />
 {% endif %}
 {% endblock %}
 {% block content %}
-{% if migrated %}
 {% set entry = catalog|selectattr('id','equalto',tool.id)|first %}
 {% set group = entry.category if entry else 'other' %}
 {% set compact = group in ['pdf', 'image'] %}
@@ -53,72 +51,11 @@
     {% endif %}
   </div>
 </article>
-{% else %}
-<div class="d-flex align-items-center gap-2 mb-3">
-  <a href="/" class="btn btn-link p-0 text-muted text-decoration-none">
-    <i class="bi bi-arrow-left"></i> 工具库
-  </a>
-  <span class="text-muted">/</span>
-  <span class="text-muted">{{ tool.name }}</span>
-</div>
-
-<div class="row g-4">
-  <div class="{% if tool.id == 'invoice_printer' %}col-12{% else %}col-lg-8{% endif %}">
-    <div class="card border-0 shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h3 d-flex align-items-center gap-2">
-          <span class="tool-icon" style="background: {{ tool.color }}1a; color: {{ tool.color }};">
-            <i class="bi {{ tool.icon }}"></i>
-          </span>
-          {{ tool.name }}
-        </h1>
-        {% include body_template ignore missing %}
-      </div>
-    </div>
-  </div>
-  {% if tool.id != 'invoice_printer' %}
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm mb-3">
-      <div class="card-body">
-        <h6 class="text-muted text-uppercase small">本次可用次数</h6>
-        <div class="display-6 fw-bold">
-          {% if current_user.is_authenticated and is_admin %}
-            ∞
-          {% else %}
-            {{ remaining }}
-          {% endif %}
-        </div>
-        <p class="small text-muted mb-0">
-          {% if current_user.is_authenticated and is_admin %}
-            不限次数
-          {% elif current_user.is_authenticated %}
-            每日 {{ config.DAILY_FREE_LIMIT }} 次，失败不扣次数。
-          {% else %}
-            每日 {{ config.ANON_FREE_LIMIT }} 次试用，更多使用请<a href="{{ url_for('auth.register') }}">注册</a>。
-          {% endif %}
-        </p>
-      </div>
-    </div>
-    {% if tool.id in ['pdf_merge', 'pdf_split', 'pdf_rotate', 'pdf_protect', 'pdf_compress', 'pdf_watermark', 'pdf_to_word', 'word_to_pdf', 'image_to_pdf', 'image_convert', 'image_compress', 'zip_extractor', 'fcst_merge', 'reimbursement'] %}
-    <details class="card border-0 shadow-sm">
-      <summary class="card-body small text-muted">文件与隐私</summary>
-      <div class="px-3 pb-3 small text-muted">
-        {% if tool.id == 'reimbursement' %}
-        发票原件随记录保留，删除记录时一并删除。
-        {% else %}
-        单文件最大 {{ config.MAX_UPLOAD_MB }} MB。临时文件按清理策略自动删除。
-        {% endif %}
-      </div>
-    </details>
-    {% endif %}
-  </div>
-  {% endif %}
-</div>
-{% endif %}
 {% endblock %}
 {% block scripts_extra %}
-{% if migrated %}<script src="{{ 'js/tool-page.js'|static_url }}"></script>{% endif %}
-{% if tool.id in ["json_formatter","timestamp","base64","url_codec","uuid_gen","hash_calc","regex_tester","sql_formatter"] %}
+<script src="{{ 'js/tool-page.js'|static_url }}"></script>
+{% set entry = catalog|selectattr('id','equalto',tool.id)|first %}
+{% if entry and entry.category in ['developer','text'] %}
 <script src="{{ 'js/tool-editor.js'|static_url }}"></script>
 {% endif %}
 {% for js in (tool_js_list or []) %}<script src="{{ js|static_url }}&amp;ui=4"></script>{% endfor %}

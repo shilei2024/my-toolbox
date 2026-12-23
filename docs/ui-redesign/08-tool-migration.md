@@ -68,3 +68,43 @@ Chrome 157 在独立源码副本上使用本地授权账号、SQLite 和生成�
 | 哈希计算 | `/tools/hash-calc` | [前](phase-4/developer/before/hash_calc-1440-dark.webp) / [后](phase-4/developer/after/hash_calc-1440-dark.webp) | [前](phase-4/developer/before/hash_calc-390-light.webp) / [后](phase-4/developer/after/hash_calc-390-light.webp) |
 | 正则测试器 | `/tools/regex-tester` | [前](phase-4/developer/before/regex_tester-1440-dark.webp) / [后](phase-4/developer/after/regex_tester-1440-dark.webp) | [前](phase-4/developer/before/regex_tester-390-light.webp) / [后](phase-4/developer/after/regex_tester-390-light.webp) |
 | SQL 格式化 | `/tools/sql-formatter` | [前](phase-4/developer/before/sql_formatter-1440-dark.webp) / [后](phase-4/developer/after/sql_formatter-1440-dark.webp) | [前](phase-4/developer/before/sql_formatter-390-light.webp) / [后](phase-4/developer/after/sql_formatter-390-light.webp) |
+
+## [x] 5 · 文本工具
+
+5 页通过。Markdown 渲染标题，去重后得到 4 行，1 毫米转 0.1 厘米，颜色转换核对 `#119966` 以及页面实际色块 RGB，CSV 转 JSON 并下载 XLSX。逐页验证浏览时没有自动提交、成功复制与清空。修正手机预览按钮位置及色块被主题背景覆盖。
+
+| 工具 | 原路由 | 桌面深色 | 手机浅色 |
+|---|---|---|---|
+| Markdown 预览 | `/tools/markdown-preview` | [前](phase-4/text/before/markdown_preview-1440-dark.webp) / [后](phase-4/text/after/markdown_preview-1440-dark.webp) | [前](phase-4/text/before/markdown_preview-390-light.webp) / [后](phase-4/text/after/markdown_preview-390-light.webp) |
+| 文本去重 | `/tools/text-dedup` | [前](phase-4/text/before/text_dedup-1440-dark.webp) / [后](phase-4/text/after/text_dedup-1440-dark.webp) | [前](phase-4/text/before/text_dedup-390-light.webp) / [后](phase-4/text/after/text_dedup-390-light.webp) |
+| 单位换算 | `/tools/unit-convert` | [前](phase-4/text/before/unit_convert-1440-dark.webp) / [后](phase-4/text/after/unit_convert-1440-dark.webp) | [前](phase-4/text/before/unit_convert-390-light.webp) / [后](phase-4/text/after/unit_convert-390-light.webp) |
+| 颜色转换 | `/tools/color-convert` | [前](phase-4/text/before/color_convert-1440-dark.webp) / [后](phase-4/text/after/color_convert-1440-dark.webp) | [前](phase-4/text/before/color_convert-390-light.webp) / [后](phase-4/text/after/color_convert-390-light.webp) |
+| 数据格式转换 | `/tools/data-convert` | [前](phase-4/text/before/data_convert-1440-dark.webp) / [后](phase-4/text/after/data_convert-1440-dark.webp) | [前](phase-4/text/before/data_convert-390-light.webp) / [后](phase-4/text/after/data_convert-390-light.webp) |
+
+## 功能保护与验证
+
+- 已验收首页仍是工具库唯一入口。复用服务器可见目录、现有卡片、列表和固定工具，工具标题区按真实分类返回。手机逐类点击返回链接，确认仅显示目标分类卡片。旧地址 `/tools/zip-extractor` 打开发票工作台。未改动原工具注册表或权限。
+- Chrome 157 每页 4 组前后截图，合计 224 张。[本地对照页](phase-4/index.html)可切换设备、主题和工具。离线对照页已在 Chrome 逐张确认解码和实际像素尺寸。另对 28 页检查 768×1024，均返回 200，无页面级横向溢出，打开时未触发 POST。宽表仍允许在表格内部水平滚动。
+- 390×844 实测 PDF 合并。隔离账号自定义额度为 17，选取两份文件，模拟投放两份再移除两份，提交前未发 POST。处理成功后重新访问显示 16。额度由服务端渲染，页面停留期间不会推算或轮询。
+- 文件模板保留原始字段、格式约束、实际下载地址与分段列表。文件区可点击名称在新标签页本地预览受支持的 PDF 和图片。Word 和表格保留原生下载。服务端未提供任务百分比的请求显示处理中状态。发票提取沿用原队列进度。
+- 编辑器使用原生文本域和等宽字体，较宽屏幕支持并排输入与输出。共用清空、复制和非阻塞状态提示。Markdown 点击或 Ctrl+Enter 才请求现有清洗后的 HTML。SQL 点击美化或压缩才请求。保留原服务端用量规则。
+- 业务组件保留原分页、筛选、弹窗、审批和导出入口。对 FCST 使用原字段及统计 JSON，其他两页保留独立控制器和打印流程。
+
+### 自动回归
+
+在不含 .env 的源码副本、内存 SQLite、VERCEL=1、测试密钥下运行。无生产访问，不将包含内部路径的测试日志提交到仓库。
+
+| 验证 | 结果 |
+|---|---|
+| `python tests/run_tests.py` | 140/140，包括登录、额度、工具调用、下载、映射增删改查及导入导出 |
+| `python -m unittest tests.test_tool_pages tests.test_workspace_ui` | 6/6，含新增的公开目录、DOM ID、复制目标、表单字段、访客可见性及浏览不计次检查 |
+| 全量 unittest | 发现 467 项，396 项通过，71 项按原条件跳过，0 失败，0 错误 |
+| `python -m pip check` | 依赖一致 |
+| `node --check` | 6 个变更的静态 JS 文件全部通过 |
+| `git diff --check` | 通过 |
+
+主站没有独立 npm 构建、TS 或 Lint 任务。全量回归采用[原有发现范围](verification.md)，沿用 Phase 3 的 Windows 测试顺序，把两个真实临时 Git 仓库用例放在环境模拟测试之前。未删减发现的用例。未运行未修改的 Gallery 或生成服务构建。
+
+### 边界与发布
+
+本阶段不涉及真实支付、线上 OCR、云存储、真实发票、实体打印、真机 Safari 或跨系统登录。截图是 Chrome 模拟视口，业务初始空态来自本地新账号。未覆盖所有格式组合、失败重试与多角色完整矩阵。将来发布时需统一刷新静态资源版本，检查旧书签、可见性、上传失败、下载状态码、用量日志和手机打印，再按既有审批与回退流程操作。

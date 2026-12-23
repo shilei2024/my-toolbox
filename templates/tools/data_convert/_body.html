@@ -1,3 +1,4 @@
+{% from 'tools/_editor.html' import editors, copy, clear %}
 <p class="text-muted">CSV ↔ JSON ↔ Excel(.xlsx) ↔ TSV 数据格式互转。</p>
 
 <div class="row g-2 mb-3 align-items-end">
@@ -19,25 +20,14 @@
       <option value="xlsx">Excel (.xlsx)</option>
     </select>
   </div>
-  <div class="col-md-5">
-    <button id="convertBtn" class="btn btn-info w-100"><i class="bi bi-arrow-left-right"></i> 转换</button>
-  </div>
 </div>
 
-<div class="mb-3">
-  <textarea id="dataInput" class="form-control font-monospace" rows="10" placeholder="粘贴数据…">name,age,city
+{% call editors('data', '粘贴要转换的数据', 'name,age,city
 张三,25,北京
 李四,30,上海
-王五,28,深圳</textarea>
-</div>
-
-<div id="errorBox" class="alert alert-danger d-none"></div>
-
-<div class="mb-3">
-  <label class="form-label text-muted small">结果</label>
-  <textarea id="dataOutput" class="form-control font-monospace" rows="10" readonly style="background:#f8f9fa;"></textarea>
-</div>
-
+王五,28,深圳', 'errorBox') %}
+  <button id="convertBtn" class="btn btn-primary"><i class="bi bi-arrow-left-right"></i> 转换</button>
+{% endcall %}
 <div id="fileResult" class="d-none">
   <a id="downloadLink" class="btn btn-success btn-sm" download><i class="bi bi-download"></i> 下载文件</a>
 </div>
@@ -47,7 +37,12 @@
   const CSRF = document.querySelector('meta[name="csrf-token"]').content;
   document.getElementById('convertBtn').onclick = async function(){
     const text = document.getElementById('dataInput').value;
-    if(!text.trim()) return;
+    if(!text.trim()) {
+      const error = document.getElementById('errorBox');
+      error.textContent = '请先填写输入内容。';
+      error.classList.remove('d-none');
+      return;
+    }
     document.getElementById('errorBox').classList.add('d-none');
     document.getElementById('fileResult').classList.add('d-none');
     try {
@@ -71,7 +66,7 @@
         document.getElementById('errorBox').textContent = d.error;
         document.getElementById('errorBox').classList.remove('d-none');
       }
-    } catch(e){ document.getElementById('errorBox').textContent='请求失败: '+e; document.getElementById('errorBox').classList.remove('d-none'); }
+    } catch(e){ document.getElementById('errorBox').textContent='请求失败，请稍后重试。'; document.getElementById('errorBox').classList.remove('d-none'); }
   };
 })();
 </script>
