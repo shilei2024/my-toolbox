@@ -3,6 +3,8 @@ import { SiteHeaderGate } from "@/components/site-header";
 import { resolvePublicOrigin } from "@/lib/seo";
 import { mainSiteUrl } from "@/lib/site-links";
 import "./globals.css";
+import "./mavis.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   metadataBase: resolvePublicOrigin(),
