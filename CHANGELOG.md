@@ -1,5 +1,9 @@
 # Changelog
 
+## 未发布 · MAVIS 2.0 Phase 2 设计定稿 / 2026-12-23
+
+- 确认[方案 A 最终设计规范](docs/ui-redesign/06-design-system.md)，明确双主题与系统跟随、旧偏好兼容、可折叠左栏和顶部功能栏。更新路线图与验收清单，仅涉及文档。
+
 ## 未发布 · MAVIS 2.0 Phase 2 设计探索 / 2026-12-23
 
 - 归档[三套工作台原型、主题与截图](docs/ui-redesign/05-design-exploration.md)。仅供本地评审，未改动正式业务页面、接口或依赖。
