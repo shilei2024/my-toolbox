@@ -1,8 +1,10 @@
 # MAVIS 2.0 交接 · 2026-12-23
 
-先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)、[决策记录](decisions.md)和[迁移报告](08-tool-migration.md)。当前分支 `feature/mavis-ui-v2`，最后业务代码 `960f5b7eb5dde4e4334070d0acb43dd4ffb9c015`。**Phase 4 工具页已通过用户验收，下一阶段另行确认。**
+先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)、[决策记录](decisions.md)、[工具迁移](08-tool-migration.md)和[核心模块报告](09-core-modules.md)。当前分支 `feature/mavis-ui-v2`。**Phase 4 已验收，Phase 5 四批本地完成，待用户验收。** [离线截图](phase-5/index.html)可直接打开。
 
 ## 1. 换机恢复
+
+本次交接时远端为 `c5e7cb6`，Phase 4 验收记录 `68f3cf8` 及其后四批尚在本地。仅克隆远端无法获得这些改动。先核对原工作机 `git log -6 --oneline` 和远端差异，待同名分支同步后再按下方步骤换机。预期能看到前三批 `e312a42`、`3cf9071`、`d2640ad` 及第四批 `static/js/admin-users.js` 的提交。
 
 需 Git、可访问项目的 GitHub SSH 账号、Python 3.12 与 PowerShell。新电脑选择空的父目录执行以下命令。若已有工作副本，先用 `git status --short --branch` 检查。有本地修改时保留原目录，在另一个空目录克隆。
 
@@ -23,7 +25,7 @@ git log -6 --oneline
 
 ## 2. 本地启动
 
-在**新克隆、没有 .env 的项目根目录**和干净的 PowerShell 会话操作。不得携带生产凭据、数据库、上传或云服务配置。只需主站 Python 环境。首次准备执行下列命令，已有可用虚拟环境可跳过安装。
+在**新克隆、没有 .env 的项目根目录**和干净的 PowerShell 会话操作。不得携带生产凭据、数据库、上传或云服务配置。以下命令只启动主站。Gallery 需单独准备 Node 环境，见[验证命令](verification.md)。两端均用无 .env 的隔离副本，使用模拟会话和本地上游，禁止指向生产服务。首次准备执行下列命令，已有可用虚拟环境可跳过安装。
 
 ```powershell
 py -3.12 -m venv .venv
@@ -92,6 +94,8 @@ raise SystemExit(not result.wasSuccessful())
 "@ | & $py -B -
 ```
 
+Phase 5 四批检查、截图、模拟场景及跳过项见[核心模块报告](09-core-modules.md)。下表为 Phase 4 历史记录。
+
 | 范围 | 实际证据与限制 |
 |---|---|
 | 首次交接 | 从 960f5b7 归档导出无 .env 副本。pip check 通过，定向 11/11，主站冒烟 140/140。未再次运行全部浏览器及全量套件 |
@@ -109,7 +113,7 @@ Python 3.12.14 与 Git for Windows 2.55.0 下，默认顺序发现 467 项，394
 
 ## 4. 下一次会话
 
-1. 复核 Git 状态和[当前进度](00-progress.md)。五批工具页的用户验收已完成，保留[截图对照](phase-4/index.html)与[保护清单](feature-checklist.md)作为回归依据。等待用户确认后续范围，不自动启动账号、公共页或 Phase 5。
+1. 复核 Git 状态和[当前进度](00-progress.md)。逐批核对[核心模块截图](phase-5/index.html)与[测试边界](09-core-modules.md)，记录用户验收结论。保留[工具页对照](phase-4/index.html)和[保护清单](feature-checklist.md)，不自动进入下一阶段。
 2. 若需修改，先记录问题页面、身份、主题、视口和复现输入。公共外壳见 `templates/base.html`、`templates/workspace/`、`static/css/mavis.css`。工具入口见 `tools_config.yaml`、`templates/tools_base.html` 和 `templates/tools/<id>/_body.html`。文件及编辑宏为 `_files.html`、`_editor.html`。脚本和样式见 `static/js/tool-*.js`、`static/js/result.js`、`static/css/tool-*.css`。
 3. 对受影响流程跑测试并更新前后截图。发布评审前按[验证命令](verification.md)补齐独立服务、数据库、权限及设备验证。记录跳过原因，复核缓存版本、下载和用量，按原发布流程准备回退。
 4. 每批只提交已核实路径，按[贡献指南](../../CONTRIBUTING.md)同步同名功能分支。后续 PR 的目标是 develop，另待用户指令。禁止擅自合并或生产部署。

@@ -1,8 +1,10 @@
 # MAVIS 2.0 全站 UI/UX 重构进度
 
-**Phase 3 已通过用户视觉验收。Phase 4 的 28 个站内工具页已通过用户验收，下一阶段另行确认。** 未合并或部署。
+**Phase 3 已通过用户视觉验收。Phase 4 的 28 个站内工具页已通过用户验收。Phase 5 四批本地开发完成，待用户验收。** 未合并或部署。
 
 [当前进度](00-progress.md) · [换机交接与待验证项](11-handover.md)
+
+[09 核心模块改动与测试报告](09-core-modules.md) · [20 张截图离线查看](phase-5/index.html)
 
 [08 工具迁移清单与测试报告](08-tool-migration.md) · [224 张截图交互对照](phase-4/index.html)
 

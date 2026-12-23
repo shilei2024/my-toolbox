@@ -1,8 +1,12 @@
 # Changelog
 
+## 未发布 · MAVIS 2.0 Phase 5 核心业务模块 / 2026-12-23
+
+- [四批改动与测试](docs/ui-redesign/09-core-modules.md)覆盖 AI 创作台、作品画廊、客户项目、账户与统一后台。沿用原入口、服务端权限、任务和积分契约。[20 张隔离环境截图](docs/ui-redesign/phase-5/index.html)已归档，待用户验收。
+
 ## 未发布 · MAVIS 2.0 Phase 4 工具页 / 2026-12-23
 
-- [五批共 28 个站内工具页](docs/ui-redesign/08-tool-migration.md)沿用已确认的工作台和双主题，保留原路由、授权、服务端计次与下载流程。SQL 和 Markdown 示例改为手动执行。工具页已通过用户验收，下一阶段另行确认。
+- [五批共 28 个站内工具页](docs/ui-redesign/08-tool-migration.md)沿用已确认的工作台和双主题，保留原路由、授权、服务端计次与下载流程。SQL 和 Markdown 示例改为手动执行。工具页已通过用户验收。
 
 ## 未发布 · MAVIS 2.0 Phase 3 主站工作台 / 2026-12-23
 

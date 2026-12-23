@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [architecture](architecture/README.md) | 系统边界、模块设计、数据模型和架构图 | 架构师、开发者 |
 | [product](product/README.md) | 产品需求、范围、角色、业务规则和验收标准 | 产品、业务、设计、开发与测试 |
-| [MAVIS 2.0](ui-redesign/README.md) | [设计规范](ui-redesign/06-design-system.md)、[主站工作台与验证](ui-redesign/07-app-shell.md)、[工具迁移与验证](ui-redesign/08-tool-migration.md)、全站 UI/UX 进度、基线和功能保护 | 产品、设计、开发与测试 |
+| [MAVIS 2.0](ui-redesign/README.md) | [设计规范](ui-redesign/06-design-system.md)、[主站工作台与验证](ui-redesign/07-app-shell.md)、[工具迁移与验证](ui-redesign/08-tool-migration.md)、[核心模块与回归](ui-redesign/09-core-modules.md)、全站 UI/UX 进度、基线和功能保护 | 产品、设计、开发与测试 |
 | [deployment](deployment/README.md) | 从准备环境到发布、验证和回滚的小白教程 | 首次部署人员 |
 | [operations](operations/README.md) | 日常巡检、真实部署验证、备份恢复和事件响应 | 运维人员 |
 | [api](api/README.md) | 对外 BFF、内部服务 API 及鉴权边界 | 前后端开发者 |

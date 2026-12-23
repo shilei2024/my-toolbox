@@ -19,8 +19,11 @@
   <link href="{{ 'css/style.css'|static_url }}" rel="stylesheet" />
   <link href="{{ 'css/mavis.css'|static_url }}" rel="stylesheet" />
   {% if request.endpoint == 'home' %}<link href="{{ 'css/workspace.css'|static_url }}" rel="stylesheet" />{% endif %}
-  {% if request.blueprint == 'customer_projects' %}
+  {% if request.blueprint in ('customer_projects','admin','auth','account_security') %}
   <link href="{{ 'css/mavis-forms.css'|static_url }}" rel="stylesheet" />
+  {% endif %}
+  {% if request.blueprint in ('admin','auth','account_security') %}
+  <link href="{{ 'css/mavis-account.css'|static_url }}" rel="stylesheet" />
   {% endif %}
   {% block head_extra %}{% endblock %}
 </head>
@@ -50,7 +53,7 @@
     {% if messages %}
       <div class="mb-3">
         {% for category, message in messages %}
-          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="{{ 'alert' if category in ('danger','error','warning') else 'status' }}">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
           </div>

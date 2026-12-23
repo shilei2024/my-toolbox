@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% block title %}后台 — {{ site_name }}{% endblock %}
 {% block content %}
-<div class="row g-4">
-  <div class="col-md-3">
-    <div class="list-group shadow-sm">
+<section class="mv-admin">
+  <nav class="mv-admin-nav" aria-label="统一后台导航">
       <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
         <i class="bi bi-speedometer2"></i> 仪表盘
       </a>
@@ -28,10 +27,9 @@
       <a href="{{ url_for('admin.customer_projects_settings') }}" class="list-group-item list-group-item-action {% if request.endpoint and request.endpoint.startswith('admin.customer_projects') %}active{% endif %}">
         <i class="bi bi-kanban"></i> 客户项目
       </a>
-    </div>
-  </div>
-  <div class="col-md-9">
+  </nav>
+  <div class="mv-admin-content">
     {% block admin_content %}{% endblock %}
   </div>
-</div>
+</section>
 {% endblock %}

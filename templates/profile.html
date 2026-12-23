@@ -2,29 +2,25 @@
 {% block title %}个人资料 - {{ site_name }}{% endblock %}
 {% block description %}设置你的昵称，主站、画廊与作品署名都会使用它。{% endblock %}
 
-{% block head_extra %}
-<style>
-  .profile-card { max-width: 560px; margin: 0 auto; }
-  .profile-card .form-label { font-weight: 600; }
-  .profile-note { color: #6c757d; font-size: 0.9rem; }
-</style>
-{% endblock %}
 
 {% block content %}
 <div class="profile-card">
-  <h1 class="mb-3">个人资料</h1>
-  <a href="{{ url_for('account_security.security') }}" class="btn btn-outline-primary mb-3">账号安全</a>
-  <p class="profile-note">
-    昵称会显示在主站、AI 画廊和你的作品署名上；未设置昵称时，使用注册账号（邮箱）显示。
-  </p>
-  <form method="post" action="{{ url_for('auth.profile_update') }}" class="card card-body shadow-sm border-0 mt-3">
+  <header><h1>个人资料</h1><a href="{{ url_for('account_security.security') }}">账号安全</a></header>
+  <article class="card card-body">
+    <h2 class="h5">使用额度</h2>
+    <div class="mv-quota"><div><strong>工具使用次数</strong><small>{{ '不限次数' if is_admin or user.plan in ('member','vip','pro') else '各工具分别计次，可在工具库查看今日剩余次数。' }}</small></div><a href="/#tool-library">查看工具库</a></div>
+    {% if gallery_origin %}<div class="mv-quota"><div><strong>AI 创作积分</strong><small>查看免费和会员积分、预占与流水。</small></div><a href="{{ gallery_origin }}/billing">积分与账单</a></div>{% endif %}
+  </article>
+  <form method="post" action="{{ url_for('auth.profile_update') }}" class="card card-body mt-3">
+    <h2 class="h5">公开名称</h2>
+    <p class="profile-note">昵称会显示在主站、画廊和作品署名上。未设置昵称时将显示注册邮箱。</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <div class="mb-3">
       <label class="form-label" for="nickname">昵称</label>
       <input class="form-control" type="text" id="nickname" name="nickname" maxlength="80"
              value="{{ user.nickname or '' }}" placeholder="例如：Mavis" />
     </div>
-    <div class="d-flex align-items-center gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-3">
       <button class="btn btn-primary" type="submit">保存昵称</button>
       <span class="text-muted small">当前显示：<strong>{{ user.display_name }}</strong></span>
     </div>

@@ -88,6 +88,7 @@
   {% call ui.dialog('mv-account','用户账户') %}
     <div class="mv-account-name"><strong>{{ current_user.display_name }}</strong><small>{{ current_user.email }}</small></div>
     {{ link(url_for('auth.profile'),'user','个人资料 / 昵称') }}
+    {{ link('/#tool-library','grid','工具库与使用次数') }}
     {{ link('/account/security','lock','账号安全') }}
     {% if gallery_origin %}{{ link(gallery_origin ~ '/billing','card','积分与账单') }}{% endif %}
     {% if is_admin %}{{ link(url_for('admin.dashboard'),'sliders','统一管理后台') }}{% endif %}

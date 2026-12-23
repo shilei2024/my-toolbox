@@ -4,7 +4,7 @@
 
 <form class="row g-2 mb-3" method="get">
   <div class="col-md-3">
-    <select name="tool" class="form-select form-select-sm">
+    <select aria-label="工具" name="tool" class="form-select form-select-sm">
       <option value="">全部工具</option>
       {% for t in tool_choices %}
         <option value="{{ t }}" {% if tool_filter == t %}selected{% endif %}>{{ t }}</option>
@@ -12,15 +12,15 @@
     </select>
   </div>
   <div class="col-md-2">
-    <select name="status" class="form-select form-select-sm">
+    <select aria-label="调用状态" name="status" class="form-select form-select-sm">
       <option value="">全部状态</option>
-      <option value="success" {% if status_filter == 'success' %}selected{% endif %}>success</option>
-      <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>failed</option>
-      <option value="rate_limited" {% if status_filter == 'rate_limited' %}selected{% endif %}>rate_limited</option>
+      <option value="success" {% if status_filter == 'success' %}selected{% endif %}>成功</option>
+      <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>失败</option>
+      <option value="rate_limited" {% if status_filter == 'rate_limited' %}selected{% endif %}>触发限流</option>
     </select>
   </div>
-  <div class="col-md-2"><input type="date" name="from" class="form-control form-control-sm" value="{{ date_from }}"/></div>
-  <div class="col-md-2"><input type="date" name="to" class="form-control form-control-sm" value="{{ date_to }}"/></div>
+  <div class="col-md-2"><input type="date" aria-label="开始日期" name="from" class="form-control form-control-sm" value="{{ date_from }}"/></div>
+  <div class="col-md-2"><input type="date" aria-label="结束日期" name="to" class="form-control form-control-sm" value="{{ date_to }}"/></div>
   <div class="col-md-3"><button class="btn btn-sm btn-primary">筛选</button> <a href="{{ url_for('admin.logs') }}" class="btn btn-sm btn-outline-secondary">清空</a></div>
 </form>
 

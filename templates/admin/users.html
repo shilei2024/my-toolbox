@@ -12,54 +12,52 @@
 </div>
 {% endif %}
 
+<div class="mv-user-filter">
+  <span>共 {{ total }} 个账号 · 第 {{ page }} 页</span>
+  <label hidden data-user-filter>在本页查找
+    <input type="search" class="form-control" placeholder="邮箱、昵称或 ID" aria-controls="mv-users">
+    <small role="status"></small>
+  </label>
+</div>
 <div class="card border-0 shadow-sm">
-  <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>ID</th>
-          <th>邮箱</th>
-          <th>昵称</th>
-          <th>角色</th>
-          <th>状态</th>
-          <th>注册时间（中国）</th>
-          <th>最后登录（中国）</th>
-          <th style="min-width: 210px;">专有工具权限</th>
-          <th>自定义上限</th>
-          <th>AI 积分</th>
-          <th>操作</th>
-        </tr>
-      </thead>
+  <div class="table-responsive" tabindex="0" role="region" aria-label="用户列表">
+    <table class="table mv-users" id="mv-users">
+      <thead><tr>
+        {% for label in ['账号', '角色', '状态', '注册时间（中国）', '最后登录（中国）', 'AI 积分', '操作'] %}
+          <th scope="col">{{ label }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% for u in users %}
       <tbody>
-        {% for u in users %}
-          <tr>
-            <td>{{ u.id }}</td>
-            <td>{{ u.email }}</td>
-            <td>
-              <form action="{{ url_for('admin.set_user_nickname', user_id=u.id) }}" method="post" class="d-flex gap-1">
+        <tr>
+          <th scope="row"><strong>{{ u.email }}</strong><small>#{{ u.id }} · {{ u.nickname or '未设昵称' }}</small></th>
+          <td>{% if u.is_admin %}<span class="badge bg-primary">管理员</span>{% else %}<span class="badge bg-secondary">用户</span>{% endif %}
+              {% if u.plan != 'free' %}<span class="badge bg-info">{{ u.plan }}</span>{% endif %}</td>
+          <td>{% if u.is_active_user %}<span class="badge bg-success">启用</span>{% else %}<span class="badge bg-secondary">禁用</span>{% endif %}</td>
+          <td><small>{{ u.created_at|china_time('%Y-%m-%d %H:%M') }}</small></td>
+          <td><small>{{ u.last_login_at|china_time('%Y-%m-%d %H:%M') }}</small></td>
+          <td>{{ credits[u.id]|round(4) if u.id in credits else '—' }}</td>
+          <td><button hidden type="button" class="btn btn-outline-primary" aria-label="管理 {{ u.email }}" aria-controls="user-{{ u.id }}" aria-expanded="false">管理</button></td>
+        </tr>
+        <tr id="user-{{ u.id }}">
+          <td colspan="7">
+            <div class="mv-user-edit" data-user="{{ u.email }}">
+                <section><h3>昵称</h3>
+                <form action="{{ url_for('admin.set_user_nickname', user_id=u.id) }}" method="post" class="d-flex gap-1">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                <input type="text" name="nickname" class="form-control form-control-sm" maxlength="80"
+                <input type="text" name="nickname" aria-label="昵称" class="form-control form-control-sm" maxlength="80"
                        value="{{ u.nickname or '' }}" placeholder="未设置" style="max-width: 130px;"/>
                 <button class="btn btn-sm btn-outline-primary">保存</button>
               </form>
-            </td>
-            <td>
-              {% if u.is_admin %}<span class="badge bg-primary">管理员</span>{% else %}<span class="badge bg-secondary">用户</span>{% endif %}
-              {% if u.plan != 'free' %}<span class="badge bg-info">{{ u.plan }}</span>{% endif %}
-            </td>
-            <td>
-              {% if u.is_active_user %}<span class="badge bg-success">启用</span>{% else %}<span class="badge bg-secondary">禁用</span>{% endif %}
-            </td>
-            <td><small>{{ u.created_at|china_time('%Y-%m-%d %H:%M') }}</small></td>
-            <td><small>{{ u.last_login_at|china_time('%Y-%m-%d %H:%M') }}</small></td>
-            <td>
-              {% if u.is_admin %}
+                </section>
+                <section><h3>专有工具权限</h3>
+                {% if u.is_admin %}
                 <span class="badge bg-primary"><i class="bi bi-shield-check"></i> 全部自动开放</span>
               {% elif private_tools %}
                 <div class="d-flex flex-column gap-1">
                   {% for tool in private_tools %}
                     {% set granted = (u.id, tool.id) in tool_grants %}
-                    <form action="{{ url_for('admin.toggle_user_tool_access', user_id=u.id, tool_id=tool.id) }}" method="post"
+                    <form data-confirm="{{ '取消授权' if granted else '开放权限' }} · {{ tool.name }}" action="{{ url_for('admin.toggle_user_tool_access', user_id=u.id, tool_id=tool.id) }}" method="post"
                           class="d-flex align-items-center justify-content-between gap-2">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                       <span class="small text-nowrap">
@@ -77,9 +75,9 @@
               {% else %}
                 <span class="text-muted small">暂无专有工具</span>
               {% endif %}
-            </td>
-            <td>
-              {% if u.custom_limits %}
+                </section>
+                <section><h3>自定义上限</h3>
+                {% if u.custom_limits %}
                 <code class="small">{{ u.custom_limits }}</code>
               {% else %}
                 <span class="text-muted small">默认</span>
@@ -88,48 +86,49 @@
                 <summary class="small text-primary" style="cursor: pointer;">设置</summary>
                 <form action="{{ url_for('admin.set_user_limit', user_id=u.id) }}" method="post" class="d-flex gap-1 mt-1">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                  <input type="text" name="tool_id" class="form-control form-control-sm" placeholder="tool_id" required style="max-width: 130px;"/>
-                  <input type="text" name="limit" class="form-control form-control-sm" placeholder="数字或 default" required style="max-width: 120px;"/>
+                  <input type="text" name="tool_id" aria-label="工具 ID" class="form-control form-control-sm" placeholder="tool_id" required style="max-width: 130px;"/>
+                  <input type="text" name="limit" aria-label="次数上限" class="form-control form-control-sm" placeholder="数字或 default" required style="max-width: 120px;"/>
                   <button class="btn btn-sm btn-outline-primary">保存</button>
                 </form>
               </details>
-            </td>
-            <td>
-              <span class="fw-semibold">{{ credits.get(u.id, 0) | round(4) }}</span>
+                </section>
+                <section><h3>AI 积分</h3>
+                <span class="fw-semibold">{{ credits[u.id]|round(4) if u.id in credits else '暂未获取余额' }}</span>
               <details class="mt-1">
                 <summary class="small text-primary" style="cursor: pointer;">调整</summary>
-                <form action="{{ url_for('admin.set_user_credits', user_id=u.id) }}" method="post" class="d-flex gap-1 mt-1">
+                <form data-confirm="调整积分，将写入积分流水" action="{{ url_for('admin.set_user_credits', user_id=u.id) }}" method="post" class="d-flex gap-1 mt-1">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                  <select name="account" class="form-select form-select-sm" style="width: auto;">
+                  <select name="account" aria-label="积分档位" class="form-select form-select-sm" style="width: auto;">
                     <option value="free">免费积分</option>
                     <option value="member">会员积分</option>
                   </select>
-                  <input type="text" name="delta" class="form-control form-control-sm" placeholder="如 +10 或 -5" required style="max-width: 110px;"/>
+                  <input type="text" name="delta" aria-label="增减积分" class="form-control form-control-sm" placeholder="如 +10 或 -5" required style="max-width: 110px;"/>
                   <button class="btn btn-sm btn-outline-primary">保存</button>
                 </form>
               </details>
-            </td>
-            <td>
-              {% if u.id != current_user.id %}
-                <form action="{{ url_for('admin.set_user_plan', user_id=u.id) }}" method="post" class="d-inline">
+                </section>
+                <section><h3>账户操作</h3>
+                {% if u.id != current_user.id %}
+                <form data-confirm="更改账户方案" action="{{ url_for('admin.set_user_plan', user_id=u.id) }}" method="post" class="d-inline">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                  <select name="plan" class="form-select form-select-sm d-inline-block" style="width: auto;" onchange="this.form.submit()">
+                  <select name="plan" class="form-select form-select-sm d-inline-block" style="width: auto;" aria-label="账户方案">
                     {% for plan in ['free', 'member', 'pro', 'vip'] %}
                       <option value="{{ plan }}" {% if u.plan == plan %}selected{% endif %}>{{ plan }}</option>
                     {% endfor %}
                   </select>
+                  <button type="submit" class="btn btn-sm btn-outline-primary">更新方案</button>
                 </form>
-                <form action="{{ url_for('admin.toggle_user', user_id=u.id) }}" method="post" class="d-inline">
+                <form data-confirm="{{ '禁用' if u.is_active_user else '启用' }}该账号" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" method="post" class="d-inline">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                   <button class="btn btn-sm btn-outline-{{ 'danger' if u.is_active_user else 'success' }}">
                     {{ '禁用' if u.is_active_user else '启用' }}
                   </button>
                 </form>
-                <form action="{{ url_for('admin.issue_password_reset', user_id=u.id) }}" method="post" class="d-inline">
+                <form data-confirm="生成一次性重置码，仅显示一次，请私下交给本人" action="{{ url_for('admin.issue_password_reset', user_id=u.id) }}" method="post" class="d-inline">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                   <button class="btn btn-sm btn-outline-secondary" type="submit">生成重置码</button>
                 </form>
-                <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="post" class="d-inline"
+                <form data-confirm="删除用户，将停用账号并匿名化邮箱，历史记录保留" action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="post" class="d-inline"
                       onsubmit="return confirm('确定删除该用户？将停用账号并匿名化邮箱，历史记录保留。');">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                   <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
@@ -137,17 +136,19 @@
               {% else %}
                 <span class="text-muted small">—</span>
               {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
+                </section>
+            </div>
+          </td>
+        </tr>
       </tbody>
+      {% endfor %}
     </table>
   </div>
 </div>
 
 {% set pages = (total + per_page - 1) // per_page %}
 {% if pages > 1 %}
-  <nav class="mt-3">
+  <nav class="mt-3" aria-label="用户分页">
     <ul class="pagination pagination-sm">
       {% for p in range(1, pages + 1) %}
         <li class="page-item {% if p == page %}active{% endif %}">
@@ -157,4 +158,14 @@
     </ul>
   </nav>
 {% endif %}
+<dialog class="mv-dialog mv-ui" id="mv-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+  <h2 id="confirm-title">确认账户操作</h2>
+  <strong data-target></strong>
+  <p id="confirm-copy"></p>
+  <form method="dialog" class="d-flex gap-2 justify-content-end">
+    <button value="cancel" class="mv-btn mv-secondary" autofocus>取消</button>
+    <button value="accept" class="mv-btn mv-primary">确认操作</button>
+  </form>
+</dialog>
 {% endblock %}
+{% block scripts_extra %}<script src="{{ 'js/admin-users.js'|static_url }}"></script>{% endblock %}

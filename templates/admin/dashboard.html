@@ -32,38 +32,49 @@
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-body">
     <h5>近 7 天各工具调用</h5>
-    <canvas id="toolChart" height="120"></canvas>
+    <div class="mv-chart"><canvas id="toolChart" height="120"></canvas></div>
   </div>
 </div>
 
 <div class="card border-0 shadow-sm">
   <div class="card-body">
     <h5>近 14 天调用总量</h5>
-    <canvas id="dailyChart" height="120"></canvas>
+    <div class="mv-chart"><canvas id="dailyChart" height="120"></canvas></div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
+  if (!window.Chart) {
+    for (const panel of document.querySelectorAll('.mv-chart')) {
+      const note = document.createElement('p');
+      note.setAttribute('role', 'status');
+      note.textContent = '图表加载失败，请刷新页面重试或打开调用日志。';
+      panel.replaceChildren(note);
+    }
+  } else {
+  const color = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  Chart.defaults.color = color('--mv-muted');
+  Chart.defaults.borderColor = color('--mv-line');
   const toolData = {
     labels: {{ tool_stats.keys()|list|tojson }},
     datasets: [
       {
         label: '成功',
         data: {{ tool_stats.values()|map(attribute='success')|list|tojson }},
-        backgroundColor: '#0d6efd'
+        backgroundColor: color('--mv-accent')
       },
       {
         label: '失败',
         data: {{ tool_stats.values()|map(attribute='failed')|list|tojson }},
-        backgroundColor: '#dc3545'
+        backgroundColor: color('--mv-danger')
       }
     ]
   };
   new Chart(document.getElementById('toolChart'), {
     type: 'bar',
     data: toolData,
-    options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
   });
 
   const dailyData = {
@@ -71,12 +82,13 @@
     datasets: [{
       label: '调用次数',
       data: {{ daily_series|map(attribute=1)|list|tojson }},
-      borderColor: '#198754',
-      backgroundColor: '#19875433',
+      borderColor: color('--mv-accent'),
+      backgroundColor: color('--mv-soft') + '66',
       fill: true,
       tension: .3
     }]
   };
-  new Chart(document.getElementById('dailyChart'), { type: 'line', data: dailyData, options: { responsive: true, scales: { y: { beginAtZero: true } } } });
+  new Chart(document.getElementById('dailyChart'), { type: 'line', data: dailyData, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } } });
+  }
 </script>
 {% endblock %}
