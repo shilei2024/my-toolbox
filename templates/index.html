@@ -1,184 +1,74 @@
 {% extends "base.html" %}
-{% block title %}{{ site_name }} — 首页{% endblock %}
+{% block title %}{{ site_name }} — 工作台{% endblock %}
 {% block content %}
-{# 实时汇率 - 双向切换 #}
-<section class="utility-strip" aria-label="实时汇率">
-  <div class="utility-strip-label"><i class="bi bi-globe2"></i><span>实时汇率</span></div>
-  <div id="exchangeRate" class="exchange-rate">
-    <div class="exchange-rate-inner">
-    <span id="fxFromBadge" class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill small fw-semibold"
-          style="background:#f0f0f0;cursor:default;">
-      <img id="fxFromFlag" src="https://flagcdn.com/16x12/us.png" width="16" height="12" alt="USD" style="object-fit:cover;border-radius:2px;"/>
-      <span id="fxFromCode">USD</span>
-    </span>
-    <button id="fxSwapBtn" class="btn btn-outline-secondary btn-sm rounded-circle p-0 border-0"
-            style="width:30px;height:30px;line-height:1;transition:transform 0.3s;"
-            title="切换方向">
-      <i class="bi bi-arrow-left-right" style="font-size:0.85rem;"></i>
-    </button>
-    <span id="fxToBadge" class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill small fw-semibold"
-          style="background:#f0f0f0;cursor:default;">
-      <img id="fxToFlag" src="https://flagcdn.com/16x12/cn.png" width="16" height="12" alt="CNY" style="object-fit:cover;border-radius:2px;"/>
-      <span id="fxToCode">CNY</span>
-    </span>
-    <span class="vr"></span>
-    <span id="fxFormula" class="small text-muted">1 USD = <strong id="rateValue" class="text-primary">--</strong> CNY</span>
-    <small id="rateTime" class="text-muted" style="font-size:0.65rem;"></small>
-    <button id="rateRefresh" class="btn btn-outline-secondary btn-sm rounded-circle p-0" style="width:26px;height:26px;line-height:1;" title="刷新汇率">
-      <i class="bi bi-arrow-repeat" style="font-size:0.75rem;"></i>
-    </button>
-    </div>
-  </div>
-</section>
-
-{# Quick-jump category chips (sticky so they're always reachable) #}
-<nav class="category-chips sticky-top" aria-label="工具分类">
-  <span class="category-chips-label">快速定位</span>
-  {% for cat in categories %}
-    {% set meta = category_meta.get(cat, {"title": cat, "icon": "bi-grid", "color": "#6c757d"}) %}
-    <a href="#cat-{{ cat }}" class="category-chip">
-      <i class="bi {{ meta.icon }}" style="color: {{ meta.color }};"></i>
-      <span>{{ meta.title }}</span>
-      <span class="category-count">{{ category_counts.get(cat, groups[cat] | length) }}</span>
+<header class="mv-heading">
+  <h1>工作台</h1><span lang="en" title="{{ site_tagline }}">Your Intelligent Workspace</span>
+</header>
+{% if create or customer_projects_available or gallery_origin %}
+<section class="mv-spaces" aria-label="快速开始">
+  {% if create %}
+    <a class="mv-space mv-create" href="{{ create.external_url }}">
+      <svg class="mv-weave" viewBox="0 0 325 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true"></svg>
+      <strong>{{ icon('spark') }} {{ create.name }}</strong>
+      <small>用文字描述画面，开始创作</small>
+      <span class="mv-btn mv-primary">进入创作 {{ icon('arrow',16) }}</span>
     </a>
-  {% endfor %}
-</nav>
-
-<div id="tool-library" class="tool-library-heading">
-  <div>
-    <p class="section-eyebrow"><span></span>Tool library</p>
-    <h2>找到工具，马上开始。</h2>
+  {% endif %}
+  {% if customer_projects_available or gallery_origin %}
+    <a class="mv-space mv-stack" href="{{ url_for('customer_projects.dashboard') if customer_projects_available else gallery_origin ~ '/tasks' }}">
+      <strong>{{ icon('folder' if customer_projects_available else 'task') }} {{ '客户项目' if customer_projects_available else '任务中心' }}</strong>
+      <small>{{ '客户、项目与跟进' if customer_projects_available else '查看创作进度与结果' }}</small>
+      <span aria-hidden="true"><i></i><i></i><i></i></span>{{ icon('up',17) }}
+    </a>
+  {% endif %}
+  {% if gallery_origin %}
+    <a class="mv-space mv-gallery" href="/gallery">
+      <strong>{{ icon('gallery') }} 作品画廊</strong>
+      <span class="mv-art" aria-hidden="true"><i></i><i></i><i></i></span>{{ icon('up',17) }}
+    </a>
+  {% endif %}
+</section>
+{% endif %}
+<section id="tool-library" tabindex="-1" aria-labelledby="mv-library-title">
+  <div class="mv-library-title">
+    <h2 id="mv-library-title">工具库</h2>
+    <div class="mv-views" role="group" aria-label="工具库布局">
+      {{ ui.control('卡片视图','grid','grid') }}{{ ui.control('列表视图','list','list') }}
+    </div>
   </div>
-  <p>所有处理都按类别整理；专有工具仅向获授权账户显示。</p>
-</div>
-
-{% for cat in categories %}
-  {% set meta = category_meta.get(cat, {"title": cat, "icon": "bi-grid", "color": "#6c757d", "description": ""}) %}
-  <section id="cat-{{ cat }}" class="tool-section">
-    <div class="category-header">
-      <span class="category-badge"
-            style="background: {{ meta.color }}1a; color: {{ meta.color }};">
-        <i class="bi {{ meta.icon }}"></i>
-      </span>
-      <div><h3>{{ meta.title }}</h3>{% if meta.description %}<p>{{ meta.description }}</p>{% endif %}</div>
-      <span class="category-total">{{ category_counts.get(cat, groups[cat] | length) }} 个工具</span>
-    </div>
-
-    <div class="tool-grid">
-      {% if cat == 'business' and customer_projects_available %}
-        <article>
-          <a class="tool-card-link" href="{{ url_for('customer_projects.dashboard') }}">
-            <div class="tool-card tool-card-featured">
-              <div class="tool-card-topline">
-                <span class="tool-icon" style="background:#0d6efd1a;color:#0d6efd;"><i class="bi bi-kanban"></i></span>
-                <span class="tool-private tool-workbench-label"><i class="bi bi-diagram-3"></i> 协同台账</span>
-              </div>
-              <h4>客户项目工作台</h4>
-              <p>项目进度与待办</p>
-              <div class="tool-card-footer"><span>进入工作台</span><i class="bi bi-arrow-up-right"></i></div>
-            </div>
-          </a>
-        </article>
-      {% endif %}
-      {% for tool in groups[cat] %}
-        <article>
-          {% if tool.external_url %}
-            <a class="tool-card-link" href="{{ tool.external_url }}">
-          {% else %}
-            <a class="tool-card-link" href="{{ tool.route }}">
-          {% endif %}
-            <div class="tool-card">
-              <div class="tool-card-topline">
-                <span class="tool-icon" style="background: {{ tool.color }}1a; color: {{ tool.color }};"><i class="bi {{ tool.icon }}"></i></span>
-                {% if tool.required_plan == 'private' %}<span class="tool-private"><i class="bi bi-lock-fill"></i> 专有</span>{% endif %}
-              </div>
-              <h4>{{ tool.name }}</h4>
-              <p>{{ tool.description }}</p>
-              <div class="tool-card-footer">
-                <span>{% if tool.external_url %}独立应用{% elif current_user.is_authenticated and is_admin %}今日剩余 <strong>∞</strong> 次{% elif current_user.is_authenticated %}今日剩余 <strong>{{ remaining_for(tool.id) }}</strong> 次{% else %}可试用 <strong>3</strong> 次{% endif %}</span>
-                <i class="bi bi-arrow-up-right"></i>
-              </div>
-            </div>
-          </a>
-        </article>
-      {% endfor %}
-    </div>
-  </section>
-{% else %}
-  <div class="alert alert-info">暂无可用工具。</div>
-{% endfor %}
+  <nav class="mv-tabs" aria-label="工具分类">
+    <a href="#tool-library" aria-current="location">全部工具</a>
+    {% for cat in categories %}
+      <a href="#cat-{{ cat }}">{{ category_meta.get(cat, {}).get('title',cat) }}<span>{{ category_counts[cat] }}</span></a>
+    {% endfor %}
+    <a href="#pinned">{{ icon('pin',15) }} 已固定</a>
+  </nav>
+  <div class="mv-catalog">
+    {% for cat in categories %}
+      <section id="cat-{{ cat }}" aria-label="{{ category_meta.get(cat, {}).get('title',cat) }}">
+        <div class="tool-grid">
+          {% if cat == 'business' and customer_projects_available %}{{ ui.tool_card(none,true) }}{% endif %}
+          {% for item in groups[cat] %}{{ ui.tool_card(item) }}{% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+  <div id="pinned" hidden>
+    {{ ui.empty('还没有固定工具，点击卡片上的图钉即可添加。') }}
+    {{ ui.control('管理常用工具','pin','manage','secondary') }}
+  </div>
+  {% if not categories %}{{ ui.empty('暂无可用工具。') }}{% endif %}
+</section>
+<section class="mv-fx mv-card" aria-label="实时汇率" id="exchangeRate">
+  <strong>实时汇率</strong>
+  <span id="fxFromCode">USD</span>
+  {{ ui.control('切换方向','swap','swap',id='fxSwapBtn') }}
+  <span id="fxToCode">CNY</span>
+  <span id="fxFormula" role="status"><span class="mv-skeleton">加载汇率</span></span>
+  <small id="rateTime"></small>
+  {{ ui.control('刷新汇率','refresh','refresh',id='rateRefresh') }}
+</section>
 {% endblock %}
 {% block scripts_extra %}
-<script>
-(function() {
-  var rateEl  = document.getElementById('rateValue');
-  var timeEl  = document.getElementById('rateTime');
-  var refresh = document.getElementById('rateRefresh');
-  var swapBtn = document.getElementById('fxSwapBtn');
-  var formula = document.getElementById('fxFormula');
-  var badgeEls = {
-    fromCode: document.getElementById('fxFromCode'),
-    toCode:   document.getElementById('fxToCode'),
-    fromFlag: document.getElementById('fxFromFlag'),
-    toFlag:   document.getElementById('fxToFlag'),
-  };
-  if (!rateEl || !swapBtn) return;
-
-  // ISO 3166 → flagcdn code
-  var FLAGS = {USD:'us',CNY:'cn',EUR:'eu',GBP:'gb',JPY:'jp',HKD:'hk',KRW:'kr',AUD:'au',CAD:'ca'};
-  function flagUrl(code) { return 'https://flagcdn.com/16x12/'+(FLAGS[code]||'un')+'.png'; }
-  function fmtDate(s) {
-    if (!s) return '';
-    // open.er-api.com returns "Mon, 21 Jul 2026 00:00:00 +0000"
-    try { var d=new Date(s); return d.toISOString().slice(0,10); } catch(_) { return s.slice(0,10); }
-  }
-
-  var state = {from:'USD', to:'CNY'};
-
-  function updateBadges() {
-    badgeEls.fromCode.textContent = state.from;
-    badgeEls.toCode.textContent   = state.to;
-    badgeEls.fromFlag.src = flagUrl(state.from);
-    badgeEls.toFlag.src   = flagUrl(state.to);
-  }
-
-  function fetchRate() {
-    rateEl.textContent = '--'; timeEl.textContent = '';
-    var url = '/api/exchange-rate?from=' + state.from + '&to=' + state.to;
-    fetch(url)
-      .then(function(r) { return r.json(); })
-      .then(function(d) {
-        if (d.rate) {
-          rateEl.textContent = d.rate.toFixed(6);
-          rateEl.style.color = '';
-          timeEl.textContent = d.updated ? '更新于 ' + fmtDate(d.updated) : '';
-          formula.innerHTML = '1 ' + state.from + ' = <strong id="rateValue" class="text-primary">' + d.rate.toFixed(6) + '</strong> ' + state.to;
-          // update the rateValue reference since we replaced the DOM
-          rateEl = document.getElementById('rateValue');
-        } else {
-          rateEl.textContent = '获取失败'; rateEl.style.color = '#dc3545';
-        }
-      })
-      .catch(function() {
-        rateEl.textContent = '获取失败'; rateEl.style.color = '#dc3545';
-      });
-  }
-
-  swapBtn.addEventListener('click', function() {
-    // swap direction
-    var tmp = state.from; state.from = state.to; state.to = tmp;
-    updateBadges();
-    // rotate animation
-    swapBtn.style.transform = 'rotate(180deg)';
-    setTimeout(function() { swapBtn.style.transform = ''; }, 300);
-    fetchRate();
-  });
-
-  if (refresh) refresh.addEventListener('click', fetchRate);
-
-  updateBadges();
-  fetchRate();
-  setInterval(fetchRate, 5 * 60 * 1000);
-})();
-</script>
+<script src="{{ 'js/workspace.js'|static_url }}"></script>
 {% endblock %}

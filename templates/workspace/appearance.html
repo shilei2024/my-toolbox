@@ -1,0 +1,23 @@
+{# Resolve before the first paint. Preserve legacy preferences for rollback. #}
+<script>
+(() => {
+  const root = document.documentElement;
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function apply(preference, layout) {
+    const saved = read('mavis-ui-v2-theme');
+    const legacy = read('my-toolbox-theme');
+    const mode = preference || (['system', 'dark', 'light'].includes(saved) ? saved
+      : legacy === 'obsidian' ? 'dark' : ['github', 'bright'].includes(legacy) ? 'light' : 'system');
+    const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.dataset.mvMode = mode;
+    root.dataset.mvColor = dark ? 'dark' : 'light';
+    root.dataset.theme = dark ? 'obsidian' : legacy === 'bright' ? 'bright' : 'github';
+    const rail = layout || read('mavis-ui-v2-sidebar');
+    root.dataset.mvRail = ['expanded','collapsed'].includes(rail) ? rail : 'auto';
+  }
+  window.MavisAppearance = {read, apply};
+  apply();
+})();
+</script>
