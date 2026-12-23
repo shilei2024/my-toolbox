@@ -1,5 +1,9 @@
 # Changelog
 
+## 未发布 · MAVIS 2.0 Phase 2 设计探索 / 2026-12-23
+
+- 归档[三套工作台原型、主题与截图](docs/ui-redesign/05-design-exploration.md)。仅供本地评审，未改动正式业务页面、接口或依赖。
+
 ## 未发布 · MAVIS 2.0 Phase 1 审计 / 2026-12-23
 
 - 归档[全站审计与页面清单](docs/ui-redesign/README.md)、功能保护矩阵、建议路线图和 158 张隔离环境截图。记录自动计次、移动端布局与限流测试条件，未调整运行时行为。

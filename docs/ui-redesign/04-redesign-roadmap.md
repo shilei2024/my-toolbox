@@ -1,6 +1,6 @@
 # 04 · MAVIS 2.0 分阶段重构路线图
 
-**方案待评审，尚未进入设计或开发。** [审计发现](01-current-audit.md) · [页面范围](02-page-inventory.md) · [保护矩阵](03-function-protection.md) · [截图基线](baseline/README.md)
+**[Phase 2 设计探索](05-design-exploration.md)待评审，尚未进入正式开发。** [审计发现](01-current-audit.md) · [页面范围](02-page-inventory.md) · [保护矩阵](03-function-protection.md) · [截图基线](baseline/README.md)
 
 ## 优先顺序
 
