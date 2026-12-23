@@ -1,0 +1,43 @@
+# MAVIS 2.0 全站 UI/UX 重构进度
+
+**2026-12-23（北京时间） · 阶段 0 准备完成，停在此处。** 正式设计、实现、合并与生产部署均未获本轮授权。
+
+目标是在保留现有业务行为的前提下，提升 Mavis 在线工具箱的设计品质、科技感、专业度、交互效率和品牌辨识度。
+
+[决策记录](decisions.md) · [功能保护清单](feature-checklist.md) · [测试及构建命令](verification.md) · [文档中心](../README.md)
+
+## 版本核对
+
+站点负责人已确认 `mindfulpenpal.com` 的 Flask 主站部署在腾讯云服务器上。`gallery.mindfulpenpal.com` 由 Vercel 单独构建和发布，仍是工具箱内的 AI 作图与画廊模块。两个部署环境分别取证，主线更新或 Gallery 构建成功不能证明腾讯云主站已更新。
+
+| 对象 | 版本 | 依据及可信范围 |
+| --- | --- | --- |
+| 腾讯云主站 | `31f58bc9d8620ba9633ab20e364ce354fe5c1522` | 2026-11-17 操作员最后确认的发布提交。2026-12-23 匿名访问首页和 `/healthz` 均返回 200，首页有“作品画廊”和工具库，没有旧版重复首页链接。公开响应未给出 SHA，未登录服务器读取当前 HEAD。 |
+| Gallery 正式域名 | `865c26121dd87846703dcb24f486210f24b8337e` | 2026-12-23 通过 Vercel 查询 `gallery.mindfulpenpal.com`，目标 `production`，状态 `READY`，Git 提交与远端主线一致。 |
+| 本地重构起点 | `865c26121dd87846703dcb24f486210f24b8337e` | 对比上述主站发布提交，差异仅含微信小程序客户端、测试、文档和变更日志。主站、Gallery 和生成服务源码相同。未核验运行中的生成服务镜像或小程序发布版本。 |
+
+主站证据来自原分支提交 `c6c150f0889455762042921137ac6b01bf5c12b8`，用下列只读命令查看。当前分支的[发布手册](../deployment/gallery-ui-release-2026-11-17.md)早于操作员回执，勿据此重跑更新。若需确认服务器此刻的精确版本，应在有权访问的生产检出目录只读核对 `git rev-parse HEAD` 和工作区差异。健康检查只能说明服务状态。
+
+```bash
+git show c6c150f0889455762042921137ac6b01bf5c12b8 -- docs/deployment/gallery-ui-release-2026-11-17.md docs/product/platform-entry-audit.md
+git diff --name-status 31f58bc9d8620ba9633ab20e364ce354fe5c1522 865c26121dd87846703dcb24f486210f24b8337e
+```
+
+## 阶段 0 工作记录
+
+- 远端 `origin` 为 GitHub 的 `shilei2024/my-toolbox`，默认分支 `main`。已用 `git ls-remote` 核对远端引用。开始时本地与远端均无同名重构分支。
+- 起始分支 `codex/record-server-ui-release` 与远端同名分支一致，比 `main` 多一条文档回执。切换前暂存、未暂存和未跟踪文件均为 0。保留原分支、另一工作树及本地忽略文件，未收集环境配置、日志、数据或构建产物。
+- 从 `origin/develop` 创建 `feature/mavis-ui-v2`，只快进新分支至上表起点。未推送、合并主线、发布或安装依赖。
+- 阅读工程规则、主站说明、[现有入口审计](../product/platform-entry-audit.md)、[品牌规范](../architecture/brand-spec.md)、[架构](../architecture/README.md)、[API](../api/README.md)、[路线图](../roadmap/ai-toolbox-platform-roadmap.md)和发布记录。已整理静态清单，业务回归、构建和体验验收仍未执行。
+- 准备阶段仅运行工程规则及 Git/CI 治理单测，5 项通过。复查命令为 `python -B -m unittest tests.test_engineering_governance tests.test_git_cicd_governance`。
+
+## 后续阶段建议（均未启动）
+
+| 阶段 | 交付与验收条件 |
+| --- | --- |
+| 1 现状与目标 | 补齐隔离环境下各角色、设备和关键流程的截图、耗时、操作步数及已知问题，确认范围和验收指标。 |
+| 2 设计评审 | 评审中文品牌规范、公共组件与关键交互原型，逐项核对功能映射和可访问性。 |
+| 3 分批实施 | 每批单独确认范围、风险和回退办法。逐批完成代码评审、自动化测试、桌面与移动验收后再进入下一批。 |
+| 4 全站回归与发布评估 | 在 Preview 或 staging 复核跨模块流程、性能和权限，按[发布清单](../operations/release-checklist.md)确认备份恢复、监控及回退。合并与生产部署分别需要明确授权。 |
+
+后续每次更新记录日期、阶段、提交、影响范围、测试证据、未决风险、验收人和结论。待验项保持未勾选。
