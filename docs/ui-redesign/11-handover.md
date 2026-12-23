@@ -1,31 +1,70 @@
 # MAVIS 2.0 交接 · 2026-12-24
 
-先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)、[决策记录](decisions.md)、[工具迁移](08-tool-migration.md)和[核心模块报告](09-core-modules.md)。当前分支 `feature/mavis-ui-v2`。**Phase 4 已验收，Phase 5 和 6 本地完成，待用户验收。** 先核对[全站报告](10-site-audit.md)、[各页记录](phase-6/matrix.md)和[离线对照](phase-6/index.html)。
+**从 Phase 6 验收准备继续，暂停新增业务功能。** 用户已确认 Phase 3 视觉和 Phase 4 工具页。Phase 5 四批、Phase 6 全站精修均已在本地完成开发和验证，等待用户分别验收。没有自动进入 Phase 7、合并或发布的授权。
 
-## 1. 换机恢复
+先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[路线图](04-redesign-roadmap.md)、[设计规范](06-design-system.md)、[决策](decisions.md)和[功能保护矩阵](03-function-protection.md)。本仓库的 05 是[方案探索](05-design-exploration.md)。进入 Gallery 前还要读[子项目指令](../../apps/gallery-web/AGENTS.md)和所用 Next 版本随包文档。
 
-本次交接时远端为 `c5e7cb6`，Phase 4 验收记录 `68f3cf8`、Phase 5 四批和 Phase 6 尚在本地。仅克隆远端无法获得这些改动。先核对原工作机 `git log -7 --oneline` 和远端差异，待同名分支同步后再按下方步骤换机。预期能看到前三批 `e312a42`、`3cf9071`、`d2640ad`、第四批 `3d366a2` 和后续 Phase 6 全站精修提交。
+## 1. 找准版本与分支
 
-需 Git、可访问项目的 GitHub SSH 账号、Python 3.12 与 PowerShell。新电脑选择空的父目录执行以下命令。若已有工作副本，先用 `git status --short --branch` 检查。有本地修改时保留原目录，在另一个空目录克隆。
+| 核对项 | 交接快照 |
+|---|---|
+| 工作分支 | `feature/mavis-ui-v2` → `origin/feature/mavis-ui-v2`。沿用此分支，勿新建重构分支 |
+| 最后代码提交 | `a3f261aa6ac1629ed977f076c940ab78d5c5ee24`，含 Phase 6 代码、报告、368 张前后图 |
+| 同步范围 | 原远端 `c5e7cb6` → `68f3cf8` 验收记录 → `e312a42` 创作 → `3cf9071` 画廊 → `d2640ad` 客户 → `3d366a2` 账户后台 → `a3f261a` 精修 → 本次 00 与 11 交接 |
+| 未提交内容 | 接手时无未提交改动，本次只提交这两份文档。无需另取补丁、stash、临时目录、浏览器缓存或本机 .env。其他工作树和 stash 不参与同步 |
+| 同步边界 | 只正常推送同名功能分支。交接时无打开的本分支 PR。[现有 CI](../../.github/workflows/ci.yml)未将该分支的普通 push 列为触发条件。预览不能替代生产审批 |
+
+### 新电脑
+
+使用有仓库权限的 Git、PowerShell、Python 3.12、Node 22.18 以上的 22.x 和 npm。先准备一个空的父目录。使用已配置凭据的 HTTPS 或已核验主机指纹的 SSH，二选一。HTTPS 认证可用系统凭据管理器。不得把令牌写入 URL。
 
 ```powershell
-git clone --branch feature/mavis-ui-v2 git@github.com:shilei2024/my-toolbox.git
+git clone --single-branch --branch feature/mavis-ui-v2 https://github.com/shilei2024/my-toolbox.git my-toolbox
+if ($LASTEXITCODE) { throw 'Clone failed' }
 Set-Location my-toolbox
-git status --short --branch
-git fetch origin
-git rev-parse HEAD
-git rev-parse origin/feature/mavis-ui-v2
-git ls-remote --heads origin refs/heads/feature/mavis-ui-v2
-git merge-base --is-ancestor 3d366a2 HEAD
-if ($LASTEXITCODE) { throw 'Missing Phase 5 history' }
-git log -7 --oneline
 ```
 
-应看到本地跟踪同名远端，三个 SHA 一致，祖先检查退出码为 0。若后续已新增提交，用 `git log --left-right --oneline HEAD...origin/feature/mavis-ui-v2` 核对差异。只在已跟踪、工作区干净且能快进时使用 `git pull --ff-only`。分叉时保留双方历史并先检查，不要强推。工作机 SSH 权限或主机指纹错误须先按组织流程核验。
+SSH 替代地址为 `git@github.com:shilei2024/my-toolbox.git`。本次工作机保留原 SSH 配置，通过 GitHub CLI 凭据及单次命令的 HTTPS 地址完成远端操作。不要为换机修改全局配置。
+
+### 新旧工作副本共同校验
+
+已有副本先进入仓库根目录。若分支不符，先用 `git worktree list` 定位旧工作树。遇到未提交内容先保留，禁止自动清空、覆盖、应用 stash 或强推。
+
+```powershell
+$branch = 'feature/mavis-ui-v2'
+git status --short --branch --untracked-files=all
+if ((git branch --show-current) -ne $branch) { throw 'Check worktree and branch' }
+if (git status --porcelain --untracked-files=all) { throw 'Preserve local changes first' }
+git fetch --no-tags origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
+if ($LASTEXITCODE) { throw 'Check access to origin' }
+git rev-list --left-right --count "HEAD...origin/$branch"
+git log -7 --oneline --decorate
+```
+
+两个数字分别为仅本地、仅远端提交数。均为 0 时继续。仅右侧非零且确认工作区干净、远端历史符合预期时，执行 `git merge --ff-only origin/feature/mavis-ui-v2` 更新同一重构分支。左侧非零时先用 `git log --left-right --oneline HEAD...origin/feature/mavis-ui-v2` 审阅差异，保留双方历史。
+
+```powershell
+$code = 'a3f261aa6ac1629ed977f076c940ab78d5c5ee24'
+$handover = git log -1 --format=%H --fixed-strings --grep='docs(ui): hand over MAVIS Phase 6 verification and cross-machine recovery' HEAD
+if (!$handover) { throw 'Handover commit missing' }
+git merge-base --is-ancestor $code $handover
+if ($LASTEXITCODE) { throw 'Phase 6 history missing' }
+git show -s --format='%H %s' $handover
+git rev-parse HEAD
+git rev-parse origin/feature/mavis-ui-v2
+git ls-remote --exit-code --heads origin refs/heads/feature/mavis-ui-v2
+git diff --name-only $code $handover
+```
+
+交接提交的完整 ID 由 Git 历史读取。它相对代码提交应只有 `docs/ui-redesign/00-progress.md` 和 `docs/ui-redesign/11-handover.md`。同步后 HEAD、跟踪引用、实时远端三个 ID 应一致。若后续已有新提交，以最新历史为准，勿重置到旧快照。对照证据可直接打开 [Phase 4](phase-4/index.html)、[Phase 5](phase-5/index.html) 和 [Phase 6](phase-6/index.html)，无需服务器。
 
 ## 2. 本地启动
 
-在**新克隆、没有 .env 的项目根目录**和干净的 PowerShell 会话操作。不得携带生产凭据、数据库、上传或云服务配置。以下命令只启动主站。Gallery 需单独准备 Node 环境，见[验证命令](verification.md)。两端均用无 .env 的隔离副本，使用模拟会话和本地上游，禁止指向生产服务。首次准备执行下列命令，已有可用虚拟环境可跳过安装。
+在没有生产凭据、服务变量或 .env 的干净终端和隔离源码副本操作。不要移除原目录的配置。使用内存 SQLite 和临时密钥，仅监听回环地址。不要启动真实 Provider、支付、邮件或云存储。下面是 Windows PowerShell 命令。
+
+### 终端 A · 主站
+
+首次在仓库根目录准备虚拟环境。已有隔离虚拟环境时可跳过前两条安装命令。
 
 ```powershell
 py -3.12 -m venv .venv
@@ -33,10 +72,10 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-每次开新终端先设置这些仅在当前进程生效的变量。若原工作目录已有 .env，请另行克隆，不要挪动或覆盖它。
+每次新开终端执行以下配置。只看主站时将最后一项设为空字符串，AI 入口会隐藏。需测试跨页入口时，先完成终端 B 的启动。
 
 ```powershell
-if (Test-Path -LiteralPath .env) { throw 'Use a clean clone without .env' }
+if (Test-Path -LiteralPath .env) { throw 'Use a clean copy without .env' }
 $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 $env:PYTHONUTF8 = '1'
 $env:VERCEL = '1'
@@ -47,73 +86,104 @@ $env:DATABASE_URL = 'sqlite:///:memory:'
 $env:SECRET_KEY = [guid]::NewGuid().ToString('N')
 $env:ADMIN_EMAIL = 'local-admin@example.test'
 $env:ADMIN_PASSWORD = [guid]::NewGuid().ToString('N')
-$env:AI_IMAGE_EXTERNAL_URL = ''
+$env:AI_IMAGE_EXTERNAL_URL = 'http://127.0.0.1:39085/create'
 ```
-
-使用单线程避免内存 SQLite 并发写冲突。关闭调试器及重载器。
 
 ```powershell
 & $py -B -c "from app import app; assert app.config['SQLALCHEMY_DATABASE_URI']=='sqlite:///:memory:'; app.run(host='127.0.0.1',port=39084,debug=False,use_reloader=False,threaded=False)"
 ```
 
-打开 [工具库](http://127.0.0.1:39084/#tool-library)、[PDF 合并](http://127.0.0.1:39084/tools/pdf-merge)、[JSON](http://127.0.0.1:39084/tools/json-formatter)。端口占用时改用空闲端口并调整 URL。Ctrl+C 停止，内存账号和额度随进程清空。只用合成文件。外部作图入口未配置时会隐藏，汇率组件可能请求公共行情。独立 Gallery 与生成服务不随主站启动。
+打开 [工作台](http://127.0.0.1:39084/#tool-library)、[登录](http://127.0.0.1:39084/login)、[PDF 合并](http://127.0.0.1:39084/tools/pdf-merge) 或 [JSON](http://127.0.0.1:39084/tools/json-formatter)。单线程避免内存 SQLite 并发写冲突。浏览器可能加载既有 CDN 资源，汇率组件可能请求公共行情。严格隔离检查用本地资源副本和模拟汇率。只用合成文件。
 
-访客看不到受限业务工具。要检查本地管理视图，可使用当前终端生成的临时管理员账号，密码不得写入文档或日志。普通账号的授权回归需在隔离库为测试用户授予 FCST 和报销访问权。截图中的账号、会话、系统主题和临时端口不会随 Git 迁移。无需登录即可在浏览器离线打开 `docs/ui-redesign/phase-4/index.html`。
+### 终端 B · 独立 Gallery
 
-## 3. 验证与遗留问题
-
-在本地停服后，用上面已设置环境变量的终端执行。测试会生成本地报告，避免提交日志或临时文件。
+另开干净的 PowerShell，从仓库根目录执行。先跑构建和测试，再设置本地站点地址，避免覆盖 SEO 测试的默认值。依赖和代码未变时可直接复用已验证的本地构建。
 
 ```powershell
+Set-Location apps/gallery-web
+if (Get-ChildItem -Force -File -Filter '.env*' | Where-Object Name -ne '.env.example') { throw 'Use an isolated Gallery copy' }
+$env:NEXT_TELEMETRY_DISABLED = '1'
+npm.cmd ci --no-audit --no-fund
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+npm.cmd run test:session-flows
+```
+
+上面各命令应逐个成功，会话脚本应输出 `SESSION_FLOWS_OK`。未安装依赖或构建失败时先排查 Node 版本、锁文件和包注册表访问权限。离线缓存可能不完整，使用锁文件安装，不要直接升级依赖。
+
+```powershell
+$env:MAVIS_SITE_URL = 'http://127.0.0.1:39084'
+$env:GALLERY_PUBLIC_ORIGIN = 'http://127.0.0.1:39085'
+npm.cmd run start -- --hostname 127.0.0.1 --port 39085
+```
+
+通过主站 [创作入口](http://127.0.0.1:39084/create) 和 [画廊入口](http://127.0.0.1:39084/gallery) 应跳转至 39085 同名路径。上述启动仅检查页面、导航、游客和未配置状态。未接生成服务时可能看到服务不可用提示。不会自动载入截图中的模拟作品、登录态、余额和客户。需重现有数据状态时，按 [Phase 5 测试场景](09-core-modules.md)准备隔离身份和模拟上游。服务端权限保持原样。
+
+两个终端分别用 Ctrl+C 停止。端口被占用时同时更新两侧配置与链接，勿结束其他人的进程。停服后内存账号和额度清空。主题、侧栏和固定工具只保存在当前浏览器对应来源。
+
+## 3. 交接实测与复跑
+
+本次基于 `a3f261a` 的 Git 归档复跑。Windows，Python 3.12.14，Git for Windows 2.55.0，Node 22.23.2，npm 11.12.1。用空数据库与模拟上游，未加载真实生产配置。
+
+| 范围 | 实际结果 |
+|---|---|
+| 主站 | pip check、4 个变更 JS 文件语法检查、140/140 冒烟通过。全量默认顺序发现 467 项，396 通过、71 按条件跳过，0 失败、0 错误。测试进程隔离方式见下文 |
+| 生成服务 | 按锁文件安装、类型检查、108/108 单元及契约测试通过。未启动真实生成服务 |
+| Gallery | 按锁文件安装、Lint、23/23、含类型检查的生产构建、会话脚本通过 |
+| 本地启动 | Chrome 在手机深色视口复查工具库、PDF 合并、JSON、登录和两条主站跳转。六页最终响应均为 200，无页面脚本异常或整页横向溢出。未外发真实 AI 请求 |
+| npm 生产依赖审计 | 两端 `--audit-level=high` 返回 0，生成服务报告 7 项中等风险，Gallery 报告 1 项中等风险。需另行评估和复测，未执行自动修复 |
+| 原有视觉和交互证据 | [工具页](08-tool-migration.md) 224 张图，[核心模块](09-core-modules.md) 20 张图，[全站](10-site-audit.md) 92 个场景、184 对图和[性能样本](phase-6/performance.csv)。本次未重跑整套视觉矩阵，临时浏览器脚本未入库 |
+| 未完成 | 71 项跳过不算通过。本机 Docker 引擎未就绪，未跑 PostgreSQL 16/18 集成和迁移演练。标准 CI、完整权限矩阵、跨站邮件与登录、真机 Safari、系统读屏、慢网、实体打印、真实队列、OCR、云存储、付费结算、预发布及备份恢复仍需获准环境验证 |
+
+### 主站及 Windows 默认顺序
+
+停止终端 A 的服务，在同一终端、仓库根目录保留上述内存库和临时密钥。测试会产生本地报告，避免提交。以下命令只切换隔离进程的 Flask 配置模式，不连接生产。
+
+```powershell
+$env:AI_IMAGE_EXTERNAL_URL = ''
 & $py -B -m pip check
-& $py -B -m unittest tests.test_workspace_ui tests.test_tool_pages tests.test_engineering_governance tests.test_git_cicd_governance
 & $py -B tests/run_tests.py
+& $py -B -m unittest tests.test_workspace_ui tests.test_tool_pages tests.test_engineering_governance tests.test_git_cicd_governance
 $env:FLASK_ENV = 'production'
 & $py -B -m unittest discover --start-directory tests --top-level-directory . --pattern 'test_*.py'
-git diff --check
 ```
 
-最后一组仅切换本地配置模式，必须保留上述内存数据库和临时密钥。复现 Windows 顺序问题时，可在相同环境把两项临时 Git 用例前移，其余顺序和发现范围不变。
+Phase 4、5 在宿主注入 Git 配置的 Windows 进程中曾发生两个临时仓库初始化错误。原生默认顺序为 394 通过、71 跳过、2 报错。以往把两个用例移到开头后通过。已发现 Python 测试还原环境变量时可能丢失空的 `GIT_CONFIG_VALUE_*`，导致子进程 `git init` 退出 128。若出现相同症状，在已配置好的隔离副本复跑下方命令。**本次实际采用此命令**，只对 Python 测试子进程排除宿主注入的 Git 配置，不修改系统配置、测试用例、发现范围或执行顺序。不用于真实仓库的远端操作。
 
 ```powershell
-@"
-import unittest
-def cases(suite):
-    for test in suite:
-        if isinstance(test,unittest.TestSuite):
-            yield from cases(test)
-        else:
-            yield test
-suite = unittest.defaultTestLoader.discover('tests',pattern='test_*.py',top_level_dir='.')
-def git_fixture(t):
-    return t.id().endswith(('test_real_history_accepts_fast_forward_and_rejects_divergence','test_detached_old_code_rollback_preserves_local_config_and_database_files'))
-tests = list(cases(suite))
-assert sum(map(git_fixture,tests)) == 2
-result=unittest.TextTestRunner().run(unittest.TestSuite(sorted(tests,key=lambda t: not git_fixture(t))))
-raise SystemExit(not result.wasSuccessful())
-"@ | & $py -B -
+@'
+import os, subprocess, sys
+env = {k:v for k,v in os.environ.items() if not k.startswith("GIT_CONFIG_")}
+args = ["-B", "-m", "unittest", "discover", "--start-directory", "tests", "--top-level-directory", ".", "--pattern", "test_*.py"]
+raise SystemExit(subprocess.call([sys.executable, *args], env=env))
+'@ | & $py -B -
+if ($LASTEXITCODE) { throw 'Review test failures' }
+$env:FLASK_ENV = 'development'
 ```
 
-Phase 5 四批检查、截图、模拟场景及跳过项见[核心模块报告](09-core-modules.md)。下表为 Phase 4 历史记录。
+### 生成服务与依赖审计
 
-| 范围 | 实际证据与限制 |
-|---|---|
-| 首次交接 | 从 960f5b7 归档导出无 .env 副本。pip check 通过，定向 11/11，主站冒烟 140/140。未再次运行全部浏览器及全量套件 |
-| 用户验收时复核 | 2026-12-23 从 c5e7cb6 归档导出无 .env 副本，使用内存 SQLite。pip check、定向 11/11、主站冒烟 140/140 和 6 个静态脚本语法检查均通过。按照对照页的 28 个选项核对 224 张 WebP，解码与尺寸均通过。交互沿用原浏览器证据 |
-| Phase 4 | 28 页实际主流程，Chrome 1440×900 和 390×844 双主题、768×1024 布局、旧路由、分类返回、自定义额度、224 张截图解码通过，6 个静态脚本通过 node --check |
-| Python 全量 | 原迁移验证按上方调整顺序执行，396 通过、71 按条件跳过。换机默认顺序见下文。归档时使用 Python tarfile，避免旧解包工具破坏中文名称 |
-| 其他模块 | [Phase 3 记录](07-app-shell.md)含 Gallery 构建、类型、Lint、23 项测试和会话验证。Phase 4 及此次文档提交未复跑 Gallery 和生成服务。主站没有独立 npm 构建或类型检查 |
-| 未验 | 真机 Safari、实体打印、真实 OCR 和云存储、生产支付与登录联动、完整角色和失败重试矩阵。未验证生产服务器当前 SHA。尚无本分支 PR、CI 和预发布验收结论 |
+在独立的干净终端、仓库根目录执行。安装和审计需要访问包注册表。未授权使用真实 Provider、业务数据库或用户数据。
 
-### Windows 默认顺序复核
+```powershell
+Push-Location services/generation-service
+npm.cmd ci --no-audit --no-fund
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd audit --omit=dev --audit-level=high
+Pop-Location
+Push-Location apps/gallery-web
+npm.cmd audit --omit=dev --audit-level=high
+Pop-Location
+git diff --check
+git status --short --branch
+```
 
-Python 3.12.14 与 Git for Windows 2.55.0 下，默认顺序发现 467 项，394 通过、71 跳过、2 项临时仓库初始化报错。两项在新进程中单独运行均通过。按上方命令将这两项前移后重跑全部 467 项，396 通过、71 按条件跳过，0 失败、0 错误。
+## 4. 下一次会话按此顺序继续
 
-本机最小复现中，临时目录的 `git init` 首次成功。Python 使用 `unittest.mock.patch.dict(os.environ, ...)` 并退出上下文后，子进程报告缺少原值为空的 `GIT_CONFIG_VALUE_*`，同样的初始化返回 128。排查时只核对变量是否缺失，避免打印配置内容。保留默认顺序结果，仍需在标准 CI 复核。
-
-## 4. 下一次会话
-
-1. 复核 Git 状态和[当前进度](00-progress.md)。核对[全站截图对照](phase-6/index.html)、[性能记录](phase-6/performance.csv)、[核心模块截图](phase-5/index.html)与[测试边界](09-core-modules.md)，记录用户验收结论。保留[工具页对照](phase-4/index.html)和[保护清单](feature-checklist.md)，不自动进入下一阶段。
-2. 若需修改，先记录问题页面、身份、主题、视口和复现输入。公共外壳见 `templates/base.html`、`templates/workspace/`、`static/css/mavis.css`。工具入口见 `tools_config.yaml`、`templates/tools_base.html` 和 `templates/tools/<id>/_body.html`。文件及编辑宏为 `_files.html`、`_editor.html`。脚本和样式见 `static/js/tool-*.js`、`static/js/result.js`、`static/css/tool-*.css`。
-3. 对受影响流程跑测试并更新前后截图。发布评审前按[验证命令](verification.md)补齐独立服务、数据库、权限及设备验证。记录跳过原因，复核缓存版本、下载和用量，按原发布流程准备回退。
-4. 每批只提交已核实路径，按[贡献指南](../../CONTRIBUTING.md)同步同名功能分支。后续 PR 的目标是 develop，另待用户指令。禁止擅自合并或生产部署。
+1. 核对版本、分支、工作区、[当前进度](00-progress.md)与用户最新指示。先看[核心模块图](phase-5/index.html)和[全站对照](phase-6/index.html)。分别记录 Phase 5、6 的验收结论。普通生图仍没有参考图契约，参考图仅按原工作流开放。后台 Gallery 管理只测了未配置状态。
+2. 若有问题，记录页面、角色、主题、视口、输入和预期。沿用 Precision Tech 方案 A、双主题与系统跟随、折叠侧栏、移动导航以及原授权目录。保留入口、权限、接口、账户、积分、任务和存储边界。无新授权时暂停扩展业务功能。
+3. 定位源码。主站外壳为 `templates/base.html`、`templates/workspace/` 和 `static/css/mavis.css`。工具见 `tools_config.yaml`、`templates/tools_base.html` 与 `templates/tools/`。客户项目、统一后台分别在 `templates/customer_projects/`、`static/customer_projects/`、`templates/admin/`。Gallery 见 `apps/gallery-web/src/app/`、`src/components/` 和 `src/lib/video-preview.ts`。
+4. 修复后按[功能保护清单](feature-checklist.md)和[验证命令](verification.md)复测。记录跳过项和前后证据。依赖审计问题单列，禁止为清零强行升级。未获准前不进入 Phase 7。
+5. 按[贡献指南](../../CONTRIBUTING.md)只提交已核实文件，推送前再次 fetch 同名分支，发现分叉先保留双方改动。无分叉且获同步授权时用 `git push origin HEAD:refs/heads/feature/mavis-ui-v2`。另行确认后才创建目标为 `develop` 的 PR。交接时 `develop` 比重构起点 `main` 少 30 个提交，PR 前核对旧差异。合并与生产发布均需单独批准。
