@@ -53,3 +53,18 @@ Chrome 157 在独立源码副本上使用本地授权账号、SQLite 和生成�
 | FCST 预测合并 | `/tools/fcst-merge` | [前](phase-4/business/before/fcst_merge-1440-dark.webp) / [后](phase-4/business/after/fcst_merge-1440-dark.webp) | [前](phase-4/business/before/fcst_merge-390-light.webp) / [后](phase-4/business/after/fcst_merge-390-light.webp) |
 | 发票提取与批量打印 | `/tools/invoice-printer` | [前](phase-4/business/before/invoice_printer-1440-dark.webp) / [后](phase-4/business/after/invoice_printer-1440-dark.webp) | [前](phase-4/business/before/invoice_printer-390-light.webp) / [后](phase-4/business/after/invoice_printer-390-light.webp) |
 | 报销助手 | `/tools/reimbursement` | [前](phase-4/business/before/reimbursement-1440-dark.webp) / [后](phase-4/business/after/reimbursement-1440-dark.webp) | [前](phase-4/business/before/reimbursement-390-light.webp) / [后](phase-4/business/after/reimbursement-390-light.webp) |
+
+## [x] 4 · 开发工具
+
+8 页实际提交并校验结果、复制成功反馈、清空和访问时无自动 POST。包括 JSON 格式化和非法输入、时间戳转日期、文本 Base64、URL 编码、两条 UUID、SHA256、正则匹配与 SQL 美化。补充时间戳转换按钮与空输入提示。保留示例 SQL，取消打开即提交，避免未操作就消耗额度。
+
+| 工具 | 原路由 | 桌面深色 | 手机浅色 |
+|---|---|---|---|
+| JSON 格式化 | `/tools/json-formatter` | [前](phase-4/developer/before/json_formatter-1440-dark.webp) / [后](phase-4/developer/after/json_formatter-1440-dark.webp) | [前](phase-4/developer/before/json_formatter-390-light.webp) / [后](phase-4/developer/after/json_formatter-390-light.webp) |
+| 时间戳转换 | `/tools/timestamp` | [前](phase-4/developer/before/timestamp-1440-dark.webp) / [后](phase-4/developer/after/timestamp-1440-dark.webp) | [前](phase-4/developer/before/timestamp-390-light.webp) / [后](phase-4/developer/after/timestamp-390-light.webp) |
+| Base64 编解码 | `/tools/base64` | [前](phase-4/developer/before/base64-1440-dark.webp) / [后](phase-4/developer/after/base64-1440-dark.webp) | [前](phase-4/developer/before/base64-390-light.webp) / [后](phase-4/developer/after/base64-390-light.webp) |
+| URL 编解码 | `/tools/url-codec` | [前](phase-4/developer/before/url_codec-1440-dark.webp) / [后](phase-4/developer/after/url_codec-1440-dark.webp) | [前](phase-4/developer/before/url_codec-390-light.webp) / [后](phase-4/developer/after/url_codec-390-light.webp) |
+| UUID 生成器 | `/tools/uuid-gen` | [前](phase-4/developer/before/uuid_gen-1440-dark.webp) / [后](phase-4/developer/after/uuid_gen-1440-dark.webp) | [前](phase-4/developer/before/uuid_gen-390-light.webp) / [后](phase-4/developer/after/uuid_gen-390-light.webp) |
+| 哈希计算 | `/tools/hash-calc` | [前](phase-4/developer/before/hash_calc-1440-dark.webp) / [后](phase-4/developer/after/hash_calc-1440-dark.webp) | [前](phase-4/developer/before/hash_calc-390-light.webp) / [后](phase-4/developer/after/hash_calc-390-light.webp) |
+| 正则测试器 | `/tools/regex-tester` | [前](phase-4/developer/before/regex_tester-1440-dark.webp) / [后](phase-4/developer/after/regex_tester-1440-dark.webp) | [前](phase-4/developer/before/regex_tester-390-light.webp) / [后](phase-4/developer/after/regex_tester-390-light.webp) |
+| SQL 格式化 | `/tools/sql-formatter` | [前](phase-4/developer/before/sql_formatter-1440-dark.webp) / [后](phase-4/developer/after/sql_formatter-1440-dark.webp) | [前](phase-4/developer/before/sql_formatter-390-light.webp) / [后](phase-4/developer/after/sql_formatter-390-light.webp) |

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "workspace/icons.html" import icon, tool_icons %}
-{% set migrated = tool.id in ["pdf_merge","pdf_split","pdf_watermark","pdf_rotate","pdf_compress","pdf_protect","pdf_to_word","image_to_pdf","word_to_pdf","image_compress","image_convert","qr_gen","fcst_merge","invoice_printer","reimbursement"] %}
+{% set migrated = tool.id in ["pdf_merge","pdf_split","pdf_watermark","pdf_rotate","pdf_compress","pdf_protect","pdf_to_word","image_to_pdf","word_to_pdf","image_compress","image_convert","qr_gen","fcst_merge","invoice_printer","reimbursement","json_formatter","timestamp","base64","url_codec","uuid_gen","hash_calc","regex_tester","sql_formatter"] %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
 {% if migrated %}<link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />{% endif %}
@@ -30,7 +30,7 @@
     {% endif %}
   </header>
   <div class="tp-layout{{ ' tp-files' if compact }}">
-    <div class="tp-panel">
+    <div class="tp-panel{{ ' tp-editor' if group in ['developer','text'] }}">
       {% include body_template %}
     </div>
     {% if compact or tool.id in ['fcst_merge','reimbursement'] %}
@@ -118,5 +118,8 @@
 {% endblock %}
 {% block scripts_extra %}
 {% if migrated %}<script src="{{ 'js/tool-page.js'|static_url }}"></script>{% endif %}
+{% if tool.id in ["json_formatter","timestamp","base64","url_codec","uuid_gen","hash_calc","regex_tester","sql_formatter"] %}
+<script src="{{ 'js/tool-editor.js'|static_url }}"></script>
+{% endif %}
 {% for js in (tool_js_list or []) %}<script src="{{ js|static_url }}&amp;ui=4"></script>{% endfor %}
 {% endblock %}

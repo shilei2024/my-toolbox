@@ -100,3 +100,41 @@ body.mv-shell:has(.mv-tool-page) { background:var(--mv-page); color:var(--mv-ink
   .mv-tool-page .btn { min-height:42px; }
   .mv-tool-page :is(.form-control,.form-select) { font-size:1rem; }
 }
+
+/* Code and text share the same actions, output metrics and feedback. */
+.tp-editor .tp-actions { margin-bottom:16px; }
+.tp-editor .tp-actions [data-copy] { margin-left:auto; }
+.tp-editors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.tp-editor .tp-editors .form-label { color:var(--mv-muted); }
+.tp-editor textarea.form-control,.tp-editor .font-monospace,.tp-editor code {
+  font:var(--mv-body)/1.75 var(--mv-mono)!important; tab-size:2; overflow-wrap:anywhere; white-space:pre-wrap;
+}
+.tp-editor textarea.form-control { padding:14px; resize:vertical; }
+.tp-editor .card:has(> .card-body.d-none) { display:none; }
+.tp-editor .card,.tp-editor .bg-light,.tp-editor .bg-white,.tp-editor textarea[readonly] {
+  color:var(--mv-ink)!important; background:var(--mv-rail)!important; border-color:var(--mv-line)!important;
+}
+.tp-editor .nav-tabs .nav-link { background:transparent; color:var(--mv-muted); border:0; padding:10px 12px; }
+.tp-editor .nav-tabs .nav-link.active { color:var(--mv-accent); border-bottom:2px solid currentColor; }
+.tp-editor .btn svg { vertical-align:middle; margin-right:4px; }
+.tp-editor .table td { padding:10px; color:var(--mv-ink); border-color:var(--mv-line); }
+.tp-editor .table td:first-child { width:26%; }
+.tp-editor #tsInput { min-width:160px; }
+.tp-editor .tp-notice:not(:empty) {
+  position:fixed; bottom:96px; left:50%; transform:translateX(-50%); z-index:1030;
+  background:var(--mv-ink); color:var(--mv-page); padding:10px 16px; border-radius:var(--mv-r-field);
+}
+@media(max-width:900px) {
+  .tp-editors { grid-template-columns:minmax(0,1fr); }
+  .tp-editor textarea.form-control { height:200px; font-size:1rem!important; }
+  .tp-editor .tp-actions { gap:8px; }
+  .tp-editor .tp-actions .btn { padding-inline:10px; }
+  .tp-editor .tp-actions [data-copy] { margin-left:0; }
+  .tp-editor .tp-actions [data-copy] svg { display:none; }
+  .tp-editor .input-group { gap:6px; }
+  .tp-editor .input-group > #nowBtn { width:100%; }
+  .tp-editor .row > .col-md-1:has(.bi-arrow-right) { display:none; }
+}
+@media(max-width:900px) {
+  .tp-editor .input-group > :is(#tsInput,#nowBtn) { border-radius:var(--mv-r-field); margin-left:0; }
+}
