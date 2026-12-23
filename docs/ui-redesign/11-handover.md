@@ -1,6 +1,6 @@
 # MAVIS 2.0 交接 · 2026-12-23
 
-先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)和[迁移报告](08-tool-migration.md)。当前分支 `feature/mavis-ui-v2`，最后业务代码 `960f5b7eb5dde4e4334070d0acb43dd4ffb9c015`。交接开始时无未提交改动。本次只提交两份文档，不修改运行时、配置、数据库或依赖。Phase 4 等待用户验收。
+先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)、[决策记录](decisions.md)和[迁移报告](08-tool-migration.md)。当前分支 `feature/mavis-ui-v2`，最后业务代码 `960f5b7eb5dde4e4334070d0acb43dd4ffb9c015`。**Phase 4 工具页已通过用户验收，下一阶段另行确认。**
 
 ## 1. 换机恢复
 
@@ -94,15 +94,22 @@ raise SystemExit(not result.wasSuccessful())
 
 | 范围 | 实际证据与限制 |
 |---|---|
-| 本次文档交接 | 重新从 960f5b7 归档导出无 .env 副本。pip check 通过，定向 11/11，主站冒烟 140/140。未再次运行全部浏览器及全量套件，沿用同一阶段已执行的证据 |
+| 首次交接 | 从 960f5b7 归档导出无 .env 副本。pip check 通过，定向 11/11，主站冒烟 140/140。未再次运行全部浏览器及全量套件 |
+| 用户验收时复核 | 2026-12-23 从 c5e7cb6 归档导出无 .env 副本，使用内存 SQLite。pip check、定向 11/11、主站冒烟 140/140 和 6 个静态脚本语法检查均通过。按照对照页的 28 个选项核对 224 张 WebP，解码与尺寸均通过。交互沿用原浏览器证据 |
 | Phase 4 | 28 页实际主流程，Chrome 1440×900 和 390×844 双主题、768×1024 布局、旧路由、分类返回、自定义额度、224 张截图解码通过，6 个静态脚本通过 node --check |
-| Python 全量 | 467 项，调整顺序后 396 通过、71 按条件跳过。Windows 默认顺序曾有两个临时 Git 初始化错误，仍需在标准 CI 复核。中文模板应用 Git 正常检出，归档时使用 Python tarfile，避免旧解包工具破坏中文名称 |
+| Python 全量 | 原迁移验证按上方调整顺序执行，396 通过、71 按条件跳过。换机默认顺序见下文。归档时使用 Python tarfile，避免旧解包工具破坏中文名称 |
 | 其他模块 | [Phase 3 记录](07-app-shell.md)含 Gallery 构建、类型、Lint、23 项测试和会话验证。Phase 4 及此次文档提交未复跑 Gallery 和生成服务。主站没有独立 npm 构建或类型检查 |
 | 未验 | 真机 Safari、实体打印、真实 OCR 和云存储、生产支付与登录联动、完整角色和失败重试矩阵。未验证生产服务器当前 SHA。尚无本分支 PR、CI 和预发布验收结论 |
 
+### Windows 默认顺序复核
+
+Python 3.12.14 与 Git for Windows 2.55.0 下，默认顺序发现 467 项，394 通过、71 跳过、2 项临时仓库初始化报错。两项在新进程中单独运行均通过。按上方命令将这两项前移后重跑全部 467 项，396 通过、71 按条件跳过，0 失败、0 错误。
+
+本机最小复现中，临时目录的 `git init` 首次成功。Python 使用 `unittest.mock.patch.dict(os.environ, ...)` 并退出上下文后，子进程报告缺少原值为空的 `GIT_CONFIG_VALUE_*`，同样的初始化返回 128。排查时只核对变量是否缺失，避免打印配置内容。保留默认顺序结果，仍需在标准 CI 复核。
+
 ## 4. 下一次会话
 
-1. 复核 Git 状态和用户验收意见。先看 [截图对照](phase-4/index.html) 与 [保护清单](feature-checklist.md)。没有新增授权时停留在 Phase 4。
+1. 复核 Git 状态和[当前进度](00-progress.md)。五批工具页的用户验收已完成，保留[截图对照](phase-4/index.html)与[保护清单](feature-checklist.md)作为回归依据。等待用户确认后续范围，不自动启动账号、公共页或 Phase 5。
 2. 若需修改，先记录问题页面、身份、主题、视口和复现输入。公共外壳见 `templates/base.html`、`templates/workspace/`、`static/css/mavis.css`。工具入口见 `tools_config.yaml`、`templates/tools_base.html` 和 `templates/tools/<id>/_body.html`。文件及编辑宏为 `_files.html`、`_editor.html`。脚本和样式见 `static/js/tool-*.js`、`static/js/result.js`、`static/css/tool-*.css`。
 3. 对受影响流程跑测试并更新前后截图。发布评审前按[验证命令](verification.md)补齐独立服务、数据库、权限及设备验证。记录跳过原因，复核缓存版本、下载和用量，按原发布流程准备回退。
 4. 每批只提交已核实路径，按[贡献指南](../../CONTRIBUTING.md)同步同名功能分支。后续 PR 的目标是 develop，另待用户指令。禁止擅自合并或生产部署。
