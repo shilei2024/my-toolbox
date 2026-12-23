@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { ShowcaseGallery } from "@/components/showcase-gallery";
-import { publicAdminConsoleUrl } from "@/lib/admin-links";
 import type { GalleryFacets, GalleryPageData, GalleryQuery } from "@/lib/gallery-types";
 import { buildGalleryJsonLd, serializeJsonLd } from "@/lib/seo";
-import { mainSiteUrl } from "@/lib/site-links";
 import { GalleryClientError, getGalleryFacets, getPublicGallery } from "@/server/gallery-client";
 import { resolveViewerFromRequest } from "@/server/viewer";
 
-const GALLERY_DESCRIPTION = "浏览公开且通过审核的 AI 图像与视频作品，每件作品都附完整提示词，可一键复制用于创作。";
+const GALLERY_DESCRIPTION = "浏览公开且通过审核的 AI 图像与视频作品，可复制创作者公开的完整提示词用于创作。";
 
 const EMPTY_FACETS: GalleryFacets = { total: 0, media: { image: 0, video: 0 }, workflows: [] };
 
@@ -15,7 +13,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const filtered = ["q", "tag", "workflow", "orientation", "mediaType", "cursor", "sort"].some((key) => params[key] !== undefined);
   return {
-    title: "灵感画廊 · 每件作品都附完整提示词",
+    title: "作品画廊 · 探索公开作品",
     description: GALLERY_DESCRIPTION,
     alternates: { canonical: "/gallery" },
     robots: filtered ? { index: false, follow: true } : undefined,
@@ -57,12 +55,10 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
           ...(viewer.nickname || viewer.email ? { displayName: viewer.nickname || viewer.email } : {}),
         }}
         links={{
-          login: `/login?next=${encodeURIComponent("/gallery")}`,
           create: "/create",
-          ...(viewer.role === "admin" ? { admin: publicAdminConsoleUrl() } : {}),
-          ...(mainSiteUrl() ? { mainSite: mainSiteUrl() } : {}),
         }}
         initialFilters={{
+          ...(query.tag ? { tag: query.tag } : {}),
           ...(query.q ? { query: query.q } : {}),
           ...(query.mediaType ? { mediaType: query.mediaType } : {}),
           ...(query.workflow ? { model: query.workflow } : {}),

@@ -37,17 +37,7 @@ function save(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* Current page only. */ }
 }
 
-/**
- * 画廊首页使用自己的深色顶栏（见 showcase-gallery.tsx），
- * 因此在这个路由上不渲染全站导航，避免出现两条 header。
- */
 export function SiteHeaderGate({ mainSiteUrl }: SiteHeaderProps) {
-  const pathname = usePathname();
-  if (pathname === "/gallery") return null;
-  return <SiteHeader mainSiteUrl={mainSiteUrl} />;
-}
-
-export function SiteHeader({ mainSiteUrl }: SiteHeaderProps) {
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const [theme, setTheme] = useState("system");
