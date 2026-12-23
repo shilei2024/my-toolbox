@@ -349,7 +349,7 @@ export function GenerationWorkbench() {
     <div className="workbench-grid">
       <form className="composer-panel" aria-label="AI 图片和视频创作参数" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <div className="panel-heading"><div><span className="step-index">01</span><h2>选择创作方式</h2></div><span className="panel-hint">按平台当前可用能力展示</span></div>
-        {loadState === "loading" ? <div className="workflow-loading">正在读取平台工作流…</div> : loadState === "error" ? <div className="inline-error-row"><div className="inline-error" role="alert">{message}</div><button className="button" type="button" onClick={retryLoad}>重试</button></div> : <>
+        {loadState === "loading" ? <div className="workflow-loading model-loading" role="status">正在读取平台工作流…</div> : loadState === "error" ? <div className="inline-error-row"><div className="inline-error" role="alert">{message}</div><button className="button" type="button" onClick={retryLoad}>重试</button></div> : <>
           <div className="mode-groups">
             <div className="creation-mode-tabs" role="group" aria-label="输出媒体类型">
               {(["image", "video"] as const).map((value) => <button key={value} type="button" aria-pressed={mediaType === value} onClick={() => switchMediaType(value)}>{value === "image" ? "图片" : "视频"}</button>)}

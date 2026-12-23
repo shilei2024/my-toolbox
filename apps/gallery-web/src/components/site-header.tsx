@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { publicAdminConsoleUrl } from "@/lib/admin-links";
 
 interface SessionView {
@@ -45,7 +45,7 @@ export function SiteHeaderGate({ mainSiteUrl }: SiteHeaderProps) {
   const [compact, setCompact] = useState(false);
   const collapsed = rail === "collapsed" || (rail === "auto" && compact);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const narrow = matchMedia("(max-width: 1260px)");
     const mobile = matchMedia("(max-width: 880px)");
     const resize = () => {
@@ -64,6 +64,8 @@ export function SiteHeaderGate({ mainSiteUrl }: SiteHeaderProps) {
     };
     read();
     resize();
+    delete document.documentElement.dataset.initialTheme;
+    delete document.documentElement.dataset.initialRail;
     window.addEventListener("storage", read);
     narrow.addEventListener("change", resize);
     mobile.addEventListener("change", resize);
@@ -108,6 +110,10 @@ export function SiteHeaderGate({ mainSiteUrl }: SiteHeaderProps) {
   </>;
 
   return <header className="mv-header" data-theme={theme} data-rail={rail}>
+    <button type="button" className="mv-skip" onClick={() => {
+      const content = document.querySelector("main");
+      if (content) { content.tabIndex = -1; content.focus(); }
+    }}>跳到主要内容</button>
     <nav className="mv-links mv-rail" id="mv-rail" aria-label="主导航">{links}</nav>
     <button className="mv-collapse" aria-controls="mv-rail" aria-expanded={!collapsed} aria-label={collapsed ? "展开导航" : "折叠导航"} onClick={() => {
       const value = collapsed ? "expanded" : "collapsed";
@@ -121,6 +127,9 @@ export function SiteHeaderGate({ mainSiteUrl }: SiteHeaderProps) {
       <button aria-label="关闭导航菜单" onClick={() => drawer.current?.close()}>×</button>
       <nav className="mv-links">{links}</nav>
     </dialog>
+    <a className="mv-mobile-logo" aria-label="MAVIS AI TOOLBOX" href={mainSiteUrl || "/gallery"}>
+      <Image src="/brand/mavis-mark.svg" alt="" width={28} height={28} />
+    </a>
     <strong>{navigation.find(([href]) => isActive(returnTo, href))?.[1] || "MAVIS"}</strong>
     <select aria-label="外观" value={theme} onChange={(event) => {
       setTheme(event.target.value);

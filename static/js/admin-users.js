@@ -1,4 +1,7 @@
-(() => {
+// Only reserve the collapsed layout if this enhancement actually loaded.
+document.documentElement.classList.add('mv-users-init');
+document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.classList.remove('mv-users-init');
   const table = document.getElementById('mv-users');
   if (!table) return;
   const filter = document.querySelector('[data-user-filter]');
@@ -68,4 +71,4 @@
       form.onsubmit = fallback;
     }
   });
-})();
+}, { once: true });

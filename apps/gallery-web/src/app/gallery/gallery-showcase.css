@@ -98,8 +98,15 @@
 .sc-sort button[aria-pressed="true"] { background: var(--sc-surface); color: var(--sc-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 
 /* ---------------- 作品墙 ---------------- */
-.sc-works { min-height: 40vh; }
-.sc-grid { display: flex; flex-wrap: wrap; gap: 30px 16px; }
+.sc-works { min-height:40vh; container-type:inline-size }
+.sc-row { display:flex; margin-bottom:20px; align-items:flex-start }
+
+/* At phone widths the browser can size each pair before React measures the wall. */
+@container (max-width:640px) {
+  .sc-grid:not([hidden]) { display:flex; flex-wrap:wrap; gap:18px 12px; align-items:flex-start }
+  .sc-row { display:contents }
+  .sc-grid .sc-row .sc-tile { flex-basis:0; min-width:34%; max-width:66%; flex-grow:var(--tile-ratio) }
+}
 .sc-tile {
   position: relative; flex: 0 1 auto; display: flex; flex-direction: column; gap: 10px;
   min-width: 0; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer;
@@ -111,10 +118,12 @@
 .sc-tile-media img,
 .sc-tile-media video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  transition: transform 180ms ease-out;
 }
-.sc-tile:hover .sc-tile-media img,
-.sc-tile:hover .sc-tile-media video { transform: scale(1.035); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .sc-tile:hover .sc-tile-media img,
+  .sc-tile:hover .sc-tile-media video { transform:scale(1.015) }
+}
 .sc-tile:focus-visible .sc-tile-media { outline: 2px solid var(--sc-ink); outline-offset: 3px; }
 .sc-tile-play {
   position: absolute; left: 10px; top: 10px; z-index: 1; width: 26px; height: 26px; border-radius: 50%;
@@ -138,7 +147,7 @@
 .sc-state p { margin: 0 0 8px; color: var(--sc-text-2); max-width: 32em; }
 
 .sc-more { display: flex; justify-content: center; padding: 36px 0 0; }
-.sc-end { text-align: center; color: var(--sc-text-3); font-size: 13px; margin: 44px 0 0; }
+.sc-end { text-align: center; color: var(--sc-text-3); font-size: 13px; margin: 24px 0 0; }
 
 .sc-footer {
   margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--sc-line);

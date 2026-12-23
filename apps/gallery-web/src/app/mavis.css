@@ -24,13 +24,13 @@ html:has(.mv-header) {
   --rail: 218px;
   scroll-padding-top: 74px;
 }
-html:has(.mv-header[data-theme=light]) { color-scheme:light }
-html:has(.mv-header[data-theme=dark]) { color-scheme:dark }
+html[data-initial-theme=light]:has(.mv-header),html:has(.mv-header[data-theme=light]) { color-scheme:light }
+html[data-initial-theme=dark]:has(.mv-header),html:has(.mv-header[data-theme=dark]) { color-scheme:dark }
 @media(max-width:1260px) {
   html:has(.mv-header) { --rail:194px }
-  html:has(.mv-header[data-rail=auto]) { --rail:64px }
+  html:not([data-initial-rail=expanded]):has(.mv-header[data-rail=auto]) { --rail:64px }
 }
-html:has(.mv-header[data-rail=collapsed]) { --rail:64px }
+html[data-initial-rail=collapsed]:has(.mv-header),html:has(.mv-header[data-rail=collapsed]) { --rail:64px }
 body:has(.mv-header) { background:var(--canvas); padding-left:var(--rail); font-size:.875rem; line-height:1.55 }
 body:has(.mv-header) :focus-visible { outline:3px solid var(--brand-blue-dark); outline-offset:2px }
 .mv-header,.mv-links a,.mv-header button { display:flex; align-items:center; gap:10px }
@@ -49,7 +49,10 @@ body:has(.mv-header) :focus-visible { outline:3px solid var(--brand-blue-dark); 
 .mv-links a[href="/tasks"] { margin-top:16px }
 .mv-user { margin-top:auto }
 @container (max-width:80px) { .mv-rail a span { display:none } }
-.mv-header .mv-open { display:none }
+.mv-header .mv-open,.mv-mobile-logo { display:none }
+.mv-header .mv-skip { position:fixed; top:8px; left:8px; z-index:2; padding:0 12px; transform:translateY(-150%) }
+.mv-header .mv-skip:focus { transform:none }
+html:has(.mv-header dialog[open]) { overflow:hidden }
 .mv-header dialog { position:fixed; inset:0 auto 0 0; margin:0; width:min(320px,100% - 48px); max-height:100dvh; height:100dvh; background:var(--surface-raised); color:var(--ink) }
 .mv-header dialog::backdrop { background:#080d18a8 }
 .mv-header dialog button { position:absolute; right:8px; top:10px; font-size:1.4rem }
@@ -72,10 +75,15 @@ html:has(dialog[open]) { overflow:hidden }
 @media(max-width:880px) {
   body:has(.mv-header) { padding:0 }
   .mv-header .mv-open { display:flex }
+  .mv-mobile-logo { display:grid; place-items:center; width:44px; height:44px; flex:none }
   .mv-rail,.mv-header .mv-collapse { display:none }
   .mv-header { gap:4px; padding:0 8px }
   .mv-header .button { padding:0 9px }
   .page-shell .collection-title { font-size:1.5rem }
+}
+@media(max-width:480px) {
+  .mv-header strong { display:none }
+  .mv-header select { min-width:0; padding:0; max-width:36vw }
 }
 @media(prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
@@ -106,7 +114,10 @@ html:has(dialog[open]) { overflow:hidden }
 .page-shell :is(.pricing-hero,.billing-auth,.billing-heading) .eyebrow { display:none }
 .page-shell :is(.pricing-hero,.billing-heading) > div > p:last-child { font-size:.875rem; margin-top:6px }
 .page-shell :is(.membership-panel,.ledger-panel,.plan-card) { padding:20px; box-shadow:none; min-width:0; overflow-wrap:anywhere }
-.page-shell .plan-card { min-height:280px }
+.page-shell .plan-card { min-height:0; border-radius:var(--radius-overlay) }
+.page-shell .plan-card h2 { font-size:1.375rem }
+.page-shell .plan-description { min-height:0; margin:8px 0 18px }
+.page-shell .plan-coming { background:var(--surface-raised) }
 .page-shell .plan-card.featured { border-color:var(--brand-blue-dark) }
 .page-shell .plan-card ul,.billing-page .balance-grid small { color:var(--ink-muted); font-size:.8125rem }
 .billing-page .balance-grid { font-variant-numeric:tabular-nums; grid-template-columns:repeat(4,minmax(0,1fr)) }

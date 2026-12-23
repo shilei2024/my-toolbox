@@ -19,7 +19,7 @@
       <div><p class="cp-kicker">MARKET SCOPE</p><h2>全部跟进客户市场规模</h2><p>{{ market_scope.customer_count }} 个客户 · {{ market_scope.project_count }} 个非归档项目</p></div>
       <a href="{{ url_for('customer_projects.market_scope_report') }}">按品牌、类别查看 <i class="bi bi-arrow-right"></i></a>
     </div>
-    <a class="cp-market-scope cp-market-scope--link" href="{{ url_for('customer_projects.market_scope_report') }}" aria-label="查看 TAM、SAM、SOM 品牌和类别明细">
+    <a class="cp-market-scope cp-market-scope--link" href="{{ url_for('customer_projects.market_scope_report') }}" title="查看 TAM、SAM、SOM 品牌和类别明细">
       <article><span>TAM</span><strong>USD {{ '{:,.2f}'.format(market_scope.tam_usd) }}</strong><small>全部机会规模</small></article>
       <article><span>SAM</span><strong>USD {{ '{:,.2f}'.format(market_scope.sam_usd) }}</strong><small>可服务机会规模</small></article>
       <article><span>SOM</span><strong>USD {{ '{:,.2f}'.format(market_scope.som_usd) }}</strong><small>可获得机会规模</small></article>

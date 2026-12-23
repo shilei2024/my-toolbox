@@ -6,7 +6,7 @@
   <div class="col-lg-7">
     <div class="card border-0 shadow-sm">
       <div class="card-body">
-        <h5 class="mb-3"><i class="bi bi-sliders"></i> 站点与限额</h5>
+        <h2 class="h5 mb-3"><i class="bi bi-sliders"></i> 站点与限额</h2>
         <form method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
 
@@ -49,7 +49,7 @@
   <div class="col-lg-5">
     <div class="card border-0 shadow-sm mb-3">
       <div class="card-body">
-        <h6 class="text-muted text-uppercase small">当前生效配置</h6>
+        <h2 class="text-muted text-uppercase small">当前生效配置</h2>
         <table class="table table-sm mb-0">
           <tr><td>网站名称</td><td><code>{{ config.SITE_NAME }}</code></td></tr>
           <tr><td>注册用户限额</td><td><code>{{ config.DAILY_FREE_LIMIT }}</code></td></tr>

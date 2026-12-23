@@ -1,6 +1,6 @@
-# MAVIS 2.0 进度 · 2026-12-23
+# MAVIS 2.0 进度 · 2026-12-24
 
-**Phase 5 核心业务模块四批已在本地完成开发及分批检查，待用户验收。** Phase 3 和 Phase 4（28 个工具页）已通过用户验收。见[核心模块改动与测试](09-core-modules.md)、[20 张截图](phase-5/index.html)和[交接与启动](11-handover.md)。
+**Phase 6 全站精修和本地复测完成，待用户验收。** 见[审查报告](10-site-audit.md)、[逐页记录](phase-6/matrix.md)、[184 组截图对照](phase-6/index.html)与[交接](11-handover.md)。Phase 3、4 已验收。用户已授权 Phase 6，未另行记录 Phase 5 验收。
 
 ## 版本
 
@@ -18,7 +18,8 @@
 | 2 设计 | [三套原型](05-design-exploration.md)，用户确认 A，[精密科技风规范](06-design-system.md)已定稿 | `aa23917`、`6f514b9` |
 | 3 设计系统及首页 | [公共布局、首页和组件](07-app-shell.md)已通过用户视觉验收 | `7f5151a`、`d6249cf` |
 | 4 工具页 | [28 页逐项清单与测试报告](08-tool-migration.md)，[224 张截图对照](phase-4/index.html)。用户验收通过 | 见下表 |
-| 5 核心业务 | [AI 创作、作品画廊、客户项目、账户与统一后台](09-core-modules.md) | `e312a42`、`3cf9071`、`d2640ad`，第四批见 `git log -1 --oneline -- static/js/admin-users.js` |
+| 5 核心业务 | [AI 创作、作品画廊、客户项目、账户与统一后台](09-core-modules.md) | `e312a42`、`3cf9071`、`d2640ad`、`3d366a2` |
+| 6 全站精修 | [视觉、交互、可访问性与性能](10-site-audit.md)，92 个场景，暂停新增业务功能 | `git log -1 --oneline -- docs/ui-redesign/10-site-audit.md` |
 
 | 批次 | 已迁移页面 | 提交 |
 |---|---|---|
@@ -38,4 +39,4 @@ MAVIS AI TOOLBOX · Your Intelligent Workspace。沿用 Precision Tech、深浅�
 
 ## 当前动作
 
-等待用户验收 Phase 5。标准 CI 需复核 Windows 默认测试顺序的两项 Git 初始化错误。真机、完整角色和外部集成见[待验证项](09-core-modules.md)。隐私、条款、通用错误页仍未启动。未推送本地批次，未合并或部署。
+等待用户核对核心模块及全站精修效果。标准 CI 仍需复核 Windows 默认测试顺序，真机、读屏、完整业务集成与发布准备见[剩余风险](10-site-audit.md)。同名分支上的改动尚未推送，未合并或上线。

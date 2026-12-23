@@ -2,6 +2,7 @@
   const $ = s => document.querySelector(s);
   const weave = $('.mv-weave');
   if (weave) {
+    const lines = document.createDocumentFragment();
     for (let i = 0; i < 62; i++) {
       const a = i * Math.PI / 31;
       const cx = 165 + 71 * Math.cos(a), cy = 97 + 41 * Math.sin(a);
@@ -9,8 +10,9 @@
       const geometry = {cx, cy, rx: 44 + 17 * Math.cos(3*a), ry: 28 + 10 * Math.sin(2*a),
         transform: 'rotate(' + (a * 180/Math.PI + 36) + ' ' + cx + ' ' + cy + ')'};
       Object.entries(geometry).forEach(([name, value]) => ellipse.setAttribute(name, value));
-      weave.append(ellipse);
+      lines.append(ellipse);
     }
+    weave.append(lines);
   }
 
   const tabs = [...document.querySelectorAll('.mv-tabs a')];
@@ -55,15 +57,26 @@
   filter(false);
   if (location.hash) requestAnimationFrame(navigate);
   const links = [...document.querySelectorAll('.mv-nav-item[href="/"], .mv-nav-item[href="/#tool-library"]')];
+  const bar = $('.mv-top'), crumb = $('.mv-crumb strong');
+  let lastLocation, scheduled = false;
   function markLocation() {
-    const inLibrary = library.getBoundingClientRect().top <= $('.mv-top').offsetHeight + 45;
+    scheduled = false;
+    const inLibrary = library.getBoundingClientRect().top <= bar.offsetHeight + 45;
+    if (inLibrary === lastLocation) return;
+    lastLocation = inLibrary;
     links.forEach(link => {
       if (Boolean(link.hash) === inLibrary) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    $('.mv-crumb strong').textContent = inLibrary ? '工具库' : '工作台';
+    crumb.textContent = inLibrary ? '工具库' : '工作台';
   }
-  addEventListener('scroll', markLocation, {passive:true});
+  function scheduleMark() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(markLocation);
+  }
+  addEventListener('scroll', scheduleMark, {passive:true});
+  addEventListener('resize', scheduleMark);
   markLocation();
 
   const from = $('#fxFromCode'), to = $('#fxToCode');

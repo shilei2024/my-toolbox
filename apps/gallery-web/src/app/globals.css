@@ -574,9 +574,7 @@ select:focus-visible {
 .skeleton-card {
   min-height: 300px;
   border-radius: var(--radius-image);
-  background: linear-gradient(105deg, #edf2f7 25%, #f9fbfd 42%, #edf2f7 58%);
-  background-size: 220% 100%;
-  animation: shimmer 1.4s linear infinite;
+  background: var(--surface-raised);
 }
 
 .error-state .state-mark {
@@ -1314,9 +1312,6 @@ select:focus-visible {
 .admin-empty h2 { margin: 16px 0 7px; font-family: var(--font-editorial); font-size: 22px; }
 .admin-empty p { margin: 0; color: var(--ink-muted); font-size: 13px; }
 
-@keyframes shimmer {
-  to { background-position-x: -220%; }
-}
 
 @media (max-width: 1120px) {
   .gallery-grid.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1464,7 +1459,7 @@ select:focus-visible {
 .plan-card dl div { padding: 11px 0; display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-size: 12px; }
 .plan-card dt { color: var(--ink-muted); }
 .plan-card dd { margin: 0; font-weight: 700; }
-.plan-coming { background: #f9fbfd; }
+.plan-coming { background: var(--surface-raised); }
 
 .billing-action { width: 100%; margin-top: auto; }
 .billing-action p { margin: 8px 0 0; color: var(--error); font-size: 11px; text-align: center; }

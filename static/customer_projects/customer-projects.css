@@ -140,7 +140,7 @@
 .cp-opportunity-badge.is-competitive_opportunity { color: #9f1239; background: #ffe4e9; }
 .cp-material-value { color: #174a86 !important; font-weight: 700; }
 .cp-model-trigger { width: fit-content; cursor: pointer; color: var(--cp-blue); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
-.cp-model-trigger:hover, .cp-model-trigger:focus-visible { color: #114fb9; text-decoration-style: solid; outline: none; }
+.cp-model-trigger:hover, .cp-model-trigger:focus-visible { color:var(--mv-accent); text-decoration-style:solid; }
 .cp-add-competitor { margin: 8px 0 0 50px; }
 .cp-competitors { margin: 5px 0 10px 50px; padding: 12px 14px; border-radius: 12px; background: var(--surface-soft); }
 .cp-competitors strong { font-size: 13px; }
@@ -203,8 +203,7 @@ html:not([data-theme]) .cp-stage[data-stage="mass_production"], html[data-theme=
 html:not([data-theme]) .cp-stage[data-stage="paused"], html[data-theme="obsidian"] .cp-stage[data-stage="paused"] { color:var(--warning-ink); background:var(--warning-soft); }
 html:not([data-theme]) .cp-material-value, html[data-theme="obsidian"] .cp-material-value,
 html:not([data-theme]) .cp-timeline em, html[data-theme="obsidian"] .cp-timeline em { color:var(--brand-blue-dark) !important; }
-html:not([data-theme]) .cp-model-trigger:hover, html:not([data-theme]) .cp-model-trigger:focus-visible,
-html[data-theme="obsidian"] .cp-model-trigger:hover, html[data-theme="obsidian"] .cp-model-trigger:focus-visible { color:var(--brand-cyan); }
+.cp-shell .cp-model-trigger:focus-visible { outline:3px solid var(--mv-accent); outline-offset:3px; }
 html:not([data-theme]) .cp-price-preview, html[data-theme="obsidian"] .cp-price-preview { color:var(--info-ink) !important; border-color:color-mix(in srgb,var(--info) 42%,var(--line)); background:linear-gradient(135deg,var(--info-soft),var(--surface)); box-shadow:none; }
 html:not([data-theme]) .cp-price-preview__currency.is-usd, html[data-theme="obsidian"] .cp-price-preview__currency.is-usd { color:var(--info-ink); background:var(--info-soft); }
 html:not([data-theme]) .cp-price-preview__currency.is-cny, html[data-theme="obsidian"] .cp-price-preview__currency.is-cny { color:var(--success-ink); background:var(--success-soft); }

@@ -1,5 +1,7 @@
 "use client";
 
+import { allowMotionPreview, previewOnHover, resetPreview } from "@/lib/video-preview";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { GalleryFacets, GalleryImageDetail, GalleryImageSummary, GalleryPageData } from "@/lib/gallery-types";
@@ -65,7 +67,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
     if (!node || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
-      if (width && width > 0) setGridWidth(Math.round(width));
+      if (width && width > 0) setGridWidth(width <= 640 ? 1200 : Math.round(width));
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -156,7 +158,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
 
   return (
     <div className="sc-root">
-      <div className="sc-page" id="works">
+      <main className="sc-page" id="works">
         <header className="sc-heading">
           <div><h1>作品画廊</h1><p>浏览公开作品，查看创作者分享的完整提示词。</p></div>
           <form className="sc-search" role="search" onSubmit={submitSearch}>
@@ -209,7 +211,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
           </div>
         </section>
 
-        <main className="sc-works" aria-busy={loading}>
+        <div className="sc-works" aria-busy={loading}>
           {loading && items.length === 0 ? <GridSkeleton /> : null}
           {!loading && error ? (
             <div role="alert"><StateMessage mark="!" title="暂时无法读取作品" description={error} /><button className="sc-pill" type="button" onClick={() => void load()}>重试</button></div>
@@ -217,9 +219,9 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
           {!loading && !error && items.length === 0 ? (
             <StateMessage mark="0" title="还没有匹配的作品" description="换一个关键词或清空筛选，看看其他作品。" />
           ) : null}
-          <div className="sc-grid" ref={gridRef} style={{ display: rows.length > 0 ? "block" : "none" }}>
+          <div className="sc-grid" ref={gridRef} hidden={!rows.length}>
             {rows.map((row, index) => (
-              <div key={index} style={{ display: "flex", gap: `${GRID_GAP}px`, marginBottom: "20px", alignItems: "flex-start" }}>
+              <div key={index} className="sc-row" style={{ gap: GRID_GAP }}>
                 {row.tiles.map((tile) => (
                   <ArtworkTile
                     key={tile.item.id}
@@ -240,13 +242,13 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
             </div>
           ) : null}
           {!nextCursor && items.length > 0 ? <p className="sc-end">已经到底了 · 共 {items.length} 件作品</p> : null}
-        </main>
+        </div>
 
         <footer className="sc-footer">
           <p>作品版权归创作者所有。提示词与参数用于创作参考，生成结果以实际模型为准。</p>
           <p><Link href={links.create}>开始创作</Link> · <Link href="/gallery">全部作品</Link></p>
         </footer>
-      </div>
+      </main>
 
       {viewerIndex !== null && items[viewerIndex] ? (
         <ArtworkViewer
@@ -276,13 +278,13 @@ function ChannelTab({ label, count, active, onClick }: { readonly label: string;
 
 function ArtworkTile({ item, width, ratio, onOpen }: { readonly ratio: number; readonly item: GalleryImageSummary; readonly width: number; readonly onOpen: () => void }) {
   return (
-    <button className="sc-tile" type="button" style={{ width: `${width}px` }} onClick={onOpen} aria-label={`查看作品：${item.title || "未命名作品"}`}>
+    <button className="sc-tile" type="button" style={{ width, "--tile-ratio": ratio } as CSSProperties} onClick={onOpen}>
       <div className="sc-tile-media" style={{ aspectRatio: ratio }}>
         {isVideo(item) ? (
-          <video src={`${item.asset.url}#t=0.1`} muted playsInline preload="metadata" onMouseEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }} onMouseLeave={(event) => { const video = event.currentTarget; video.pause(); video.currentTime = 0.1; }} />
+          <video src={`${item.asset.url}#t=0.1`} muted playsInline preload="metadata" onMouseEnter={previewOnHover} onMouseLeave={resetPreview} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.asset.url} alt={item.title || "AI 生成作品"} loading="lazy" width={item.asset.width} height={item.asset.height} />
+          <img src={item.asset.url} alt="" loading="lazy" width={item.asset.width} height={item.asset.height} />
         )}
         {isVideo(item) ? <span className="sc-tile-play" aria-hidden="true"><PlayIcon /></span> : null}
       </div>
@@ -396,7 +398,7 @@ function ArtworkViewer({ feedback, items, index, authenticated, createHref, onCl
       <div className="sc-stage">
         <div className="sc-stage-media">
           {isVideo(item) ? (
-            <video key={item.id} src={item.asset.url} controls autoPlay muted loop playsInline aria-label={item.title || "AI 生成视频"} />
+            <video key={item.id} src={item.asset.url} controls autoPlay={allowMotionPreview()} muted loop playsInline aria-label={item.title || "AI 生成视频"} />
           ) : detail ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={item.id} src={detail.asset.url} alt={item.title || "AI 生成作品"} />

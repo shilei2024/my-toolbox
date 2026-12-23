@@ -4,7 +4,7 @@
 
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-body">
-    <h5 class="mb-3">生成兑换码（会员积分）</h5>
+    <h2 class="h5 mb-3">生成兑换码（会员积分）</h2>
     <form method="post" action="{{ url_for('admin.redemption_generate') }}" class="row g-2 align-items-end">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
       <div class="col-auto">
@@ -26,7 +26,7 @@
 {% if generated %}
 <div class="card border-0 shadow-sm mb-4">
   <div class="card-body">
-    <h5 class="mb-3">本次生成的兑换码（请复制发给用户）</h5>
+    <h2 class="h5 mb-3">本次生成的兑换码（请复制发给用户）</h2>
     <div class="d-flex flex-column gap-2">
       {% for code in generated %}
       <div class="d-flex align-items-center gap-2">
@@ -41,7 +41,7 @@
 
 <div class="card border-0 shadow-sm">
   <div class="card-body">
-    <h5 class="mb-3">最近兑换码（共 {{ total }} 个）</h5>
+    <h2 class="h5 mb-3">最近兑换码（共 {{ total }} 个）</h2>
     {% if codes %}
     <div class="table-responsive">
       <table class="table align-middle mb-0">

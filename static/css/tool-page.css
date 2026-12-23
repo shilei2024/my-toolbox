@@ -114,8 +114,8 @@ body.mv-shell:has(.mv-tool-page) { background:var(--mv-page); color:var(--mv-ink
 .tp-editor .card,.tp-editor .bg-light,.tp-editor .bg-white,.tp-editor textarea[readonly] {
   color:var(--mv-ink)!important; background:var(--mv-rail)!important; border-color:var(--mv-line)!important;
 }
-.tp-editor .nav-tabs .nav-link { background:transparent; color:var(--mv-muted); border:0; padding:10px 12px; }
-.tp-editor .nav-tabs .nav-link.active { color:var(--mv-accent); border-bottom:2px solid currentColor; }
+.mv-tool-page .nav-tabs .nav-link { min-height:44px; background:transparent; color:var(--mv-muted); border:0; padding:10px 12px; }
+.mv-tool-page .nav-tabs .nav-link.active { color:var(--mv-accent); border-bottom:2px solid currentColor; }
 .tp-editor .btn svg { vertical-align:middle; margin-right:4px; }
 .tp-editor .table td { padding:10px; color:var(--mv-ink); border-color:var(--mv-line); }
 .tp-editor .table td:first-child { width:26%; }

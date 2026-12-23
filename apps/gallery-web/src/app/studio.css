@@ -2,7 +2,7 @@
 .create-heading,.panel-heading,.panel-heading>div,.task-strip,.composer-submit,.recent-item,.inline-error-row { display:flex; align-items:center; justify-content:space-between; gap:10px }
 .create-heading { margin-bottom:20px; flex-wrap:wrap }
 .create-heading h1 { font-size:1.875rem; font-weight:650 }
-.create-account-note { font-variant-numeric:tabular-nums; font-size:.875rem; color:var(--ink-muted) }
+.create-account-note { min-width:min(100%,15em); text-align:right; font-variant-numeric:tabular-nums; font-size:.875rem; color:var(--ink-muted) }
 .create-account-note strong,.recent-panel a,.reference-previews button,.studio-notice { color:var(--brand-blue-dark) }
 .workbench-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start }
 .composer-panel,.creation-preview { min-width:0; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:9px }
@@ -13,6 +13,7 @@
 .create-shell button,.advanced-prompt summary,.create-shell select { cursor:pointer }
 .create-shell button:disabled { cursor:not-allowed }
 .mode-groups,.parameter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.model-loading { min-height:calc(112px + 2.5rem); padding:12px; border-radius:7px; background:var(--surface-raised) }
 .mode-groups { grid-template-columns:minmax(120px,2fr) minmax(200px,3fr) }
 .creation-mode-tabs { display:flex; padding:3px; background:var(--surface-raised); border-radius:7px; border:1px solid var(--line) }
 .creation-mode-tabs button { flex:1; min-height:38px; border-radius:5px; color:var(--ink-muted); font-size:.8125rem }
@@ -65,10 +66,14 @@
   .create-heading h1 { font-size:1.5rem }
   .composer-panel,.creation-preview { padding:12px }
   .mode-groups { grid-template-columns:minmax(0,1fr) }
+  .model-loading { min-height:calc(170px + 2.5rem) }
   .create-shell textarea,.create-shell select { font-size:1rem }
   .recent-select { grid-template-columns:auto minmax(0,1fr) auto }
   .recent-thumb { display:none }
   .recent-meta time { display:none }
   .preview-stage { min-height:250px }
 }
-@media(max-width:430px) { .parameter-grid { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:430px) {
+  .create-heading { align-items:flex-start; flex-direction:column; gap:4px; margin-bottom:14px }
+  .create-account-note { text-align:left }
+  .parameter-grid { grid-template-columns:minmax(0,1fr) } }

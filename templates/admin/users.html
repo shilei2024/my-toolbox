@@ -1,5 +1,6 @@
 {% extends "admin/_base.html" %}
 {% block admin_content %}
+<script src="{{ 'js/admin-users.js'|static_url }}"></script>
 <h1 class="h3 mb-3"><i class="bi bi-people"></i> 用户</h1>
 
 {% if reset_token %}
@@ -168,4 +169,3 @@
   </form>
 </dialog>
 {% endblock %}
-{% block scripts_extra %}<script src="{{ 'js/admin-users.js'|static_url }}"></script>{% endblock %}

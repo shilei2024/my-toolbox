@@ -1,5 +1,9 @@
 # Changelog
 
+## 未发布 · MAVIS 2.0 Phase 6 全站精修 / 2026-12-24
+
+- 精简主站旧样式，修复深色文字、键盘焦点、表单标签和大字号换行，改善 Gallery 首屏和视频减弱动态偏好。见[改动与性能实测](docs/ui-redesign/10-site-audit.md)及[92 个场景对照](docs/ui-redesign/phase-6/index.html)。待用户验收。
+
 ## 未发布 · MAVIS 2.0 Phase 5 核心业务模块 / 2026-12-23
 
 - [四批改动与测试](docs/ui-redesign/09-core-modules.md)覆盖 AI 创作台、作品画廊、客户项目、账户与统一后台。沿用原入口、服务端权限、任务和积分契约。[20 张隔离环境截图](docs/ui-redesign/phase-5/index.html)已归档，待用户验收。

@@ -121,13 +121,21 @@
   const index = entries.map(el => ({
     el, name:normalize(el.textContent), match:normalize((el.dataset.match || '') + (el.dataset.key || ''))
   }));
+  const feedback = $('#mv-search-feedback');
   let matches = [], cursor = 0;
   function highlight(position) {
-    if (!matches.length) return;
+    if (!matches.length) {
+      feedback.textContent = '没有匹配的工具，请换个关键词。';
+      return;
+    }
     matches[cursor]?.classList.remove('mv-selected');
     cursor = (position + matches.length) % matches.length;
     matches[cursor].classList.add('mv-selected');
-    matches[cursor].scrollIntoView({block:'nearest'});
+    const item = matches[cursor];
+    feedback.textContent = `${item.textContent.trim()}，第 ${cursor + 1} 项，共 ${matches.length} 项`;
+    const bounds = results.getBoundingClientRect(), box = item.getBoundingClientRect();
+    if (box.top < bounds.top) results.scrollTop += box.top - bounds.top;
+    else if (box.bottom > bounds.bottom) results.scrollTop += box.bottom - bounds.bottom;
   }
   function find() {
     const term = normalize(input.value);
@@ -250,6 +258,12 @@
     if (e.isComposing) return;
     if (e.key === 'Escape') {
       clearTip();
+      // Native search inputs otherwise consume the first Escape to clear their text.
+      if (search.open) {
+        e.preventDefault();
+        search.close();
+        return;
+      }
       if (themeMenu.open) closeTheme();
       if (drawer) hideRail();
     }

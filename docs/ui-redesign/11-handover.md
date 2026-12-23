@@ -1,10 +1,10 @@
-# MAVIS 2.0 交接 · 2026-12-23
+# MAVIS 2.0 交接 · 2026-12-24
 
-先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)、[决策记录](decisions.md)、[工具迁移](08-tool-migration.md)和[核心模块报告](09-core-modules.md)。当前分支 `feature/mavis-ui-v2`。**Phase 4 已验收，Phase 5 四批本地完成，待用户验收。** [离线截图](phase-5/index.html)可直接打开。
+先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[设计规范](06-design-system.md)、[决策记录](decisions.md)、[工具迁移](08-tool-migration.md)和[核心模块报告](09-core-modules.md)。当前分支 `feature/mavis-ui-v2`。**Phase 4 已验收，Phase 5 和 6 本地完成，待用户验收。** 先核对[全站报告](10-site-audit.md)、[各页记录](phase-6/matrix.md)和[离线对照](phase-6/index.html)。
 
 ## 1. 换机恢复
 
-本次交接时远端为 `c5e7cb6`，Phase 4 验收记录 `68f3cf8` 及其后四批尚在本地。仅克隆远端无法获得这些改动。先核对原工作机 `git log -6 --oneline` 和远端差异，待同名分支同步后再按下方步骤换机。预期能看到前三批 `e312a42`、`3cf9071`、`d2640ad` 及第四批 `static/js/admin-users.js` 的提交。
+本次交接时远端为 `c5e7cb6`，Phase 4 验收记录 `68f3cf8`、Phase 5 四批和 Phase 6 尚在本地。仅克隆远端无法获得这些改动。先核对原工作机 `git log -7 --oneline` 和远端差异，待同名分支同步后再按下方步骤换机。预期能看到前三批 `e312a42`、`3cf9071`、`d2640ad`、第四批 `3d366a2` 和后续 Phase 6 全站精修提交。
 
 需 Git、可访问项目的 GitHub SSH 账号、Python 3.12 与 PowerShell。新电脑选择空的父目录执行以下命令。若已有工作副本，先用 `git status --short --branch` 检查。有本地修改时保留原目录，在另一个空目录克隆。
 
@@ -16,9 +16,9 @@ git fetch origin
 git rev-parse HEAD
 git rev-parse origin/feature/mavis-ui-v2
 git ls-remote --heads origin refs/heads/feature/mavis-ui-v2
-git merge-base --is-ancestor 960f5b7eb5dde4e4334070d0acb43dd4ffb9c015 HEAD
-if ($LASTEXITCODE) { throw 'Missing Phase 4 history' }
-git log -6 --oneline
+git merge-base --is-ancestor 3d366a2 HEAD
+if ($LASTEXITCODE) { throw 'Missing Phase 5 history' }
+git log -7 --oneline
 ```
 
 应看到本地跟踪同名远端，三个 SHA 一致，祖先检查退出码为 0。若后续已新增提交，用 `git log --left-right --oneline HEAD...origin/feature/mavis-ui-v2` 核对差异。只在已跟踪、工作区干净且能快进时使用 `git pull --ff-only`。分叉时保留双方历史并先检查，不要强推。工作机 SSH 权限或主机指纹错误须先按组织流程核验。
@@ -113,7 +113,7 @@ Python 3.12.14 与 Git for Windows 2.55.0 下，默认顺序发现 467 项，394
 
 ## 4. 下一次会话
 
-1. 复核 Git 状态和[当前进度](00-progress.md)。逐批核对[核心模块截图](phase-5/index.html)与[测试边界](09-core-modules.md)，记录用户验收结论。保留[工具页对照](phase-4/index.html)和[保护清单](feature-checklist.md)，不自动进入下一阶段。
+1. 复核 Git 状态和[当前进度](00-progress.md)。核对[全站截图对照](phase-6/index.html)、[性能记录](phase-6/performance.csv)、[核心模块截图](phase-5/index.html)与[测试边界](09-core-modules.md)，记录用户验收结论。保留[工具页对照](phase-4/index.html)和[保护清单](feature-checklist.md)，不自动进入下一阶段。
 2. 若需修改，先记录问题页面、身份、主题、视口和复现输入。公共外壳见 `templates/base.html`、`templates/workspace/`、`static/css/mavis.css`。工具入口见 `tools_config.yaml`、`templates/tools_base.html` 和 `templates/tools/<id>/_body.html`。文件及编辑宏为 `_files.html`、`_editor.html`。脚本和样式见 `static/js/tool-*.js`、`static/js/result.js`、`static/css/tool-*.css`。
 3. 对受影响流程跑测试并更新前后截图。发布评审前按[验证命令](verification.md)补齐独立服务、数据库、权限及设备验证。记录跳过原因，复核缓存版本、下载和用量，按原发布流程准备回退。
 4. 每批只提交已核实路径，按[贡献指南](../../CONTRIBUTING.md)同步同名功能分支。后续 PR 的目标是 develop，另待用户指令。禁止擅自合并或生产部署。

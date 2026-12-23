@@ -13,7 +13,7 @@
 .mv-space small {font-size:.8125rem}
 .mv-space > .mv-icon {position:absolute;right:18px;top:18px;color:var(--mv-muted)}
 .mv-space:hover > .mv-icon {color:var(--mv-accent)}
-.mv-spaces .mv-create {flex:1.74;justify-content:center;background:linear-gradient(95deg,var(--mv-rail),var(--mv-soft))}
+.mv-spaces .mv-create {flex:1.65;justify-content:center;background:var(--mv-rail)}
 .mv-create::before,.mv-stack::before {content:"";position:absolute;inset:0;background-image:radial-gradient(var(--mv-muted) .65px,transparent .85px);background-size:12px 12px;mask-image:linear-gradient(to right,transparent 30%,black);opacity:.32;z-index:-1}
 .mv-weave {position:absolute;width:66%;max-width:400px;right:-9%;top:50%;transform:translateY(-50%) rotate(-33deg);color:var(--mv-accent);opacity:.88;z-index:-1}
 .mv-create strong svg {color:var(--mv-accent)}
@@ -91,6 +91,7 @@
   .mv-tabs span {display:none}
 }
 @media(max-width:880px) {
+  .mv-views .mv-btn {width:44px;height:44px}
   .mv-ui .mv-pin {width:44px;height:44px;top:0;right:0}
   .mv-tool .tool-card-link {padding-right:44px}
   .mv-list .mv-pin {top:50%}

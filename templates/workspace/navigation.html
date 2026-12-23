@@ -8,7 +8,7 @@
 {% macro brand() -%}
 <a href="/" class="mv-brand" aria-label="MAVIS AI TOOLBOX · {{ site_name }} 首页">
   <img src="{{ 'img/favicon.svg'|static_url }}" width="34" height="34" alt="">
-  <span>MAVIS<small>AI TOOLBOX</small></span>
+  <span>MAVIS <small>AI TOOLBOX</small></span>
 </a>
 {%- endmacro %}
 {% macro main_links(mobile=false) -%}
@@ -26,7 +26,7 @@
 <div class="mv-shade" hidden></div>
 <aside class="mv-ui mv-rail" id="mv-rail" aria-label="工作空间">
   <div class="mv-brand-row">{{ brand() }}{{ ui.control('关闭导航','close','close-rail') }}</div>
-  <button type="button" class="mv-find" data-mv="find" data-tip="搜索工具或功能" aria-label="搜索工具或功能">{{ icon('search',17) }}<span>搜索工具或功能</span><kbd>Ctrl K</kbd></button>
+  <button type="button" class="mv-find" data-mv="find" data-tip="搜索工具或功能" aria-keyshortcuts="Control+k Meta+k" aria-label="搜索工具或功能 Ctrl K">{{ icon('search',17) }}<span>搜索工具或功能</span><kbd>Ctrl K</kbd></button>
   <div class="mv-menu-scroll">
     <nav aria-label="主要导航" id="mv-primary">{{ main_links() }}</nav>
     {% if gallery_origin %}
@@ -39,15 +39,15 @@
     </nav>
     {% endif %}
     <div class="mv-pins">
-      <button type="button" data-mv="manage" class="mv-group-title" aria-label="管理固定工具" data-tip="管理固定工具">{{ icon('pin',18) }}<span>已固定</span>{{ icon('edit',14) }}</button>
+      <button type="button" data-mv="manage" class="mv-group-title" aria-label="已固定，管理固定工具" data-tip="管理固定工具">{{ icon('pin',18) }}<span>已固定</span>{{ icon('edit',14) }}</button>
       <div id="mv-pins"></div>
     </div>
   </div>
   <div class="mv-identity">
     {% if current_user.is_authenticated %}
-      <button class="mv-user" type="button" data-mv="account" aria-label="用户账户" data-tip="用户账户">
-        <b>{{ current_user.display_name[:1]|upper }}</b>
-        <span>{{ current_user.display_name }}<small>{{ '管理员' if is_admin else '个人账户' }}</small></span>{{ icon('down',16) }}
+      <button class="mv-user" type="button" data-mv="account" aria-label="{{ current_user.display_name }} {{ '管理员' if is_admin else '个人账户' }}，用户账户" data-tip="用户账户">
+        <b aria-hidden="true" data-initial="{{ current_user.display_name[:1]|upper }}"></b>
+        <span>{{ current_user.display_name }} <small>{{ '管理员' if is_admin else '个人账户' }}</small></span>{{ icon('down',16) }}
       </button>
     {% else %}
       <a href="{{ url_for('auth.login') }}" class="mv-login" aria-label="登录" data-tip="登录">{{ icon('user',18) }}<span>登录</span></a>
@@ -107,6 +107,7 @@
         {% endfor %}
       </select>
     </div>
+    <div id="mv-search-feedback" class="mv-sr" role="status" aria-atomic="true"></div>
     <div class="mv-results">
       {% for t in catalog %}
         <a class="mv-nav-item" href="{{ t.external_url or t.route }}" data-key="{{ t.id }}" data-category="{{ t.category or 'other' }}" data-match="{{ t.description }}">{{ icon(tool_icons.get(t.id,'grid')) }}<span>{{ t.name }}</span></a>

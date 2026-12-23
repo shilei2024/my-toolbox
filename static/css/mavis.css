@@ -50,8 +50,23 @@
   :root[data-mv-rail=auto] {--mv-side:64px}
 }
 :root[data-mv-rail=collapsed] {--mv-side:64px}
-body.mv-shell {margin:0; padding-left:var(--mv-side); transition:padding-left var(--mv-speed)}
-body.mv-home {background:var(--mv-page);color:var(--mv-ink)}
+body.mv-shell {margin:0; padding-left:var(--mv-side); background:var(--mv-page); color:var(--mv-ink)}
+html[data-mv-color=light] {color-scheme:light}
+html[data-mv-color=dark] {color-scheme:dark}
+.mv-shell .skip-link {position:fixed;top:8px;left:8px;z-index:2000;padding:10px 14px;border-radius:var(--mv-r-field);background:var(--mv-ink);color:var(--mv-page);transform:translateY(-150%);font:var(--mv-body)/1.5 var(--mv-font)}
+.mv-shell .skip-link:focus {transform:none}
+.mv-verification {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 14px;margin-bottom:16px;border:var(--mv-border);border-radius:var(--mv-r);background:var(--mv-rail);color:var(--mv-muted);font:var(--mv-body)/1.5 var(--mv-font)}
+.mv-verification a.alert-link {color:var(--mv-accent);font-weight:600}
+.mv-shell .mv-policy {max-width:48rem;margin-inline:auto;overflow-wrap:anywhere;font:1rem/1.8 var(--mv-font);color:var(--mv-ink)}
+.mv-policy :is(h1,h2,h3) {font-weight:var(--mv-bold);line-height:1.35}
+.mv-policy h1 {font-size:var(--mv-h1)}
+.mv-policy h2 {font-size:var(--mv-h2);margin:2rem 0 .75rem;padding-bottom:.5rem;border-bottom:var(--mv-border)}
+.mv-policy h3 {font-size:1.05rem;margin:1.5rem 0 .5rem}
+.mv-policy ul {padding-left:1.5rem}
+.mv-policy .updated-date {color:var(--mv-muted);font-size:var(--mv-body);margin-bottom:2rem}
+.mv-shell .mv-policy a {color:var(--mv-accent)}
+body.mv-home {display:flex;flex-direction:column;min-height:100vh}
+.mv-home :where(button,input,select) {font:inherit}
 .mv-ui,.mv-ui *,.mv-ui *::before,.mv-ui *::after {box-sizing:border-box}
 .mv-ui {
   color:var(--mv-ink);font:var(--mv-regular) var(--mv-body)/1.55 var(--mv-font);
@@ -95,7 +110,7 @@ body.mv-home {background:var(--mv-page);color:var(--mv-ink)}
 .mv-toast:not(:empty),.mv-tip {position:fixed;background:var(--mv-ink);color:var(--mv-page);border-radius:var(--mv-r-sm);box-shadow:var(--mv-shadow);pointer-events:none;z-index:1040;padding:6px 10px;font-size:var(--mv-caption)}
 .mv-toast:not(:empty) {bottom:92px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 16px;font-size:var(--mv-body)}
 /* Sidebar and responsive navigation */
-.mv-rail {position:fixed;inset:0 auto 0 0;z-index:1021;display:flex;flex-direction:column;padding:0 14px;width:var(--mv-side);background:var(--mv-rail);border-right:var(--mv-border);transition:width var(--mv-speed)}
+.mv-rail {position:fixed;inset:0 auto 0 0;z-index:1021;display:flex;flex-direction:column;padding:0 14px;width:var(--mv-side);background:var(--mv-rail);border-right:var(--mv-border)}
 .mv-ui .mv-brand {gap:10px;text-align:left;white-space:nowrap}
 .mv-brand img {flex:none}
 .mv-brand span {display:grid;font:800 19px/1.1 var(--mv-font);letter-spacing:.035em}
@@ -116,6 +131,8 @@ body.mv-home {background:var(--mv-page);color:var(--mv-ink)}
 #mv-pins button:hover {color:var(--mv-accent)}
 .mv-identity {display:flex;align-items:center;justify-content:space-between;padding:14px 3px;gap:8px;border-top:var(--mv-border)}
 .mv-ui .mv-user {display:flex;width:100%;padding:4px;justify-content:flex-start;text-align:left;border-radius:7px;gap:10px;min-width:0}
+.mv-user b::before {content:attr(data-initial)}
+.mv-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mv-user b {display:grid;place-items:center;width:34px;height:34px;background:var(--mv-soft);color:var(--mv-accent);border-radius:50%;flex:none}
 .mv-user span {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mv-user small {display:block}
@@ -213,7 +230,8 @@ body.mv-home {background:var(--mv-page);color:var(--mv-ink)}
   .mv-top .mv-brand span {display:none}
 }
 @media(prefers-reduced-motion:reduce) {
-  body.mv-shell,.mv-ui,.mv-ui * {animation:none!important;transition:none!important}
+  html:has(.mv-shell),.mv-shell * {scroll-behavior:auto!important}
+  body.mv-shell,.mv-shell *,.mv-shell *::before,.mv-shell *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important}
 }
 @media print {
   body.mv-shell {padding:0}
