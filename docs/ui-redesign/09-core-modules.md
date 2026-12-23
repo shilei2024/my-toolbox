@@ -29,3 +29,9 @@
 - 统一 Gallery 导航和主站 M 标志，移除重复滚动作品带。作品墙按真实宽高比排版，保留视频、模型、方向、排序、标签与分页。增加搜索按钮、重置筛选和详情入口。单独展示加载、空态和失败重试，预览内反馈点赞、收藏、下载状态，避免切图时短暂展示上一件作品的提示词。同步更新第一批截图中的品牌图标。
 - 隔离构建、Lint、23/23 测试及会话脚本通过，覆盖过期公开读取重试、私人拒绝与 SSR。Chrome 合成作品检查筛选 URL、空结果、模拟 503、重试、键盘切图、Esc、详情与手机布局。修正深色详情提示词对比度，320、390、768、1440 宽通过，复跑第一批浏览器用例通过。未测试真实用户互动写入或真实存储下载。
 - [桌面作品墙](phase-5/gallery-desktop.webp) · [手机作品墙](phase-5/gallery-mobile.webp) · [预览](phase-5/gallery-preview.webp) · [详情](phase-5/gallery-detail.webp)
+
+## 第三批 · 客户项目
+
+- 主站现有 Bootstrap 表单与表格映射至 MAVIS 令牌。拆出客户列表和项目台账导航，补筛选重置、视图折叠、项目行直达详情、物料和跟进定位、窄屏负责人信息。客户即时搜索只读取服务器已返回的列表，不查询其他组织或增加请求。新建项目继续从指定客户进入，原表单、版本、幂等键和权限守卫不变。
+- 无 .env 副本运行 `python -B -m unittest tests.test_customer_projects_phase1 tests.test_customer_project_imports tests.test_customer_project_reminders`，51/51 通过。客户列表脚本语法检查通过。Chrome 使用合成销售账号，检查无结果与重置、台账进入详情、跟进定位、客户搜索及携带客户 ID 的新建表单。工作台、台账、客户列表、客户详情、项目详情、新建项目在 320、390、768、1440 宽无页面溢出。真实组织数据、全角色并发和实体导出流程另验。
+- [台账](phase-5/projects.webp) · [详情](phase-5/project-detail.webp) · [移动台账](phase-5/projects-mobile.webp) · [新建表单](phase-5/project-new.webp)

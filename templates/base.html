@@ -19,6 +19,9 @@
   <link href="{{ 'css/style.css'|static_url }}" rel="stylesheet" />
   <link href="{{ 'css/mavis.css'|static_url }}" rel="stylesheet" />
   {% if request.endpoint == 'home' %}<link href="{{ 'css/workspace.css'|static_url }}" rel="stylesheet" />{% endif %}
+  {% if request.blueprint == 'customer_projects' %}
+  <link href="{{ 'css/mavis-forms.css'|static_url }}" rel="stylesheet" />
+  {% endif %}
   {% block head_extra %}{% endblock %}
 </head>
 <body class="site-body mv-shell{% if request.endpoint == 'home' %} mv-home{% endif %}">
