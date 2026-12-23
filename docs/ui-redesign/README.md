@@ -1,12 +1,24 @@
 # MAVIS 2.0 全站 UI/UX 重构进度
 
-**2026-12-23（北京时间） · 阶段 0 准备完成，停在此处。** 正式设计、实现、合并与生产部署均未获本轮授权。
+**2026-12-23（北京时间） · Phase 1 审计已归档，待评审。** 当前停在审计阶段，未进入设计、实现、合并或生产部署。
 
 目标是在保留现有业务行为的前提下，提升 Mavis 在线工具箱的设计品质、科技感、专业度、交互效率和品牌辨识度。
 
 [决策记录](decisions.md) · [功能保护清单](feature-checklist.md) · [测试及构建命令](verification.md) · [文档中心](../README.md)
 
-## 版本核对
+## Phase 1 审计记录
+
+| 交付 | 主要内容 |
+| --- | --- |
+| [01 现状审计](01-current-audit.md) | 应用架构、15 项体验评估、首屏与可访问性实测 |
+| [02 页面清单](02-page-inventory.md) | 主站 59 个页面路径、Gallery 10 个页面文件、小程序 5 页及[路由表](baseline/routes.md) |
+| [03 功能保护](03-function-protection.md) | 13 组回归边界、已知风险、测试条件及未验范围 |
+| [04 路线图](04-redesign-roadmap.md) | 建议分批次序、工作量、验收、回退和审批 |
+| [视觉基线](baseline/README.md) | 158 张原始截图，含 132 个视图和 26 张长图 |
+
+基于本地 `ec98ae2` 隔离运行。重点问题为示例自动计次、发票初态误报、移动画廊溢出和主题对比度。Gallery 构建、23 项单测与隔离会话脚本通过。Flask 34 项定向测试在按限流窗口等待后通过，默认快速复跑仍有一个 429 相关失败。未改业务代码或运行生产操作，未将隔离结果记为发布验收。
+
+## 阶段 0 版本核对
 
 站点负责人已确认 `mindfulpenpal.com` 的 Flask 主站部署在腾讯云服务器上。`gallery.mindfulpenpal.com` 由 Vercel 单独构建和发布，仍是工具箱内的 AI 作图与画廊模块。两个部署环境分别取证，主线更新或 Gallery 构建成功不能证明腾讯云主站已更新。
 
@@ -31,7 +43,9 @@ git diff --name-status 31f58bc9d8620ba9633ab20e364ce354fe5c1522 865c26121dd87846
 - 阅读工程规则、主站说明、[现有入口审计](../product/platform-entry-audit.md)、[品牌规范](../architecture/brand-spec.md)、[架构](../architecture/README.md)、[API](../api/README.md)、[路线图](../roadmap/ai-toolbox-platform-roadmap.md)和发布记录。已整理静态清单，业务回归、构建和体验验收仍未执行。
 - 准备阶段仅运行工程规则及 Git/CI 治理单测，5 项通过。复查命令为 `python -B -m unittest tests.test_engineering_governance tests.test_git_cicd_governance`。
 
-## 后续阶段建议（均未启动）
+## 阶段 0 时的初步阶段建议（历史）
+
+下表为准备阶段原始计划。Phase 1 的实际覆盖和缺口见上方记录，后续拆分以[路线图](04-redesign-roadmap.md)为评审稿。
 
 | 阶段 | 交付与验收条件 |
 | --- | --- |

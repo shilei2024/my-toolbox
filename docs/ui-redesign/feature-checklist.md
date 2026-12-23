@@ -23,7 +23,7 @@
 | [ ] | 编码与开发 | `base64`、`url-codec`、`uuid-gen`、`qr-gen`、`hash-calc`、`regex-tester` | 中文编解码、生成、匹配及结果复制或保存 |
 | [ ] | 换算 | `timestamp`、`unit-convert`、`color-convert` | 时区、方向、单位与精度 |
 | [ ] | 业务工具 | `fcst-merge`、`reimbursement`、`invoice-printer` | FCST 与报销授权、预测合并、报销和票据全流程 |
-| [ ] | AI 作图 | `ai-image` | 原工具卡片、配置目标和历史入口，沿用工具箱身份与积分 |
+| [ ] | AI 作图 | `ai_image`（外链 ID） | `/tools/ai-image` 仅为配置占位，未注册 Flask 路由。保护工具卡片、配置目标、`/create`、`/gallery` 和共享身份与积分 |
 
 ## 业务工作台与移动端兼容
 
