@@ -37,6 +37,7 @@
     <a id="openLink" class="btn btn-outline-secondary" target="_blank" rel="noopener">打开文件</a>
     <button id="resetBtn" type="button" class="btn btn-outline-secondary">重新开始</button>
   </div>
+  {% if id == 'fcst_merge' %}<div id="resultStats" class="mt-3 row g-3 text-center"></div>{% endif %}
   {% if id == 'pdf_split' %}
   <div id="resultFilesListWrap" class="mt-4 d-none">
     <h3 class="small">按范围下载</h3>

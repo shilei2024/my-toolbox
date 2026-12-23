@@ -218,6 +218,7 @@
         }
         const count = document.getElementById("imgCount");
         if (count) count.textContent = fd.getAll("files").length + " 张图片";
+        form.dispatchEvent(new CustomEvent("toolresult", {detail: data}));
         result.classList.remove("d-none");
         try { result.scrollIntoView({ behavior: "auto", block: "start" }); } catch (_) {}
       } catch (err) {

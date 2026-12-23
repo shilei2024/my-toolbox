@@ -43,3 +43,13 @@ Chrome 157 在独立源码副本上使用本地授权账号、SQLite 和生成�
 | 图片压缩 | `/tools/image-compress` | [前](phase-4/image/before/image_compress-1440-dark.webp) / [后](phase-4/image/after/image_compress-1440-dark.webp) | [前](phase-4/image/before/image_compress-390-light.webp) / [后](phase-4/image/after/image_compress-390-light.webp) |
 | 图片格式转换 | `/tools/image-convert` | [前](phase-4/image/before/image_convert-1440-dark.webp) / [后](phase-4/image/after/image_convert-1440-dark.webp) | [前](phase-4/image/before/image_convert-390-light.webp) / [后](phase-4/image/after/image_convert-390-light.webp) |
 | 二维码生成 | `/tools/qr-gen` | [前](phase-4/image/before/qr_gen-1440-dark.webp) / [后](phase-4/image/after/qr_gen-1440-dark.webp) | [前](phase-4/image/before/qr_gen-390-light.webp) / [后](phase-4/image/after/qr_gen-390-light.webp) |
+
+## [x] 3 · 业务工具
+
+3 页通过。FCST 新增并检索映射、上传真实 XLSX、显示汇总及下载。报销新增测试办事处并搜索，发票检索返回空页。打印工具检查无压缩包误报，上传 PNG 并生成工作台卡片，未调用物理打印。统一表格、弹窗和移动端布局，修正空列表显示第 1/0 页、警告常显及空态横向截断。汇总统计改用表单成功事件，去掉对全页 fetch 的覆盖。
+
+| 工具 | 原路由 | 桌面深色 | 手机浅色 |
+|---|---|---|---|
+| FCST 预测合并 | `/tools/fcst-merge` | [前](phase-4/business/before/fcst_merge-1440-dark.webp) / [后](phase-4/business/after/fcst_merge-1440-dark.webp) | [前](phase-4/business/before/fcst_merge-390-light.webp) / [后](phase-4/business/after/fcst_merge-390-light.webp) |
+| 发票提取与批量打印 | `/tools/invoice-printer` | [前](phase-4/business/before/invoice_printer-1440-dark.webp) / [后](phase-4/business/after/invoice_printer-1440-dark.webp) | [前](phase-4/business/before/invoice_printer-390-light.webp) / [后](phase-4/business/after/invoice_printer-390-light.webp) |
+| 报销助手 | `/tools/reimbursement` | [前](phase-4/business/before/reimbursement-1440-dark.webp) / [后](phase-4/business/after/reimbursement-1440-dark.webp) | [前](phase-4/business/before/reimbursement-390-light.webp) / [后](phase-4/business/after/reimbursement-390-light.webp) |

@@ -61,7 +61,7 @@
       `).join("");
     }
     totalPages = j.pages;
-    pagerInfo.textContent = `第 ${j.page} / ${j.pages} 页 · 共 ${j.total} 条`;
+    pagerInfo.textContent = !j.total ? "" : `第 ${j.page} / ${j.pages} 页 · 共 ${j.total} 条`;
     renderPager(j.page, j.pages);
   }
 
@@ -177,90 +177,13 @@
     loadPage(1);
   });
 
-  // ---------- File upload + reorder (FCST tab) ----------
-  const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("files");
-  const fileList = document.getElementById("fileList");
-  const submitBtn = document.getElementById("submitBtn");
-  let dataTransfer = new DataTransfer();
-
-  function renderFiles() {
-    fileList.innerHTML = "";
-    const files = Array.from(fileInput.files || []);
-    // Show as "文件1 / 文件2" to avoid leaking real filenames in the DOM
-    files.forEach((f, idx) => {
-      const li = document.createElement("li");
-      li.className = "list-group-item d-flex align-items-center gap-2 file-item";
-      li.innerHTML = `
-        <i class="bi bi-file-earmark-spreadsheet text-success"></i>
-        <span class="flex-grow-1">文件 ${idx + 1}</span>
-        <small class="text-muted">${(f.size / 1024).toFixed(1)} KB</small>
-        <button type="button" class="btn btn-sm btn-link text-danger" data-remove="${idx}">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      `;
-      fileList.appendChild(li);
-    });
-    submitBtn.disabled = files.length === 0;
-  }
-
-  function addFiles(picked) {
-    const existing = Array.from(fileInput.files || []);
-    const merged = existing.concat(Array.from(picked));
-    dataTransfer = new DataTransfer();
-    merged.forEach((f) => dataTransfer.items.add(f));
-    fileInput.files = dataTransfer.files;
-    renderFiles();
-  }
-
-  fileInput.addEventListener("change", () => renderFiles());
-  fileList.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-remove]");
-    if (!b) return;
-    const idx = Number(b.dataset.remove);
-    const files = Array.from(fileInput.files || []);
-    files.splice(idx, 1);
-    dataTransfer = new DataTransfer();
-    files.forEach((f) => dataTransfer.items.add(f));
-    fileInput.files = dataTransfer.files;
-    renderFiles();
+  fileInput.addEventListener("filesupdated", () => {
+    document.getElementById("submitBtn").disabled = !fileInput.files.length;
   });
-
-  ["dragenter", "dragover"].forEach((ev) => {
-    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("is-drag"); });
+  fileInput.form.addEventListener("toolresult", event => {
+    if (event.detail.stats) renderStats(event.detail.stats);
   });
-  ["dragleave", "drop"].forEach((ev) => {
-    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("is-drag"); });
-  });
-  dropzone.addEventListener("drop", (e) => {
-    if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
-  });
-
-  // ---------- Render result stats (extension of result.js) ----------
-  // result.js populates the basics; we add the stats panel when present.
-  document.addEventListener("submit", (e) => {
-    const form = e.target;
-    if (form.id !== "mergeForm") return;
-    // result.js handles the fetch; we hook after it via a custom event
-  }, true);
-
-  // Intercept fetch response by patching the form's submit (result.js already
-  // does e.preventDefault). We instead poll the result card visibility.
-  // Simpler: extend by listening to a custom event we fire from result.js? No.
-  // Instead, monkey-patch fetch on this page to capture fcst-merge/process.
-  const origFetch = window.fetch;
-  window.fetch = async function (...args) {
-    const resp = await origFetch.apply(this, args);
-    const url = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url);
-    if (url && url.includes("fcst-merge/process")) {
-      try {
-        const clone = resp.clone();
-        const j = await clone.json();
-        if (j && j.ok && j.stats) renderStats(j.stats);
-      } catch (_) {}
-    }
-    return resp;
-  };
 
   function renderStats(stats) {
     const el = document.getElementById("resultStats");

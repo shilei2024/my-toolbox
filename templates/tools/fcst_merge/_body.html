@@ -1,3 +1,4 @@
+{% from 'tools/_files.html' import upload, result with context %}
 <p class="text-muted">
   上传 FCST 预测文件，按品号汇总每月预测，匹配料号映射表输出原厂料号 / 品牌。
   输出结果不含任何客户名称，原文件名也不会被保留。
@@ -41,7 +42,7 @@
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
       <div class="input-group input-group-sm" style="max-width: 320px;">
         <span class="input-group-text"><i class="bi bi-search"></i></span>
-        <input type="text" id="pnSearch" class="form-control" placeholder="搜索品号 / 原厂料号 / 品牌" />
+        <input type="text" aria-label="搜索料号映射" id="pnSearch" class="form-control" placeholder="搜索品号 / 原厂料号 / 品牌" />
       </div>
       <button id="pnNewBtn" class="btn btn-primary btn-sm">
         <i class="bi bi-plus-lg"></i> 新增
@@ -87,53 +88,17 @@
           enctype="multipart/form-data" data-async="1" data-preview="other">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
 
-      <div id="dropzone" class="dropzone mb-3 p-4 text-center border border-2 border-dashed rounded">
-        <i class="bi bi-cloud-arrow-up fs-1 text-muted"></i>
-        <p class="mb-2">把 FCST 文件拖到这里，或</p>
-        <label class="btn btn-outline-primary mb-0">
-          选择文件
-          <input type="file" name="files" id="files" accept=".xls,.xlsx" multiple hidden />
-        </label>
-        <p class="small text-muted mt-2 mb-0">支持 .xls / .xlsx，可多选。单文件 ≤ {{ config.MAX_UPLOAD_MB }} MB</p>
-      </div>
+      {{ upload('files', '.xls,.xlsx', 'XLS / XLSX', true, 'files') }}
 
-      <ul id="fileList" class="list-group mb-3"></ul>
-
-      <button id="submitBtn" type="submit" class="btn btn-info btn-lg" disabled>
+      <button id="submitBtn" type="submit" class="btn btn-primary" disabled>
         <i class="bi bi-table"></i> 开始合并
       </button>
-      <span id="busy" class="ms-2 text-muted d-none">
+      <span role="status" id="busy" class="ms-2 text-muted d-none">
         <span class="spinner-border spinner-border-sm"></span> 处理中…
       </span>
     </form>
 
-    <div id="errorBox" class="alert alert-danger mt-3 d-none"></div>
-
-    <div id="result" class="card border-success shadow-sm mt-4 d-none">
-      <div class="card-body">
-        <h5 class="card-title text-success mb-3">
-          <i class="bi bi-check-circle-fill"></i> 合并完成
-        </h5>
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-          <div id="resultPreview"></div>
-          <div class="flex-grow-1" style="min-width: 200px;">
-            <div class="text-muted small">生成的文件</div>
-            <code id="resultFilename" class="d-block text-truncate user-select-all" style="max-width: 100%;"></code>
-            <div class="text-muted small mt-1">大小：<span id="resultSize">—</span></div>
-          </div>
-          <div class="d-flex flex-column gap-2">
-            <a id="downloadLink" class="btn btn-info btn-sm" download>
-              <i class="bi bi-download"></i> 下载
-            </a>
-            <button id="resetBtn" type="button" class="btn btn-link btn-sm text-muted p-0">
-              <i class="bi bi-arrow-counterclockwise"></i> 再合并一次
-            </button>
-          </div>
-        </div>
-
-        <div id="resultStats" class="mt-3 row g-3 text-center"></div>
-      </div>
-    </div>
+    {{ result(tool.id) }}
   </div>
 </div>
 
@@ -167,8 +132,3 @@
     </div>
   </div>
 </div>
-
-<style>
-  .dropzone.is-drag { background: #eef5ff; border-color: #0d6efd; }
-  .file-item { cursor: default; }
-</style>

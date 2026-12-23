@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% from "workspace/icons.html" import icon, tool_icons %}
-{% set migrated = tool.id in ["pdf_merge","pdf_split","pdf_watermark","pdf_rotate","pdf_compress","pdf_protect","pdf_to_word","image_to_pdf","word_to_pdf","image_compress","image_convert","qr_gen"] %}
+{% set migrated = tool.id in ["pdf_merge","pdf_split","pdf_watermark","pdf_rotate","pdf_compress","pdf_protect","pdf_to_word","image_to_pdf","word_to_pdf","image_compress","image_convert","qr_gen","fcst_merge","invoice_printer","reimbursement"] %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
 {% if migrated %}<link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />{% endif %}
+{% if tool.id in ['fcst_merge','invoice_printer','reimbursement'] %}
+<link rel="stylesheet" href="{{ 'css/tool-business.css'|static_url }}" />
+{% endif %}
 {% endblock %}
 {% block content %}
 {% if migrated %}

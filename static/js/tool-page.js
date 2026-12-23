@@ -10,6 +10,18 @@
     }
   });
 
+  const invoice = page.querySelector('#ipUploadZone');
+  if (invoice) {
+    invoice.tabIndex = 0;
+    invoice.setAttribute('role', 'button');
+    invoice.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        invoice.click();
+      }
+    });
+  }
+
   const input = page.querySelector('.tp-drop input');
   if (!input) return;
   const {form} = input;
