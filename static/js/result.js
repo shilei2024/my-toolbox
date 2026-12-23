@@ -25,17 +25,17 @@
 (function () {
   const PREVIEW_HTML = {
     image: (url, alt) =>
-      `<a href="${url}" target="_blank" rel="noopener" class="d-inline-block">` +
+      `<a href="${url}" aria-label="预览文件" target="_blank" rel="noopener" class="d-inline-block">` +
       `<img src="${url}" alt="${escapeHtml(alt)}" ` +
       `class="img-fluid rounded border" style="max-height:160px;max-width:240px;object-fit:contain;"/>` +
       `</a>`,
     pdf: (url) =>
-      `<a href="${url}" target="_blank" rel="noopener" class="d-inline-flex align-items-center justify-content-center bg-light border rounded"` +
+      `<a href="${url}" aria-label="打开文件" target="_blank" rel="noopener" class="d-inline-flex align-items-center justify-content-center bg-light border rounded"` +
       ` style="width:96px;height:120px;">` +
       `<i class="bi bi-file-earmark-pdf text-danger" style="font-size:48px;"></i>` +
       `</a>`,
     other: (url) =>
-      `<a href="${url}" target="_blank" rel="noopener" class="d-inline-flex align-items-center justify-content-center bg-light border rounded"` +
+      `<a href="${url}" aria-label="打开文件" target="_blank" rel="noopener" class="d-inline-flex align-items-center justify-content-center bg-light border rounded"` +
       ` style="width:96px;height:120px;">` +
       `<i class="bi bi-file-earmark-arrow-down text-secondary" style="font-size:40px;"></i>` +
       `</a>`,
@@ -100,13 +100,15 @@
       if (submitBtn) submitBtn.disabled = false;
       if (busy) busy.classList.add("d-none");
       // scroll back to the form
-      try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+      try { form.scrollIntoView({ behavior: "auto", block: "start" }); } catch (_) {}
     }
 
     if (resetBtn) resetBtn.addEventListener("click", reset);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (form.inert) return;
+      form.inert = true;
       clearError();
       result.classList.add("d-none");
       if (submitBtn) submitBtn.disabled = true;
@@ -214,11 +216,14 @@
           // hide the "open" link for non-previewable things
           openLink.classList.toggle("d-none", mode === "other");
         }
+        const count = document.getElementById("imgCount");
+        if (count) count.textContent = fd.getAll("files").length + " 张图片";
         result.classList.remove("d-none");
-        try { result.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+        try { result.scrollIntoView({ behavior: "auto", block: "start" }); } catch (_) {}
       } catch (err) {
-        showError("网络错误：" + (err && err.message ? err.message : err));
+        showError("无法完成请求，请检查网络后重试。");
       } finally {
+        form.inert = false;
         if (submitBtn) submitBtn.disabled = false;
         if (busy) busy.classList.add("d-none");
       }

@@ -1,0 +1,47 @@
+{% from 'workspace/icons.html' import icon %}
+{% macro upload(name, accept, formats, multiple=false, id='sourceFile') %}
+<div class="tp-upload">
+  <label class="tp-drop" id="dropzone">
+    <input type="file" id="{{ id }}" name="{{ name }}" accept="{{ accept }}" {% if multiple %}multiple {% endif %}required />
+    <svg width="64" height="52" viewBox="0 0 64 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M22 44 8 40 16 9 32 13M42 44 56 40 48 9 32 13" opacity=".42"/>
+      <path d="M19 5H38L46 13V46H19Z" fill="var(--mv-surface)"/>
+      <path d="M38 5V14H46M32 35V20M26 26L32 20 38 26"/>
+    </svg>
+    <strong>拖放文件到这里，或<span>选择文件</span></strong>
+    <small>{{ formats }} · {{ '支持多选' if multiple else '单个文件' }} · 每个不超过 {{ config.MAX_UPLOAD_MB }} MB</small>
+  </label>
+  <ol id="fileList" aria-label="已选文件" aria-live="polite"></ol>
+</div>
+{% endmacro %}
+
+{% macro result(id) %}
+<div id="errorBox" class="alert alert-danger mt-3 d-none" role="alert"></div>
+<section id="result" class="tp-result d-none" aria-live="polite">
+  <h2>{{ icon('check',18) }} 处理完成</h2>
+  <div class="tp-output">
+    <div id="resultPreview"></div>
+    <div>
+      <code id="resultFilename"></code>
+      <div class="tp-stats">
+        {% if id in ['pdf_compress','image_compress'] %}<s id="resultOriginalSize"></s> → {% endif %}
+        <span id="resultSize"></span>
+        {% if id in ['pdf_compress','image_compress'] %}<span id="resultSaved"></span>{% endif %}
+        {% if id == 'image_compress' %}<span id="resultDimensions"></span>{% endif %}
+        {% if id == 'image_to_pdf' %}<span id="imgCount"></span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="tp-actions">
+    <a id="downloadLink" class="btn btn-primary" download>{{ '下载主文件' if id == 'pdf_split' else '下载文件' }}</a>
+    <a id="openLink" class="btn btn-outline-secondary" target="_blank" rel="noopener">打开文件</a>
+    <button id="resetBtn" type="button" class="btn btn-outline-secondary">重新开始</button>
+  </div>
+  {% if id == 'pdf_split' %}
+  <div id="resultFilesListWrap" class="mt-4 d-none">
+    <h3 class="small">按范围下载</h3>
+    <ul id="resultFilesList" class="list-group"></ul>
+  </div>
+  {% endif %}
+</section>
+{% endmacro %}
