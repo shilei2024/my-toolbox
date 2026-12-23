@@ -1,16 +1,22 @@
 # MAVIS 2.0 全站 UI/UX 重构进度
 
-**2026-12-23（北京时间） · Phase 2 评审完成，方案 A 已定稿。** 当前交付为设计规范，尚未开始 Phase 3 业务页面改造，未合并或部署。
+**2026-12-23（北京时间） · Phase 3 公共层和首页已在功能分支完成，待用户验收。** 未改造其他业务正文，未合并或部署。
 
 目标是在保留现有业务行为的前提下，提升 Mavis 在线工具箱的设计品质、科技感、专业度、交互效率和品牌辨识度。
 
 [决策记录](decisions.md) · [功能保护清单](feature-checklist.md) · [测试及构建命令](verification.md) · [文档中心](../README.md)
 
+## Phase 3 主站设计系统与首页
+
+[07 实现、文件清单、22 张截图与测试记录](07-app-shell.md) · [桌面深色](phase-3/after-1440-dark.png) · [手机浅色](phase-3/after-390-light.png) · [销售测试账户](phase-3/sales.png)
+
+代码提交 `7f5151a`。主站完成公共外壳、系统跟随、折叠导航和工作台，工具正文沿用原版。冒烟 140 项通过。默认全量顺序有两项临时 Git 初始化错误，调整顺序后同一批 394 项通过、71 跳过。真实设备和生产集成待验，当前停止等待用户确认。
+
 ## Phase 2 品牌与工作台设计
 
 **[06 最终设计规范 · Precision Tech](06-design-system.md)**　·　[决策 06](decisions.md)　·　[后续验收清单](feature-checklist.md)
 
-产品负责人确认精密科技风、深浅双主题并支持跟随系统、可折叠左栏与顶部功能栏。选型原稿保留原貌。折叠与系统跟随属于新增规范，仍待实现和验证。正式迁移须兼容旧主题偏好、账户和权限，按[路线图](04-redesign-roadmap.md)分批验收。
+产品负责人确认精密科技风、深浅双主题并支持跟随系统、可折叠左栏与顶部功能栏。选型原稿保留原貌。折叠与系统跟随已在 Phase 3 公共层实现。其余迁移按[路线图](04-redesign-roadmap.md)分批验收。
 
 [05 方案、截图及验证范围](05-design-exploration.md) · [打开本地对照页](prototypes/index.html) · [A 精密布局](prototypes/a.html) · [B 创作空间](prototypes/b.html) · [C 轻量办公](prototypes/c.html)
 
