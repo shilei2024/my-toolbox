@@ -33,3 +33,13 @@ Chrome 157 在独立源码副本上使用本地授权账号、SQLite 和生成�
 | PDF 转 Word | `/tools/pdf-to-word` | [前](phase-4/pdf/before/pdf_to_word-1440-dark.webp) / [后](phase-4/pdf/after/pdf_to_word-1440-dark.webp) | [前](phase-4/pdf/before/pdf_to_word-390-light.webp) / [后](phase-4/pdf/after/pdf_to_word-390-light.webp) |
 | 图片转 PDF | `/tools/image-to-pdf` | [前](phase-4/pdf/before/image_to_pdf-1440-dark.webp) / [后](phase-4/pdf/after/image_to_pdf-1440-dark.webp) | [前](phase-4/pdf/before/image_to_pdf-390-light.webp) / [后](phase-4/pdf/after/image_to_pdf-390-light.webp) |
 | Word 转 PDF | `/tools/word-to-pdf` | [前](phase-4/pdf/before/word_to_pdf-1440-dark.webp) / [后](phase-4/pdf/after/word_to_pdf-1440-dark.webp) | [前](phase-4/pdf/before/word_to_pdf-390-light.webp) / [后](phase-4/pdf/after/word_to_pdf-390-light.webp) |
+
+## [x] 2 · 图片处理
+
+3 页用 PNG 压缩、PNG 转 JPEG、文本生成二维码。每页确认预览的实际图片宽度大于零、下载 HTTP 200 且非空、重置可用。修复二维码预览容器及图片转换重置按钮与共享脚本的绑定。Chrome 一次导航出现网络暂停，重跑整批通过。
+
+| 工具 | 原路由 | 桌面深色 | 手机浅色 |
+|---|---|---|---|
+| 图片压缩 | `/tools/image-compress` | [前](phase-4/image/before/image_compress-1440-dark.webp) / [后](phase-4/image/after/image_compress-1440-dark.webp) | [前](phase-4/image/before/image_compress-390-light.webp) / [后](phase-4/image/after/image_compress-390-light.webp) |
+| 图片格式转换 | `/tools/image-convert` | [前](phase-4/image/before/image_convert-1440-dark.webp) / [后](phase-4/image/after/image_convert-1440-dark.webp) | [前](phase-4/image/before/image_convert-390-light.webp) / [后](phase-4/image/after/image_convert-390-light.webp) |
+| 二维码生成 | `/tools/qr-gen` | [前](phase-4/image/before/qr_gen-1440-dark.webp) / [后](phase-4/image/after/qr_gen-1440-dark.webp) | [前](phase-4/image/before/qr_gen-390-light.webp) / [后](phase-4/image/after/qr_gen-390-light.webp) |
