@@ -1162,8 +1162,10 @@ class CustomerProjectsPhase1Test(unittest.TestCase):
         self.assertIn('href="/customer-projects/"', home)
         self.assertNotIn('id="customer-projects-entry"', home)
         self.assertLess(home.index('id="cat-business"'), home.index("客户项目工作台"))
-        self.assertIn('data-theme-option="github"', home)
-        self.assertIn('data-theme-option="bright"', home)
+        for mode in ("system", "light", "dark"):
+            self.assertIn(f'data-mode="{mode}"', home)
+        self.assertIn("my-toolbox-theme", home)
+        self.assertIn("['github', 'bright']", home)
         theme_css = Path(app.static_folder, "css", "style.css").read_text(encoding="utf-8")
         self.assertIn('--on-brand: #071226', theme_css)
         self.assertIn('.site-body .modal-content', theme_css)

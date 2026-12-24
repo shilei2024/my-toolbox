@@ -6,35 +6,35 @@
   <div class="col-lg-7">
     <div class="card border-0 shadow-sm">
       <div class="card-body">
-        <h5 class="mb-3"><i class="bi bi-sliders"></i> 站点与限额</h5>
+        <h2 class="h5 mb-3"><i class="bi bi-sliders"></i> 站点与限额</h2>
         <form method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
 
           <div class="mb-3">
-            <label class="form-label">新用户注册赠送积分</label>
-            <input type="text" name="signup_credit_grant" class="form-control"
+            <label class="form-label" for="setting-signup_credit_grant">新用户注册赠送积分</label>
+            <input type="text" id="setting-signup_credit_grant" name="signup_credit_grant" class="form-control"
                    value="{{ stored.signup_credit_grant or config.SIGNUP_CREDIT_GRANT or '10' }}"/>
             <div class="form-text">新用户首次打开 AI 创作页时赠送的免费积分；0 表示不赠送。</div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">网站名称</label>
-            <input type="text" name="site_name" class="form-control"
+            <label class="form-label" for="setting-site_name">网站名称</label>
+            <input type="text" id="setting-site_name" name="site_name" class="form-control"
                    value="{{ stored.site_name or config.SITE_NAME }}"/>
           </div>
           <div class="mb-3">
-            <label class="form-label">首页标语</label>
-            <textarea name="site_tagline" class="form-control" rows="2">{{ stored.site_tagline or config.SITE_TAGLINE }}</textarea>
+            <label class="form-label" for="setting-site_tagline">首页标语</label>
+            <textarea id="setting-site_tagline" name="site_tagline" class="form-control" rows="2">{{ stored.site_tagline or config.SITE_TAGLINE }}</textarea>
           </div>
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label class="form-label">注册用户每日免费次数</label>
-              <input type="number" name="daily_free_limit" class="form-control" min="0" max="1000"
+              <label class="form-label" for="setting-daily_free_limit">注册用户每日免费次数</label>
+              <input type="number" id="setting-daily_free_limit" name="daily_free_limit" class="form-control" min="0" max="1000"
                      value="{{ stored.daily_free_limit or config.DAILY_FREE_LIMIT }}"/>
             </div>
             <div class="col-md-6 mb-3">
-              <label class="form-label">匿名用户每工具总次数</label>
-              <input type="number" name="anon_free_limit" class="form-control" min="0" max="100"
+              <label class="form-label" for="setting-anon_free_limit">匿名用户每工具总次数</label>
+              <input type="number" id="setting-anon_free_limit" name="anon_free_limit" class="form-control" min="0" max="100"
                      value="{{ stored.anon_free_limit or config.ANON_FREE_LIMIT }}"/>
             </div>
           </div>
@@ -49,7 +49,7 @@
   <div class="col-lg-5">
     <div class="card border-0 shadow-sm mb-3">
       <div class="card-body">
-        <h6 class="text-muted text-uppercase small">当前生效配置</h6>
+        <h2 class="text-muted text-uppercase small">当前生效配置</h2>
         <table class="table table-sm mb-0">
           <tr><td>网站名称</td><td><code>{{ config.SITE_NAME }}</code></td></tr>
           <tr><td>注册用户限额</td><td><code>{{ config.DAILY_FREE_LIMIT }}</code></td></tr>

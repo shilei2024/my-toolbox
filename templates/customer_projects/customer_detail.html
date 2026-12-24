@@ -5,7 +5,7 @@
 {% block content %}
 <section class="cp-shell">
   {% include "customer_projects/_module_nav.html" %}
-  <nav class="cp-breadcrumb" aria-label="面包屑"><a href="{{ url_for('customer_projects.customers') }}">客户</a><i class="bi bi-chevron-right"></i><span>{{ customer.short_name or customer.name }}</span></nav>
+  <nav class="cp-breadcrumb" aria-label="客户项目路径"><a href="{{ url_for('customer_projects.customers') }}">客户</a><i class="bi bi-chevron-right"></i><span>{{ customer.short_name or customer.name }}</span></nav>
   <header class="cp-detail-hero">
     <div><p class="cp-kicker">CUSTOMER · {{ customer.grade or '未评级' }}</p><h1>{{ customer.short_name or customer.name }}</h1>{% if customer.short_name %}<p>{{ customer.name }}</p>{% endif %}<p>{{ customer.industry or '行业待补齐' }} · {{ customer.region or '区域待补齐' }}</p></div>
     {% if can_write %}<a class="btn btn-primary" href="{{ url_for('customer_projects.project_new', customer_id=customer.id) }}"><i class="bi bi-plus-lg"></i> 新建项目</a>{% endif %}

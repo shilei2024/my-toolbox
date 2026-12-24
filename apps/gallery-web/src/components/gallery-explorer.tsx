@@ -1,5 +1,6 @@
 "use client";
 
+import { previewOnHover, resetPreview } from "@/lib/video-preview";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import type { GalleryImageSummary, GalleryPageData } from "@/lib/gallery-types";
@@ -130,8 +131,8 @@ export function ArtworkCard({ item, authenticated, onFavorite }: { item: Gallery
             playsInline
             preload="metadata"
             aria-label={item.title || "AI 生成视频"}
-            onMouseEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }}
-            onMouseLeave={(event) => { const video = event.currentTarget; video.pause(); video.currentTime = 0.1; }}
+            onMouseEnter={previewOnHover}
+            onMouseLeave={resetPreview}
           />
         ) : (
           <>

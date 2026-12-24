@@ -157,6 +157,7 @@
     const header = document.createElement("header");
     const heading = document.createElement("h3");
     heading.textContent = title;
+    dialog.setAttribute("aria-label", title);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "cp-dialog-close";
@@ -175,7 +176,7 @@
     trigger.classList.add("cp-model-trigger");
     trigger.setAttribute("role", "button");
     trigger.setAttribute("tabindex", "0");
-    trigger.setAttribute("aria-label", `${title}，点击打开编辑弹窗`);
+    trigger.setAttribute("aria-label", `${trigger.textContent.trim()}，${title}`);
     trigger.addEventListener("click", () => openDialog(dialog));
     trigger.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -204,6 +205,7 @@
     const header = document.createElement("header");
     const heading = document.createElement("h3");
     heading.textContent = "变更阶段";
+    dialog.setAttribute("aria-label", heading.textContent);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "cp-dialog-close";
@@ -220,7 +222,7 @@
     stageBadge.classList.add("cp-model-trigger");
     stageBadge.setAttribute("role", "button");
     stageBadge.setAttribute("tabindex", "0");
-    stageBadge.setAttribute("aria-label", "变更阶段，点击打开");
+    stageBadge.setAttribute("aria-label", `${stageBadge.textContent.trim()}，变更阶段`);
     stageBadge.setAttribute("title", "点击变更阶段");
     stageBadge.addEventListener("click", () => openDialog(dialog));
     stageBadge.addEventListener("keydown", (event) => {

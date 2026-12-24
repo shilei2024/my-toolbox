@@ -1,3 +1,4 @@
+{% from 'tools/_editor.html' import editors, copy, clear %}
 <p class="text-muted">文本、图片或文件 ↔ Base64 编解码。</p>
 
 <ul class="nav nav-tabs mb-3">
@@ -20,19 +21,19 @@
   </div>
 
   <div class="mb-3" id="textInputArea">
-    <textarea name="text" class="form-control font-monospace" rows="6" placeholder="输入要编码的文本…"></textarea>
+    <textarea aria-label="输入文本" name="text" class="form-control font-monospace" rows="6" placeholder="输入要编码的文本…"></textarea>
   </div>
   <div class="mb-3 d-none" id="fileInputArea">
-    <input type="file" name="file" class="form-control" />
+    <input aria-label="选择文件" type="file" name="file" class="form-control" />
   </div>
 
-  <div id="errorBox" class="alert alert-danger d-none"></div>
+  <div id="errorBox" role="alert" class="alert alert-danger d-none"></div>
 
   <div class="mb-3">
     <label class="form-label text-muted small">结果</label>
-    <textarea id="b64Output" class="form-control font-monospace" rows="6" readonly style="background:#f8f9fa;"></textarea>
+    <textarea id="b64Output" class="form-control font-monospace" rows="6" readonly></textarea>
   </div>
-  <button type="button" id="copyResult" class="btn btn-outline-success btn-sm"><i class="bi bi-clipboard"></i> 复制</button>
+  <div class="tp-actions">{{ clear() }} {{ copy('b64Output', 'copyResult') }}</div>
 
   <div id="decodedPreview" class="mt-3 d-none">
     <a id="decodedDownloadLink" class="btn btn-sm btn-success" download><i class="bi bi-download"></i> 下载解码文件</a>
@@ -78,12 +79,8 @@
         document.getElementById('errorBox').classList.remove('d-none');
         document.getElementById('b64Output').value = '';
       }
-    } catch(e) { document.getElementById('errorBox').textContent = '请求失败: '+e; document.getElementById('errorBox').classList.remove('d-none'); }
+    } catch(e) { document.getElementById('errorBox').textContent = '请求失败，请稍后重试。'; document.getElementById('errorBox').classList.remove('d-none'); }
   };
 
-  document.getElementById('copyResult').onclick = function() {
-    const v = document.getElementById('b64Output').value;
-    if (v) { navigator.clipboard.writeText(v); this.innerHTML='<i class="bi bi-check"></i> 已复制'; setTimeout(()=>{this.innerHTML='<i class="bi bi-clipboard"></i> 复制'},1500); }
-  };
 })();
 </script>

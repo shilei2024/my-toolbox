@@ -163,9 +163,9 @@
       <section class="rb-view" id="rbViewInvoices">
         <div class="rb-toolbar">
           <input class="form-control" id="rbSearch" placeholder="搜索发票号码或开票单位">
-          <select class="form-select" id="rbFilterPeriod" onchange="this.value?RB.activatePeriod(+this.value):RB.loadInvoices(1)"></select>
-          <select class="form-select" id="rbFilterCategory"></select>
-          <select class="form-select" id="rbFilterStatus">
+          <select class="form-select" id="rbFilterPeriod" aria-label="发票周期" onchange="this.value?RB.activatePeriod(+this.value):RB.loadInvoices(1)"></select>
+          <select class="form-select" id="rbFilterCategory" aria-label="发票类别"></select>
+          <select class="form-select" id="rbFilterStatus" aria-label="发票状态">
             <option value="">全部状态</option><option value="pending">待报销</option><option value="approved">已通过</option><option value="rejected">已驳回</option>
           </select>
           <button class="rb-btn rb-btn-light" onclick="RB.loadInvoices(1)"><i class="bi bi-search"></i>筛选</button>
@@ -212,8 +212,8 @@
 
       <section class="rb-view" id="rbViewExport">
         <div class="rb-toolbar">
-          <select class="form-select" id="rbExportPeriod" onchange="RB.activatePeriod(+this.value)"></select>
-          <input class="form-control" id="rbExportEmployeeName" placeholder="报销人姓名" title="当前周期的报销人姓名">
+          <select class="form-select" id="rbExportPeriod" aria-label="汇总周期" onchange="RB.activatePeriod(+this.value)"></select>
+          <input class="form-control" id="rbExportEmployeeName" aria-label="报销人姓名" placeholder="报销人姓名" title="当前周期的报销人姓名">
           <button class="rb-btn rb-btn-light" onclick="RB.saveReimburser()"><i class="bi bi-person-check"></i>保存报销人</button>
           <button class="rb-btn rb-btn-light" onclick="RB.loadSummary()"><i class="bi bi-arrow-clockwise"></i>刷新汇总</button>
           <button class="rb-btn rb-btn-light" onclick="RB.printCurrentPeriod(true)"><i class="bi bi-printer"></i>打印本期全部发票</button>
@@ -372,8 +372,8 @@ const RB = {
     nav.addEventListener('keydown',e=>{
       if(e.key==='ArrowRight'){e.preventDefault();this.scrollNav(1)}
       if(e.key==='ArrowLeft'){e.preventDefault();this.scrollNav(-1)}
-      if(e.key==='Home'){e.preventDefault();nav.scrollTo({left:0,behavior:'smooth'})}
-      if(e.key==='End'){e.preventDefault();nav.scrollTo({left:nav.scrollWidth,behavior:'smooth'})}
+      if(e.key==='Home'){e.preventDefault();nav.scrollTo({left:0})}
+      if(e.key==='End'){e.preventDefault();nav.scrollTo({left:nav.scrollWidth})}
     });
     if(window.ResizeObserver)this.navResizeObserver=new ResizeObserver(update),this.navResizeObserver.observe(nav);
     else window.addEventListener('resize',update,{passive:true});
@@ -390,15 +390,15 @@ const RB = {
   scrollNav(direction){
     const nav=document.getElementById('rbNav');
     if(!nav)return;
-    nav.scrollBy({left:direction*Math.max(160,nav.clientWidth*.78),behavior:'smooth'});
+    nav.scrollBy({left:direction*Math.max(160,nav.clientWidth*.78)});
     setTimeout(()=>this.updateNavControls(),260);
   },
   revealNavButton(button){
     const nav=document.getElementById('rbNav');
     if(!nav||!button)return;
     const left=button.offsetLeft,right=left+button.offsetWidth;
-    if(left<nav.scrollLeft)nav.scrollTo({left:Math.max(0,left-8),behavior:'smooth'});
-    else if(right>nav.scrollLeft+nav.clientWidth)nav.scrollTo({left:right-nav.clientWidth+8,behavior:'smooth'});
+    if(left<nav.scrollLeft)nav.scrollTo({left:Math.max(0,left-8)});
+    else if(right>nav.scrollLeft+nav.clientWidth)nav.scrollTo({left:right-nav.clientWidth+8});
     setTimeout(()=>this.updateNavControls(),260);
   },
   async reload(){

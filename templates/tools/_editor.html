@@ -1,0 +1,28 @@
+{% from 'workspace/icons.html' import icon %}
+{% macro copy(target, id='copyBtn', label='复制结果') %}
+<button type="button" class="btn btn-outline-secondary" id="{{ id }}" data-copy="{{ target }}">{{ icon('layers',15) }} {{ label }}</button>
+{% endmacro %}
+
+{% macro clear() %}
+<button type="button" id="clearBtn" class="btn btn-outline-secondary">清空</button>
+{% endmacro %}
+
+{% macro editors(prefix, placeholder, sample='', error='errorBox') %}
+<div class="tp-actions">
+  {{ caller() }}
+  {{ clear() }}
+  {{ copy(prefix ~ 'Output') }}
+</div>
+<div id="{{ error }}" class="alert alert-danger d-none" role="alert"></div>
+<div class="tp-editors">
+  <div>
+    <label class="form-label" for="{{ prefix }}Input">输入</label>
+    <textarea id="{{ prefix }}Input" class="form-control" rows="14" spellcheck="false" placeholder="{{ placeholder }}">{{ sample }}</textarea>
+  </div>
+  <div>
+    <label class="form-label" for="{{ prefix }}Output">结果</label>
+    {% if prefix == 'sql' %}<small id="stmtInfo" class="text-muted"></small>{% endif %}
+    <textarea id="{{ prefix }}Output" class="form-control" rows="14" readonly placeholder="结果将显示在这里"></textarea>
+  </div>
+</div>
+{% endmacro %}

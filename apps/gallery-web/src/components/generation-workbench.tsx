@@ -34,6 +34,9 @@ export function GenerationWorkbench() {
   const [generation, setGeneration] = useState<GenerationView>();
   const [billing, setBilling] = useState<BillingSummary>();
   const [session, setSession] = useState<SessionView>();
+  const promptField = useRef<HTMLTextAreaElement>(null);
+  const preview = useRef<HTMLElement>(null);
+  const [notice, setNotice] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const pollRef = useRef<{ readonly timer?: ReturnType<typeof setTimeout> } | undefined>(undefined);
@@ -84,7 +87,7 @@ export function GenerationWorkbench() {
       fetch("/api/me/session", { cache: "no-store" }).then(readJson).catch(() => undefined),
     ]);
     const items = (workflowBody as { items?: unknown }).items;
-    if (!Array.isArray(items) || items.length === 0) throw new Error("暂时没有可用的创作方式。");
+    if (!Array.isArray(items) || items.length === 0) throw new StudioError("暂时没有可用的创作方式。");
     const workflows = items as GenerationWorkflow[];
     const billingBody = await fetch("/api/billing/summary", { cache: "no-store" })
       .then(async (response) => response.ok ? response.json() as Promise<BillingSummary> : undefined)
@@ -146,7 +149,7 @@ export function GenerationWorkbench() {
       if (!active) return;
       applyComposerData(data);
       setLoadState("ready");
-    }).catch((error) => { if (active) { setLoadState("error"); setMessage(error instanceof Error ? error.message : "创作服务暂时不可用。"); } });
+    }).catch((error) => { if (active) { setLoadState("error"); setMessage(error instanceof StudioError ? error.message : "创作服务暂时不可用。"); } });
     fetch(`/api/generations?limit=${RECENT_LIMIT}`, { cache: "no-store" })
       .then(readJson)
       .then((body) => {
@@ -174,20 +177,21 @@ export function GenerationWorkbench() {
     setMessage("");
     void fetchComposerData()
       .then((data) => { applyComposerData(data); setLoadState("ready"); })
-      .catch((error) => { setLoadState("error"); setMessage(error instanceof Error ? error.message : "创作服务暂时不可用。"); });
+      .catch((error) => { setLoadState("error"); setMessage(error instanceof StudioError ? error.message : "创作服务暂时不可用。"); });
     void refreshRecent();
   }
 
   const workflow = useMemo(() => workflows.find((item) => item.slug === selected && (item.mediaType ?? "image") === mediaType && (item.mode ?? "workflow") === mode), [mediaType, mode, workflows, selected]);
   const visibleWorkflows = useMemo(() => workflows.filter((item) => (item.mediaType ?? "image") === mediaType && (item.mode ?? "workflow") === mode), [mediaType, mode, workflows]);
-  const h3Workflows = useMemo(() => visibleWorkflows.filter((item) => item.category === "MiniMax H3").sort((left, right) => (left.defaults.modeMeta?.key ?? "").localeCompare(right.defaults.modeMeta?.key ?? "")), [visibleWorkflows]);
-  const otherWorkflows = useMemo(() => visibleWorkflows.filter((item) => item.category !== "MiniMax H3"), [visibleWorkflows]);
-  const h3Selected = workflow?.category === "MiniMax H3";
-  const h3Meta = workflow?.defaults.modeMeta;
+  const maxImages = workflow?.mediaType === "video" ? workflow.defaults.modeMeta?.maxImages ?? 0 : 0;
+  const balance = creditTier === "member" ? billing?.memberAccount : billing?.account;
+  const tierName = creditTier === "member" ? "会员积分" : "免费积分";
 
   const addInputImages = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const activeMax = h3Meta?.maxImages ?? 3;
+    const activeMax = maxImages;
+    setNotice("");
+    setMessage(files.length + inputImages.length > activeMax ? `最多上传 ${activeMax} 张参考图，超出部分未添加。` : "");
     const entries: { name: string; data: string }[] = [];
     for (const file of Array.from(files).slice(0, Math.max(0, activeMax - inputImages.length))) {
       if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { setMessage("参考图仅支持 PNG/JPEG/WebP。"); continue; }
@@ -197,11 +201,11 @@ export function GenerationWorkbench() {
         const data = await compressImage(raw);
         entries.push({ name: file.name, data });
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "参考图处理失败。");
+        setMessage(error instanceof StudioError ? error.message : "参考图处理失败。");
       }
     }
     if (entries.length > 0) setInputImages((current) => [...current, ...entries].slice(0, activeMax));
-  }, [h3Meta?.maxImages, inputImages.length]);
+  }, [maxImages, inputImages.length]);
 
   const removeInputImage = useCallback((index: number) => {
     setInputImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
@@ -213,15 +217,15 @@ export function GenerationWorkbench() {
     if (!workflow || submitting || prompt.trim().length === 0) return;
     if (submittingRef.current) return;
     submittingRef.current = true;
-    setSubmitting(true); setMessage("");
+    setSubmitting(true); setMessage(""); setNotice("");
     const [width, height] = size.split("x").map(Number) as [number, number];
     try {
       const parameters = workflow.mediaType === "video" ? { durationSeconds } : {};
       // 视频与图片使用同一套可见性/提示词隐私选项：公开视频经审核后进入画廊。
       const body: Record<string, unknown> = { workflowSlug: workflow.slug, prompt: prompt.trim(), negativePrompt: negativePrompt.trim(), width, height, count, visibility, promptVisibility, creditTier, parameters };
-      if (workflow.mediaType === "video" && h3Meta && h3Meta.maxImages > 0) {
-        if (inputImages.length === 0) {
-          setMessage("请先上传参考图。");
+      if (maxImages > 0) {
+        if (!inputImages.length || inputImages.length > maxImages) {
+          setMessage(`请上传 1 至 ${maxImages} 张参考图。`);
           setSubmitting(false);
           return;
         }
@@ -237,10 +241,11 @@ export function GenerationWorkbench() {
       const created = await readJson(response) as GenerationView;
       creationAttemptRef.current = undefined;
       setGeneration(created);
+      preview.current?.focus();
       void refreshRecent();
       void refreshBilling();
       schedulePoll(created.id);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "任务创建失败，请稍后重试。"); }
+    } catch (error) { setMessage(error instanceof StudioError ? error.message : "任务创建失败，请稍后重试。"); }
     finally { setSubmitting(false); submittingRef.current = false; }
   }
 
@@ -251,7 +256,7 @@ export function GenerationWorkbench() {
       if (!mountedRef.current) return;
       try {
         const current = await fetch(`/api/generations/${encodeURIComponent(id)}`, { cache: "no-store" }).then(readJson) as GenerationView;
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || pollRef.current?.timer !== timer) return;
         setGeneration(current);
         if (current.status === "completed" && current.mediaType !== "video" && current.images.length > 0) {
           void loadPreviews(current.images.map((image) => image.slug));
@@ -262,10 +267,10 @@ export function GenerationWorkbench() {
           void refreshBilling();
         }
       } catch (error) {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || pollRef.current?.timer !== timer) return;
         // Transient failures must not silently stop progress updates; back off
         // and keep polling so the task can still reach its terminal state.
-        setMessage(error instanceof Error ? error.message : "任务状态更新失败。");
+        setMessage(error instanceof StudioError ? error.message : "任务状态更新失败。");
         schedulePoll(id, Math.min(nextDelayMs * 2, 10_000));
       }
     }, nextDelayMs);
@@ -281,11 +286,14 @@ export function GenerationWorkbench() {
       void refreshRecent();
       void refreshBilling();
       if (!terminal.has(result.generation.status)) schedulePoll(result.generation.id);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "取消请求失败。"); }
+    } catch (error) { setMessage(error instanceof StudioError ? error.message : "取消请求失败。"); }
   }
 
   function selectTask(item: GenerationView) {
+    clearTimeout(pollRef.current?.timer);
+    pollRef.current = undefined;
     setGeneration(item);
+    preview.current?.focus();
     if (!terminal.has(item.status)) schedulePoll(item.id);
     if (item.status === "completed" && item.mediaType !== "video") void loadPreviews(item.images.map((image) => image.slug));
   }
@@ -297,10 +305,10 @@ export function GenerationWorkbench() {
       const result = await fetch(`/api/generations/${encodeURIComponent(item.id)}`, { method: "DELETE" }).then(readJson) as { generation: GenerationView; accepted: boolean };
       setRecent((current) => current.map((entry) => entry.id === item.id ? result.generation : entry));
       if (generation?.id === item.id) setGeneration(result.generation);
-      if (!terminal.has(result.generation.status)) schedulePoll(result.generation.id);
+      if (generation?.id === item.id && !terminal.has(result.generation.status)) schedulePoll(result.generation.id);
       void refreshRecent();
       void refreshBilling();
-    } catch (error) { setMessage(error instanceof Error ? error.message : "取消请求失败。"); }
+    } catch (error) { setMessage(error instanceof StudioError ? error.message : "取消请求失败。"); }
   }
 
   function retryTask(item: GenerationView) {
@@ -309,6 +317,7 @@ export function GenerationWorkbench() {
       setMessage("该创作方式当前不可用，无法回填重试。");
       return;
     }
+    setInputImages([]);
     setMode(target.mode ?? "workflow");
     setMediaType(target.mediaType ?? "image");
     setSelected(target.slug);
@@ -324,46 +333,59 @@ export function GenerationWorkbench() {
     setPromptVisibility(item.promptVisibility);
     setPrompt(item.prompt);
     setNegativePrompt(item.negativePrompt);
-    setMessage("已回填上次参数，可修改后点击“开始生成”重新创作。");
+    setMessage("");
+    setNotice("已回填描述和画面设置，请核对积分档位" + (target.mediaType === "video" ? "、时长和参考图" : "") + "后手动生成。");
+    promptField.current?.focus();
   }
 
   return <main className="create-shell">
     <section className="create-heading" aria-labelledby="create-title">
-      <div><p className="eyebrow"><span className="eyebrow-dot" />AI CREATION STUDIO</p><h1 id="create-title">把一个想法，变成<span>图片或视频。</span></h1><p>选择媒体与创作方式并描述画面。模型、供应商选择和故障降级由平台统一处理。</p></div>
-      <div className="create-account-note" aria-label="账户状态"><span>当前账户</span><strong>{loggedIn ? (billing?.account ? `${billing.account.availableAmount} 可用积分` : "已登录") : "登录后可开始创作"}</strong><small>{loggedIn ? (billing?.account ? `${billing.account.reservedAmount} 积分正在任务中` : "积分余额暂时无法显示") : "与工具网站共用同一用户账户"}</small></div>
+      <h1 id="create-title">AI 创作台</h1>
+      <Link href="/billing" className="create-account-note">{loggedIn
+        ? <>{tierName} · {balance ? <><strong>{balance.availableAmount}</strong> 可用　{balance.reservedAmount} 预占</> : "余额暂不可用"}</>
+        : loadState === "loading" ? "正在获取账户信息…" : "登录后查看积分"} ↗</Link>
     </section>
 
     <div className="workbench-grid">
       <form className="composer-panel" aria-label="AI 图片和视频创作参数" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-        <div className="panel-heading"><div><span className="step-index">01</span><h2>选择创作方式</h2></div><span className="panel-hint">工作流与 API 模型分开选择</span></div>
-        {loadState === "loading" ? <div className="workflow-loading">正在读取平台工作流…</div> : loadState === "error" ? <div className="inline-error-row"><div className="inline-error">{message}</div><button className="button" type="button" onClick={retryLoad}>重试</button></div> : <>
-          <div className="creation-mode-tabs" role="tablist" aria-label="输出媒体类型">
-            {(["image", "video"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={mediaType === value} className={`mode-tab${mediaType === value ? " active" : ""}`} onClick={() => switchMediaType(value)}>{value === "image" ? "生图" : "生视频"}<span className="mode-count">{workflows.filter((item) => (item.mediaType ?? "image") === value).length}</span></button>)}
+        <div className="panel-heading"><div><span className="step-index">01</span><h2>选择创作方式</h2></div><span className="panel-hint">按平台当前可用能力展示</span></div>
+        {loadState === "loading" ? <div className="workflow-loading model-loading" role="status">正在读取平台工作流…</div> : loadState === "error" ? <div className="inline-error-row"><div className="inline-error" role="alert">{message}</div><button className="button" type="button" onClick={retryLoad}>重试</button></div> : <>
+          <div className="mode-groups">
+            <div className="creation-mode-tabs" role="group" aria-label="输出媒体类型">
+              {(["image", "video"] as const).map((value) => <button key={value} type="button" aria-pressed={mediaType === value} onClick={() => switchMediaType(value)}>{value === "image" ? "图片" : "视频"}</button>)}
+            </div>
+            <div className="creation-mode-tabs" role="group" aria-label="创作方式分类">
+              {(["api", "workflow"] as const).map((value) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => switchMode(value)}>{value === "workflow" ? "工作流" : "API 模型"} · {workflows.filter((item) => (item.mediaType ?? "image") === mediaType && (item.mode ?? "workflow") === value).length}</button>)}
+            </div>
           </div>
-          <div className="creation-mode-tabs" role="tablist" aria-label="创作方式分类">
-            {(["workflow", "api"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={mode === value} className={`mode-tab${mode === value ? " active" : ""}`} onClick={() => switchMode(value)}>{value === "workflow" ? "工作流" : "API 模型"}<span className="mode-count">{workflows.filter((item) => (item.mediaType ?? "image") === mediaType && item.mode === value).length}</span></button>)}
-          </div>
-          {visibleWorkflows.length === 0
-            ? <div className="workflow-loading">该分类暂无可用方式，请切换分类或稍后再试。</div>
-            : <div className="workflow-grid" role="radiogroup" aria-label={mode === "workflow" ? "工作流创作方式" : "API 模型创作方式"}>
-              {otherWorkflows.map((item) => <label className={`workflow-option${selected === item.slug ? " selected" : ""}`} key={item.slug}><input type="radio" name="workflow" value={item.slug} checked={selected === item.slug} onChange={() => selectWorkflow(item)} /><span className="workflow-tone">{item.category}</span><strong>{item.name}</strong><small>{item.description}</small><span className="workflow-check">{selected === item.slug ? "✓ 已选" : ""}</span></label>)}
-              {h3Workflows.length >= 2 ? <label className={`workflow-option${h3Selected ? " selected" : ""}`}><input type="radio" name="workflow" value="minimax-h3-family" checked={h3Selected} onChange={() => selectWorkflow(h3Workflows[0]!)} /><span className="workflow-tone">MiniMax H3</span><strong>MiniMax H3 全能参考视频</strong><small>文生 / 单图 / 多图参考三合一：原生音视频，支持 4/5/8/10 秒。</small><span className="workflow-check">{h3Selected ? "✓ 已选" : ""}</span></label> : h3Workflows.map((item) => <label className={`workflow-option${selected === item.slug ? " selected" : ""}`} key={item.slug}><input type="radio" name="workflow" value={item.slug} checked={selected === item.slug} onChange={() => selectWorkflow(item)} /><span className="workflow-tone">{item.category}</span><strong>{item.name}</strong><small>{item.description}</small><span className="workflow-check">{selected === item.slug ? "✓ 已选" : ""}</span></label>)}
-            </div>}
-          {h3Selected ? <>
-            {h3Workflows.length >= 2 ? <div className="creation-mode-tabs" role="tablist" aria-label="MiniMax H3 生成模式">
-              {h3Workflows.map((item) => <button key={item.slug} type="button" role="tab" aria-selected={selected === item.slug} className={`mode-tab${selected === item.slug ? " active" : ""}`} onClick={() => selectWorkflow(item)}>{item.defaults.modeMeta?.label ?? item.name}</button>)}
-            </div> : null}
-            {h3Meta && h3Meta.maxImages > 0 ? <div className="reference-upload">
-              <label className="reference-upload-field"><span>参考图（{inputImages.length}/{h3Meta.maxImages}）</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => { addInputImages(event.target.files); event.target.value = ""; }} /></label>
-              {inputImages.length > 0
-                ? <div className="reference-previews">{inputImages.map((image, index) => <div className="reference-thumb" key={`${image.name}-${index}`}><Image src={image.data} alt={`参考图 ${index + 1}`} width={84} height={84} unoptimized /><button type="button" onClick={() => removeInputImage(index)}>移除</button></div>)}</div>
-                : <p className="panel-hint">单图模式上传 1 张；多图模式最多 3 张，提示词中用 @图片1 / @图片2 / @图片3 分别引用。</p>}
-            </div> : null}
-          </> : null}
+          {!visibleWorkflows.length ? <p role="status">该分类暂无可用方式，请切换分类。</p> :
+            <label className="model-picker"><span>模型与模式</span>
+              <select name="workflow" value={selected} onChange={(event) => {
+                const next = visibleWorkflows.find((item) => item.slug === event.target.value);
+                if (next) selectWorkflow(next);
+              }}>
+                {visibleWorkflows.map((item) => <option key={item.slug} value={item.slug}>{item.name}{item.defaults.modeMeta ? " · " + item.defaults.modeMeta.label : ""}</option>)}
+              </select>
+              <small>{workflow?.description}</small>
+            </label>}
+          {maxImages > 0 && <div className="reference-upload" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+            event.preventDefault();
+            void addInputImages(event.dataTransfer.files);
+          }}>
+            <label>选择或拖入参考图（{inputImages.length}/{maxImages}）
+              <input type="file" accept="image/png,image/jpeg,image/webp" multiple={maxImages > 1} onChange={(event) => { void addInputImages(event.target.files); event.target.value = ""; }} />
+            </label>
+            <small>PNG、JPEG 或 WebP，每张不超过 3 MB。按顺序用 @图片1 等引用。</small>
+            <div className="reference-previews">{inputImages.map((image, index) => <div key={index}>
+              <Image src={image.data} alt={image.name} width={84} height={84} unoptimized />
+              <button type="button" onClick={() => removeInputImage(index)}>移除图片{index + 1}</button>
+            </div>)}</div>
+            {inputImages.length > maxImages && <p role="alert">请移除多余的参考图。</p>}
+          </div>}
         </>}
 
         <div className="composer-section"><div className="panel-heading compact"><div><span className="step-index">02</span><h2>描述你的画面</h2></div><span className="panel-hint">建议写清主体、环境、光线和质感</span></div>
-          <label className="prompt-field"><span className="sr-only">画面描述</span><textarea required maxLength={2000} rows={7} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="例如：夏日清晨的江南庭院，白墙黛瓦，薄雾穿过竹林，柔和自然光，安静而克制的电影质感……" /><small>{prompt.length} / 2000</small></label>
+          <label className="prompt-field"><span className="sr-only">画面描述</span><textarea ref={promptField} required maxLength={2000} rows={5} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="例如：夏日清晨的江南庭院，白墙黛瓦，薄雾穿过竹林，柔和自然光，安静而克制的电影质感……" /><small>{prompt.length} / 2000</small></label>
           <details className="advanced-prompt"><summary>添加不希望出现的内容</summary><label><span className="sr-only">负面描述</span><textarea maxLength={2000} rows={3} value={negativePrompt} onChange={(event) => setNegativePrompt(event.target.value)} placeholder="例如：模糊、文字、水印、过度锐化" /></label></details>
         </div>
 
@@ -381,15 +403,17 @@ export function GenerationWorkbench() {
           </>}
         </div>
         {workflow?.mediaType === "video" && <p className="panel-hint">当前输出尺寸：{sizeLabel(size)}。公开视频与图片一样，审核通过后会在画廊展示（悬停播放）。</p>}
-        <label className="prompt-privacy"><input type="checkbox" checked={promptVisibility === "hidden"} onChange={(event) => setPromptVisibility(event.target.checked ? "hidden" : "public")} />隐藏作品 Prompt</label></div>
+        <label className="prompt-privacy"><input type="checkbox" checked={promptVisibility === "hidden"} onChange={(event) => setPromptVisibility(event.target.checked ? "hidden" : "public")} />隐藏作品提示词</label></div>
 
+        {notice && <p role="status" className="studio-notice">{notice}</p>}
         {message && loadState !== "error" ? <div className="inline-error" role="alert">{message}</div> : null}
-        <div className="composer-submit"><div><span>本次预计</span><strong>{estimate} 积分</strong></div>{loggedIn
-          ? <button className="button primary create-submit" type="submit" disabled={loadState !== "ready" || submitting || prompt.trim().length === 0 || (h3Meta !== undefined && h3Meta.maxImages > 0 && inputImages.length === 0)}>{submitting ? "正在创建…" : "开始生成"}</button>
+        <div className="composer-submit"><div><span>预计消耗{tierName}</span><strong>{estimate} 积分</strong></div>{loggedIn
+          ? <button className="button primary create-submit" type="submit" disabled={!workflow || loadState !== "ready" || submitting || !prompt.trim() || (maxImages > 0 && (!inputImages.length || inputImages.length > maxImages))}>{submitting ? "正在创建…" : "开始生成"}</button>
           : <Link className="button primary create-submit" href="/login?next=/create">登录后生成</Link>}</div>
       </form>
 
-      <aside className="creation-preview" aria-labelledby="preview-title">
+      <aside className="creation-preview" ref={preview} tabIndex={-1} aria-label="创作结果">
+        <div className="panel-heading"><h2>结果预览</h2><span className="panel-hint">{generation ? `${generation.width} × ${generation.height}` : "选择最近创作可查看结果"}</span></div>
         <div className={`preview-stage${generation ? ` task-${generation.status}` : ""}`}>
           {generation?.status === "completed" && generation.mediaType === "video" && generation.outputs[0] ? (
             <div className="preview-images" style={{ aspectRatio: `${generation.width} / ${generation.height}` }}>
@@ -403,21 +427,30 @@ export function GenerationWorkbench() {
                 return <Link className={`preview-image${url ? "" : " pending"}`} key={image.id} href={`/gallery/${image.slug}`} aria-label={`查看作品 ${index + 1}`}>{url ? <Image src={url} alt={`作品 ${index + 1}`} width={generation.width} height={generation.height} sizes="(max-width: 900px) 100vw, 44vw" unoptimized /> : <span>作品 {index + 1}</span>}</Link>;
               })}
             </div>
-          ) : (<><div className="preview-orbit" aria-hidden="true"><span /><span /><span /></div><div className="preview-copy">{generation ? <span className="preview-kicker">{statusLabel(generation.status).toUpperCase()}</span> : null}<h2 id="preview-title">{generation ? statusLabel(generation.status) : "生成结果将显示在这里"}</h2><p>{generation ? taskDescription(generation) : ""}</p></div></>)}
+          ) : (<><div className="preview-copy">
+            <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="12" y="18" width="52" height="46" rx="6"/><circle cx="28" cy="32" r="5"/>
+              <path d="M12 54l14-12 10 9 12-15 16 16M62 6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
+            </svg>
+            <h3>{generation ? statusLabel(generation.status) : "等待第一幅作品"}</h3>
+            <p>{generation ? taskDescription(generation) : "填写画面描述并生成，结果会在这里显示。"}</p>
+            {generation?.status === "failed" && <button className="button" type="button" onClick={() => retryTask(generation)}>回填参数重试</button>}
+          </div></>)}
           {generation?.images.length ? <div className="generated-links">{generation.images.map((image, index) => <Link key={image.id} href={`/gallery/${image.slug}`}>查看作品 {index + 1}</Link>)}</div> : null}
         </div>
-        <div className="task-strip"><span className={`task-indicator${generation ? ` ${generation.status}` : ""}`} /><div><strong>{generation ? `${generation.workflowName} · ${statusLabel(generation.status)}` : "尚未创建任务"}</strong><small>{generation ? `任务 ${generation.id.slice(0, 8)} · ${generation.width}×${generation.height}` : "队列状态、耗时和取消操作将显示在这里"}</small></div>{generation && !terminal.has(generation.status) && !(generation.mediaType === "video" && generation.status === "running" && generation.mode !== "workflow") ? <button className="button task-cancel" type="button" onClick={() => void cancel()}>取消</button> : null}</div>
+        <div className="task-strip" role="status"><span className={`task-indicator${generation ? ` ${generation.status}` : ""}`} /><div><strong>{generation ? `${generation.workflowName} · ${statusLabel(generation.status)}` : "尚未创建任务"}</strong><small>{generation ? `任务 ${generation.id.slice(0, 8)} · ${generation.width}×${generation.height}` : "提交后自动更新任务状态"}</small></div>{generation && !terminal.has(generation.status) && !(generation.mediaType === "video" && generation.status === "running" && generation.mode !== "workflow") ? <button className="button task-cancel" type="button" onClick={() => void cancel()}>取消</button> : null}</div>
 
         <section className="recent-panel" aria-labelledby="recent-title">
-          <div className="panel-heading compact"><div><span className="step-index">04</span><h2 id="recent-title">最近创作</h2></div><span className="panel-hint">最新在最上</span></div>
+          <div className="panel-heading compact"><div><h2 id="recent-title">最近创作</h2></div><Link href="/tasks">全部任务 →</Link></div>
           {recentState === "loading" ? <div className="workflow-loading">正在读取最近任务…</div>
+            : recentState === "error" ? <div className="inline-error-row" role="alert">{loggedIn ? <>最近任务加载失败<button type="button" className="button" onClick={() => void refreshRecent()}>重新加载</button></> : <Link href="/login?next=/create">登录后查看最近任务 →</Link>}</div>
             : recent.length === 0 ? <div className="recent-empty">最近任务会显示在这里（新的在最上方）。</div>
             : <div className="recent-list">{recent.map((item) => {
               const first = item.images[0];
               const firstUrl = first ? previewUrls[first.slug] : undefined;
               const itemVideo = item.mediaType === "video" && item.outputs.length > 0;
               return <div className="recent-item" key={item.id}>
-                <button className="recent-select" type="button" onClick={() => selectTask(item)}>
+                <button className="recent-select" aria-pressed={generation?.id === item.id} type="button" onClick={() => selectTask(item)}>
                   <span className={`task-indicator ${item.status}`} />
                   <span className="recent-thumb">{itemVideo ? <span className="recent-video-mark">视频</span> : firstUrl ? <Image src={firstUrl} alt="" width={96} height={64} sizes="96px" unoptimized /> : <span>{item.status === "failed" ? "失败" : item.images.length ? `${item.images.length} 张` : "…"}</span>}</span>
                   <span className="recent-main"><strong>{item.workflowName}</strong><small>{promptSummary(item.prompt)}</small></span>
@@ -435,17 +468,28 @@ export function GenerationWorkbench() {
   </main>;
 }
 
+class StudioError extends Error {}
 async function readJson(response: Response): Promise<unknown> {
   const body = response.headers.get("content-type")?.includes("application/json") ? await response.json() as unknown : undefined;
   if (response.ok) return body;
-  const error = body && typeof body === "object" && !Array.isArray(body) ? (body as { error?: { message?: unknown } }).error : undefined;
-  throw new Error(typeof error?.message === "string" ? error.message : "服务暂时不可用，请稍后重试。");
+  const messages: Record<number, string> = {
+    400: "请检查创作参数及参考图格式后重试。",
+    401: "登录已失效，请重新登录。",
+    402: "当前档位积分不足，请核对余额或切换积分档位。",
+    403: "当前账户无权执行该操作，请检查创作权限。",
+    409: "任务状态已变化，请在任务中心核对后再试。",
+    413: "参考图过大，请压缩后重试。",
+    429: "请求过于频繁，请稍后重试。",
+  };
+  throw new StudioError(messages[response.status] ?? "服务暂时不可用，请稍后重试。");
 }
 function statusLabel(status: GenerationView["status"]): string { return ({ pending: "排队中", running: "生成中", completed: "已完成", failed: "生成失败", cancelled: "已取消" })[status]; }
 function taskDescription(generation: GenerationView): string {
   if (generation.status === "failed") return "可点击“重新创作”调整后重试。";
   if (generation.status === "running") return generation.cancelRequested ? "正在停止任务…" : "正在生成…";
-  return "";
+  if (generation.status === "pending") return "已加入队列，可离开页面并在任务中心查看进度。";
+  if (generation.status === "cancelled") return "任务已停止，可调整参数后再次生成。";
+  return "请打开任务中心查看结果。";
 }
 function promptSummary(value: string): string {
   const normalized = value.replace(/\s+/g, " ").trim();

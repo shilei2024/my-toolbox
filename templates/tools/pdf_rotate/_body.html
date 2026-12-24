@@ -1,3 +1,4 @@
+{% from 'tools/_files.html' import upload, result with context %}
 <p class="text-muted">
   把 PDF 的页面顺时针旋转 90° / 180° / 270°。可选旋转全部页面或指定页码范围。
 </p>
@@ -6,10 +7,7 @@
       enctype="multipart/form-data" data-async="1" data-preview="pdf">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
 
-  <div class="mb-3">
-    <label class="form-label">选择 PDF</label>
-    <input type="file" name="pdf" accept="application/pdf,.pdf" class="form-control" required />
-  </div>
+  {{ upload('pdf', 'application/pdf,.pdf', 'PDF') }}
 
   <div class="mb-3">
     <label class="form-label">旋转角度</label>
@@ -53,43 +51,15 @@
     </div>
   </div>
 
-  <button id="submitBtn" type="submit" class="btn btn-success btn-lg">
+  <button id="submitBtn" type="submit" class="btn btn-primary">
     <i class="bi bi-arrow-clockwise"></i> 旋转 PDF
   </button>
-  <span id="busy" class="ms-2 text-muted d-none">
+  <span role="status" id="busy" class="ms-2 text-muted d-none">
     <span class="spinner-border spinner-border-sm"></span> 处理中…
   </span>
 </form>
 
-<div id="errorBox" class="alert alert-danger mt-3 d-none"></div>
-
-<div id="result" class="card border-success shadow-sm mt-4 d-none">
-  <div class="card-body">
-    <h5 class="card-title text-success mb-3">
-      <i class="bi bi-check-circle-fill"></i> 旋转完成
-    </h5>
-    <div class="d-flex align-items-center gap-3 flex-wrap">
-      <div id="resultPreview"></div>
-      <div class="flex-grow-1" style="min-width: 200px;">
-        <div class="text-muted small">生成的文件</div>
-        <code id="resultFilename" class="d-block text-truncate user-select-all" style="max-width: 100%;"></code>
-        <div class="text-muted small mt-1">大小：<span id="resultSize">—</span></div>
-      </div>
-      <div class="d-flex flex-column gap-2">
-        <a id="downloadLink" class="btn btn-success btn-sm" download>
-          <i class="bi bi-download"></i> 下载
-        </a>
-        <a id="openLink" class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener">
-          <i class="bi bi-box-arrow-up-right"></i> 在新标签打开
-        </a>
-        <button id="resetBtn" type="button" class="btn btn-link btn-sm text-muted p-0">
-          <i class="bi bi-arrow-counterclockwise"></i> 再旋转一次
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
+{{ result(tool.id) }}
 <script>
 // Toggle ranges input enabled state + validate pattern (shared with tools.js).
 (function () {

@@ -1,71 +1,62 @@
-{#
-  Generic tool page shell. Each tool extends this and provides body_template
-  (a small inline template) and `tool` metadata.
-#}
 {% extends "base.html" %}
+{% from "workspace/icons.html" import icon, tool_icons %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />
+{% if tool.id in ['fcst_merge','invoice_printer','reimbursement'] %}
+<link rel="stylesheet" href="{{ 'css/tool-business.css'|static_url }}" />
+{% endif %}
+{% endblock %}
 {% block content %}
-<div class="d-flex align-items-center gap-2 mb-3">
-  <a href="/" class="btn btn-link p-0 text-muted text-decoration-none">
-    <i class="bi bi-arrow-left"></i> 工具库
-  </a>
-  <span class="text-muted">/</span>
-  <span class="text-muted">{{ tool.name }}</span>
-</div>
-
-<div class="row g-4">
-  <div class="{% if tool.id == 'invoice_printer' %}col-12{% else %}col-lg-8{% endif %}">
-    <div class="card border-0 shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h3 d-flex align-items-center gap-2">
-          <span class="tool-icon" style="background: {{ tool.color }}1a; color: {{ tool.color }};">
-            <i class="bi {{ tool.icon }}"></i>
-          </span>
-          {{ tool.name }}
-        </h1>
-        {% include body_template ignore missing %}
-      </div>
+{% set entry = catalog|selectattr('id','equalto',tool.id)|first %}
+{% set group = entry.category if entry else 'other' %}
+{% set compact = group in ['pdf', 'image'] %}
+<article class="mv-tool-page" data-group="{{ group }}" data-id="{{ tool.id }}">
+  <header class="tp-heading mv-ui">
+    <span class="tp-glyph">{{ icon(tool_icons.get(tool.id,'grid'),24) }}</span>
+    <div>
+      <a href="/#cat-{{ group }}" class="tp-category">{{ workspace_categories.get(group, {}).get('title','工具库') }} {{ icon('right',14) }}</a>
+      <h1>{{ tool.name }}</h1>
     </div>
-  </div>
-  {% if tool.id != 'invoice_printer' %}
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm mb-3">
-      <div class="card-body">
-        <h6 class="text-muted text-uppercase small">本次可用次数</h6>
-        <div class="display-6 fw-bold">
-          {% if current_user.is_authenticated and is_admin %}
-            ∞
-          {% else %}
-            {{ remaining }}
-          {% endif %}
-        </div>
-        <p class="small text-muted mb-0">
-          {% if current_user.is_authenticated and is_admin %}
-            不限次数
-          {% elif current_user.is_authenticated %}
-            每日 {{ config.DAILY_FREE_LIMIT }} 次，失败不扣次数。
-          {% else %}
-            每日 {{ config.ANON_FREE_LIMIT }} 次试用，更多使用请<a href="{{ url_for('auth.register') }}">注册</a>。
-          {% endif %}
-        </p>
-      </div>
+    {% if remaining is defined and tool.id != 'invoice_printer' %}
+    <div class="tp-usage">
+      {% if remaining == 1000000000 %}不限次数{% else %}
+        今日可用 <strong>{{ remaining }}</strong> 次
+        {% if not current_user.is_authenticated %} · <a href="{{ url_for('auth.register') }}">注册</a>{% endif %}
+      {% endif %}
     </div>
-    {% if tool.id in ['pdf_merge', 'pdf_split', 'pdf_rotate', 'pdf_protect', 'pdf_compress', 'pdf_watermark', 'pdf_to_word', 'word_to_pdf', 'image_to_pdf', 'image_convert', 'image_compress', 'zip_extractor', 'fcst_merge', 'reimbursement'] %}
-    <details class="card border-0 shadow-sm">
-      <summary class="card-body small text-muted">文件与隐私</summary>
-      <div class="px-3 pb-3 small text-muted">
-        {% if tool.id == 'reimbursement' %}
-        发票原件随记录保留，删除记录时一并删除。
-        {% else %}
-        单文件最大 {{ config.MAX_UPLOAD_MB }} MB。临时文件按清理策略自动删除。
-        {% endif %}
-      </div>
-    </details>
+    {% endif %}
+  </header>
+  <div class="tp-layout{{ ' tp-files' if compact }}">
+    <div class="tp-panel{{ ' tp-editor' if group in ['developer','text'] }}">
+      {% include body_template %}
+    </div>
+    {% if compact or tool.id in ['fcst_merge','reimbursement'] %}
+    <aside class="tp-aside mv-ui">
+      {% if tool.id != 'qr_gen' %}
+      <section>
+        <h2>{{ icon('lock',16) }} 文件与隐私</h2>
+        <p>{% if tool.id == 'reimbursement' %}发票原件随记录保留，删除记录时一并删除。{% else %}单文件最大 {{ config.MAX_UPLOAD_MB }} MB。临时文件按清理策略自动删除。{% endif %}</p>
+      </section>
+      {% endif %}
+      {% if compact %}
+      <section>
+        <h2>{{ icon('grid',16) }} 同类工具</h2>
+        {% for other in catalog if other.category == group and other.id != tool.id and not other.external_url and other.id != 'ai_image' %}
+        <a href="{{ other.route }}">{{ icon(tool_icons.get(other.id,'grid'),17) }}{{ other.name }}{{ icon('right',14) }}</a>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </aside>
     {% endif %}
   </div>
-  {% endif %}
-</div>
+</article>
 {% endblock %}
 {% block scripts_extra %}
-{% for js in (tool_js_list or []) %}<script src="{{ js|static_url }}"></script>{% endfor %}
+<script src="{{ 'js/tool-page.js'|static_url }}"></script>
+{% set entry = catalog|selectattr('id','equalto',tool.id)|first %}
+{% if entry and entry.category in ['developer','text'] %}
+<script src="{{ 'js/tool-editor.js'|static_url }}"></script>
+{% endif %}
+{% for js in (tool_js_list or []) %}<script src="{{ js|static_url }}&amp;ui=4"></script>{% endfor %}
 {% endblock %}

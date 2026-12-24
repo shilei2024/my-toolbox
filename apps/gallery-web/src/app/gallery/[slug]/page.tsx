@@ -57,7 +57,7 @@ export default async function GalleryDetailPage({ params }: DetailPageProps) {
     <main className="page-shell">
       {publicImage && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildArtworkJsonLd(publicImage)) }} />}
       <nav className="breadcrumb" aria-label="面包屑导航">
-        <Link href="/gallery">作品库</Link><span aria-hidden="true">/</span><span aria-current="page">{image.title || "未命名作品"}</span>
+        <Link href="/gallery">作品画廊</Link><span aria-hidden="true">/</span><span aria-current="page">{image.title || "未命名作品"}</span>
       </nav>
       <div className="detail-shell">
         <div className="detail-art real-detail-art">
@@ -69,7 +69,7 @@ export default async function GalleryDetailPage({ params }: DetailPageProps) {
           )}
         </div>
         <aside className="detail-panel">
-          <p className="eyebrow"><span className="eyebrow-dot" />Artwork detail</p>
+          <p className="eyebrow"><span className="eyebrow-dot" />作品详情</p>
           <h1>{image.title || "未命名作品"}</h1>
           {image.description && <p className="detail-description">{image.description}</p>}
           <dl className="metadata-list">
@@ -84,7 +84,7 @@ export default async function GalleryDetailPage({ params }: DetailPageProps) {
             {image.steps !== undefined && <MetadataRow label="Steps" value={String(image.steps)} />}
           </dl>
           {image.tags.length > 0 && <div className="tag-list" aria-label="作品标签">{image.tags.map((tag) => <Link key={tag} href={`/gallery?tag=${encodeURIComponent(tag)}`}>{tag}</Link>)}</div>}
-          {image.prompt ? <section className="prompt-panel"><strong>提示词</strong><p>{image.prompt}</p>{image.negativePrompt && <><strong>负面提示词</strong><p>{image.negativePrompt}</p></>}</section> : <div className="privacy-note">创作者已隐藏提示词。只有作品拥有者和管理员可以查看。</div>}
+          {image.prompt ? <section className="prompt-panel" tabIndex={0}><strong>提示词</strong><p>{image.prompt}</p>{image.negativePrompt && <><strong>负面提示词</strong><p>{image.negativePrompt}</p></>}</section> : <div className="privacy-note">创作者已隐藏提示词。只有作品拥有者和管理员可以查看。</div>}
           <ArtworkActions imageId={image.id} initialLiked={image.viewerHasLiked} initialFavorited={image.viewerHasFavorited} initialLikeCount={image.likeCount} initialFavoriteCount={image.favoriteCount} authenticated={viewer.role !== "guest"} canDelete={image.canDelete} />
         </aside>
       </div>

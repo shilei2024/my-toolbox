@@ -4,10 +4,10 @@
 {% block content %}
 <section class="cp-shell cp-narrow">
   {% include "customer_projects/_module_nav.html" %}
-  <div class="cp-page-heading"><div><p class="cp-kicker">{{ customer.short_name or customer.name }} / NEW PROJECT</p><h1>建立项目主记录</h1><p>项目归属于当前客户；负责人、下一步和跟进时间为必填项。</p></div></div>
+  <div class="cp-page-heading"><div><p class="cp-kicker">{{ customer.short_name or customer.name }} · 新建项目</p><h1>建立项目主记录</h1><p>已选定当前客户。请填写负责人、下一步和跟进时间等必填项。</p></div></div>
   <form class="cp-panel cp-form-panel" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="idempotency_key" value="{{ idempotency_key }}"><input type="hidden" name="customer_id" value="{{ customer.id }}">
-    <div class="cp-step"><span>1</span><div><strong>客户与项目</strong><small>建立唯一业务事实</small></div></div>
+    <div class="cp-step"><span>1</span><div><strong>客户与项目</strong><small>核对客户，填写产品和预计年用量</small></div></div>
     <div class="row g-3 mb-4">
       <div class="col-md-6"><label class="form-label">客户</label><div class="form-control cp-readonly-field">{{ customer.short_name or customer.name }}{% if customer.short_name %}<small>{{ customer.name }}</small>{% endif %}</div></div>
       <div class="col-md-6"><label class="form-label" for="project-name">项目名称 <span class="text-danger">*</span></label><input class="form-control" id="project-name" name="name" maxlength="255" required></div>
