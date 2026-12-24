@@ -1,0 +1,93 @@
+:root{--side:218px;--top:58px;--page:#fff;--surface:#fff;--rail:#f7f8f9;--line:#e0e4e8;--r:9px;--accent:#067562;--soft:#e1f5ef;--button:#08755f;--muted:#5e6670}
+:root[data-theme=dark]{--page:#101113;--surface:#17181b;--rail:#141517;--line:#2c2e32;--hover:#24262a;--accent:#7ce5c4;--soft:#1a332d;--button:#89edce;--onbutton:#12231f;--muted:#a6acb7}
+#app{padding-left:var(--side)}
+aside{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:var(--rail);width:var(--side);border-right:1px solid var(--line);padding:0 14px;overflow:auto;scrollbar-width:thin}
+aside .brand{align-self:flex-start;padding:24px 9px}
+aside .search{width:100%;font-size:13px;gap:6px;padding:0 8px;height:36px;margin-bottom:19px;border-radius:7px;flex:none}
+aside .search svg{width:16px}
+aside kbd{font:10px/1.5 Consolas,monospace;padding:1px 3px}
+aside .nav-item{width:100%;justify-content:flex-start;padding:10px 11px;gap:12px;min-height:40px;color:var(--muted);border-radius:6px}
+aside .nav-item:hover{background:var(--hover);color:var(--ink)}
+aside .nav-item.active{background:var(--soft);color:var(--accent);font-weight:600}
+.side-label{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding:20px 10px 7px;margin-top:18px;display:flex;justify-content:space-between}
+.side-pins{padding-bottom:14px}
+.side-pins .nav-item{font-size:13px;min-height:36px;padding-block:8px}
+.side-bottom{margin-top:auto;padding:16px 6px;display:flex;align-items:center;gap:11px;border-top:1px solid var(--line)}
+.side-bottom button+button{flex:1;text-align:left;justify-content:space-between}
+.side-bottom small{font-size:11px;display:block;margin-top:2px}
+.avatar{background:var(--soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 23%,transparent)}
+.bar nav,.bar .brand,.bar .controls .avatar,.bar [data-action=search]{display:none}
+.crumb{display:flex;gap:12px;font-size:13px;align-items:center}
+.crumb span,.crumb svg{color:var(--muted)}
+.crumb svg:first-child{margin-right:5px}
+.bar-in,main{width:92%;max-width:1390px}
+.a-intro{display:flex;gap:16px;align-items:center;margin:32px 0 23px}
+.a-intro .tagline{border-left:1px solid var(--line);padding-left:15px;font-size:13px}
+.quiet{border-radius:7px;min-height:34px;font-weight:500}
+.a-spaces{display:grid;grid-template-columns:1.65fr 1fr 1.12fr;gap:14px}
+.module{height:177px;padding:22px;background:var(--rail)}
+.module:hover{border-color:var(--accent)}
+.space-copy strong{font-size:18px}
+.space-copy small{font-size:13px}
+.machine{background:linear-gradient(95deg,var(--rail),var(--soft))}
+.machine:before,.project:before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--muted) .65px,transparent .85px);background-size:12px 12px;mask-image:linear-gradient(to right,transparent 30%,black);opacity:.32}
+.weave{position:absolute;width:66%;right:-9%;top:50%;transform:translateY(-50%) rotate(-9deg);color:var(--accent);opacity:.88}
+.machine strong svg{color:var(--accent)}
+.machine small{text-shadow:0 0 4px var(--rail)}
+.machine .primary{justify-self:start;margin-top:20px;border-radius:6px;min-height:32px;padding:0 12px}
+.project,.gallery{align-items:flex-start;flex-direction:column;gap:17px}
+.project .stack{width:75px;height:75px;right:19%;top:75%;color:var(--muted);transform:translateY(-50%) rotate(-7deg)}
+.stack i{border-radius:6px;border-width:1.5px;background:var(--rail)}
+.stack i:last-child{background:repeating-linear-gradient(90deg,transparent 0 5px,var(--line) 5px 6px),var(--rail)}
+.photos{display:flex;gap:0;justify-content:center;position:absolute;inset:auto 0 16px}
+.photos .study{width:31%;max-width:82px;border-radius:6px;border:2px solid var(--surface);transform:rotate(-8deg);transition:transform .2s}
+.photos .study+.study{margin-left:-9%;transform:rotate(0deg) translateY(-4px)}
+.photos .study:nth-child(3){transform:rotate(9deg)}
+.photos .study:last-child{display:none}
+.gallery:hover .study:first-child{transform:rotate(-14deg) translateX(-6px)}
+.gallery:hover .study:nth-child(3){transform:rotate(14deg) translateX(6px)}
+.section-top h2{font-size:19px}
+.filters{border-bottom:1px solid var(--line);padding:0;gap:24px;margin:10px 0 20px}
+.filters button{padding:9px 2px;border-radius:0;border-bottom:2px solid transparent}
+.filters button:hover{background:transparent;color:var(--ink)}
+.filters button[aria-pressed=true],.filters button[aria-pressed=true]:hover{color:var(--accent);background:none;border-bottom-color:var(--accent)}
+.tiles.grid{gap:12px}.open-tool{min-height:94px;padding-left:16px;gap:11px}
+.tool-icon{border-radius:7px;width:34px;height:34px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ti-ai_image{color:var(--accent)}
+.tile-body strong{font-size:14px}.tile-body small{font-size:12px}
+.pin{top:4px;right:3px}
+.grid .tile:hover{background:var(--rail)}
+.layout-switch{border-radius:7px;padding:2px}
+@media(min-width:881px) and (max-width:1260px){
+ :root{--side:194px}
+ .tiles.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .a-spaces{grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+ .module{padding:16px}.module>svg:last-child{top:10px;right:10px}
+ .weave{right:-20%;opacity:.55}
+ .photos{bottom:26px}
+ .filters{gap:16px}
+ .open-tool{padding:12px;gap:8px}.tile-body{padding-right:8px}
+}
+@media(max-width:880px){
+ #app{padding:0}aside,.crumb{display:none}
+ .bar .brand,.bar [data-action=search]{display:flex}
+ .a-spaces{grid-template-columns:1.4fr 1fr 1fr}
+ .module{padding:15px}.weave{opacity:.62;right:-15%}
+ .photos{bottom:24px}.filters{gap:17px}
+}
+@media(max-width:680px){
+ .a-intro{margin:20px 0 17px;display:grid;grid-template-columns:1fr auto;gap:3px}
+ .a-intro .tagline{grid-row:2;border:none;padding:0;font-size:12px}.push{display:none}
+ .quiet{grid-column:2;grid-row:1/3;padding:0 9px;gap:4px;font-size:12px}
+ .a-spaces{grid-template-columns:1fr 1fr;gap:10px}
+ .module{height:122px;padding:13px}.machine{grid-column:span 2;height:138px;padding:17px}
+ .space-copy strong{font-size:15px}.machine strong{font-size:17px}.space-copy small{font-size:11px}
+ .machine .primary{margin-top:7px}
+ .project .stack{width:50px;height:50px;top:76%;right:23%}
+ .weave{max-width:250px;right:-8%;opacity:.87}
+ .photos{bottom:10px}.photos .study{max-width:58px}
+ .filters{gap:18px;margin:4px 0 12px}
+ .tiles.grid{gap:9px}.grid .open-tool{padding:12px;gap:8px}
+ .tool-icon{width:30px;height:30px}.tool-icon svg{width:17px}
+ .grid .tile-body{gap:4px}.tile-body strong{font-size:13px}.grid .tile-body small{font-size:11px}
+}

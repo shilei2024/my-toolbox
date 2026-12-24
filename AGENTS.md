@@ -109,6 +109,14 @@ As applicable, significant changes must produce or update:
 - Cost/security analysis and future extension notes
 - Phase or governance changelog
 
+## MAVIS 2.0 UI requirements
+
+- Before adding tools or changing user-facing flows, read [the approved Precision Tech specification](docs/ui-redesign/06-design-system.md), [component guide](docs/ui-redesign/13-component-guide.md), [decisions](docs/ui-redesign/decisions.md) and [protection matrix](docs/ui-redesign/03-function-protection.md). Follow nested instructions as well.
+- Preserve the MAVIS AI TOOLBOX workspace, collapsible navigation, top bar, mobile navigation and light/dark/system preferences. Use existing semantic tokens, icons and controls. Extend the shared component first when a pattern recurs. Document any approved exception.
+- Use the real authorized catalog and existing tool templates. Do not duplicate navigation, create independent module shells, hardcode entitlements or issue billable requests on page load. Treat browser visibility as presentation only. Enforce access on the server.
+- Preserve route aliases, CSRF, session, quota, credits, task, download and storage contracts. Keep sample content visibly separate from user data. Never send real customer files to test systems.
+- Verify relevant roles, keyboard and focus, both themes, system following, mobile and desktop layouts, success, empty and failure states. Record tests actually run, gaps and sanitized visual evidence in docs/ui-redesign/. Release authorization does not waive backup, review or rollback checks.
+
 ## Definition of done
 
 A change is complete only when the implementation, tests, documentation, deployment impact, observability, security, cost, and rollback are consistent. Every decision should leave the platform easier to maintain, extend, deploy, and understand.

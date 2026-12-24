@@ -1,0 +1,124 @@
+{% set home = request.endpoint == 'home' %}
+{% set customer = request.blueprint == 'customer_projects' %}
+{% set task_url = gallery_origin ~ '/tasks' %}
+{% set library = '/#tool-library' %}
+{% macro link(href, glyph, text, active=false) -%}
+<a class="mv-nav-item" href="{{ href }}" data-tip="{{ text }}" aria-label="{{ text }}"{% if active %} aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ text }}</span></a>
+{%- endmacro %}
+{% macro brand() -%}
+<a href="/" class="mv-brand" aria-label="MAVIS AI TOOLBOX · {{ site_name }} 首页">
+  <img src="{{ 'img/favicon.svg'|static_url }}" width="34" height="34" alt="">
+  <span>MAVIS <small>AI TOOLBOX</small></span>
+</a>
+{%- endmacro %}
+{% macro main_links(mobile=false) -%}
+{{ link('/', 'work', '工作台', home) }}
+{{ link(library, 'grid', '工具库', request.path.startswith('/tools/')) }}
+{% if create %}{{ link(create.external_url, 'spark', 'AI 作图') }}{% endif %}
+{% if not mobile and gallery_origin %}{{ link('/gallery','gallery','作品画廊') }}{% endif %}
+{% if customer_projects_available %}
+  {{ link(url_for('customer_projects.dashboard'), 'folder', '客户项目', customer) }}
+{% elif mobile and gallery_origin %}
+  {{ link(task_url, 'task','任务中心') }}
+{% endif %}
+{% if mobile and gallery_origin %}{{ link('/gallery','gallery','作品画廊') }}{% endif %}
+{%- endmacro %}
+<div class="mv-shade" hidden></div>
+<aside class="mv-ui mv-rail" id="mv-rail" aria-label="工作空间">
+  <div class="mv-brand-row">{{ brand() }}{{ ui.control('关闭导航','close','close-rail') }}</div>
+  <button type="button" class="mv-find" data-mv="find" data-tip="搜索工具或功能" aria-keyshortcuts="Control+k Meta+k" aria-label="搜索工具或功能 Ctrl K">{{ icon('search',17) }}<span>搜索工具或功能</span><kbd>Ctrl K</kbd></button>
+  <div class="mv-menu-scroll">
+    <nav aria-label="主要导航" id="mv-primary">{{ main_links() }}</nav>
+    {% if gallery_origin %}
+    <nav aria-label="个人空间" class="mv-personal">
+      <div class="mv-group-title">个人空间</div>
+      {{ link(task_url,'task','任务中心') }}
+      {{ link(gallery_origin ~ '/my-images','layers','我的作品') }}
+      {{ link(gallery_origin ~ '/favorites','star','我的收藏') }}
+      {{ link(gallery_origin ~ '/billing','card','积分与账单') }}
+    </nav>
+    {% endif %}
+    <div class="mv-pins">
+      <button type="button" data-mv="manage" class="mv-group-title" aria-label="已固定，管理固定工具" data-tip="管理固定工具">{{ icon('pin',18) }}<span>已固定</span>{{ icon('edit',14) }}</button>
+      <div id="mv-pins"></div>
+    </div>
+  </div>
+  <div class="mv-identity">
+    {% if current_user.is_authenticated %}
+      <button class="mv-user" type="button" data-mv="account" aria-label="{{ current_user.display_name }} {{ '管理员' if is_admin else '个人账户' }}，用户账户" data-tip="用户账户">
+        <b aria-hidden="true" data-initial="{{ current_user.display_name[:1]|upper }}"></b>
+        <span>{{ current_user.display_name }} <small>{{ '管理员' if is_admin else '个人账户' }}</small></span>{{ icon('down',16) }}
+      </button>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="mv-login" aria-label="登录" data-tip="登录">{{ icon('user',18) }}<span>登录</span></a>
+      <a href="{{ url_for('auth.register') }}" class="mv-btn mv-primary">免费注册</a>
+    {% endif %}
+  </div>
+</aside>
+
+<header class="mv-ui mv-top">
+  <div class="mv-frame">
+    <button type="button" class="mv-btn mv-btn-icon" data-mv="rail" aria-controls="mv-rail" aria-expanded="true" aria-label="折叠导航">{{ icon('panel') }}{{ icon('menu') }}</button>
+    {{ brand() }}
+    <nav class="mv-crumb" aria-label="面包屑">
+      <a href="/">{{ '工作空间' if home else '工作台' }}</a>{{ icon('right',14) }}
+      {% if request.path.startswith('/tools/') %}<a href="{{ library }}">工具库</a>{{ icon('right',14) }}{% endif %}
+      <strong aria-current="page">{{ '工作台' if home else page_title.split(' — ')[0]|truncate(40) }}</strong>
+    </nav>
+    <div class="mv-actions">
+      {{ ui.control('搜索工具或功能','search','find') }}
+      {% if not current_user.is_authenticated %}<a class="mv-small-login" href="{{ url_for('auth.login') }}">登录</a>{% endif %}
+      {% if gallery_origin %}<a class="mv-btn mv-secondary mv-tasks" href="{{ task_url }}">{{ icon('task',17) }} 任务中心 {{ icon('right',14) }}</a>{% endif %}
+      <details class="mv-dropdown">
+        <summary aria-label="外观主题" data-tip="外观主题">{{ icon('system') }}</summary>
+        <div class="mv-options">
+          <strong>外观主题</strong>
+          {% for key, glyph, label in [('system','system','跟随系统'),('light','sun','浅色'),('dark','moon','深色')] %}
+          <button type="button" data-mode="{{ key }}">{{ icon(glyph,17) }} {{ label }} {{ icon('check',16) }}</button>
+          {% endfor %}
+          <small id="mv-effective"></small>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<nav class="mv-ui mv-dock" aria-label="快捷导航">{{ main_links(true) }}</nav>
+<div id="mv-overlays">
+  {% if current_user.is_authenticated %}
+  {% call ui.dialog('mv-account','用户账户') %}
+    <div class="mv-account-name"><strong>{{ current_user.display_name }}</strong><small>{{ current_user.email }}</small></div>
+    {{ link(url_for('auth.profile'),'user','个人资料 / 昵称') }}
+    {{ link('/#tool-library','grid','工具库与使用次数') }}
+    {{ link('/account/security','lock','账号安全') }}
+    {% if gallery_origin %}{{ link(gallery_origin ~ '/billing','card','积分与账单') }}{% endif %}
+    {% if is_admin %}{{ link(url_for('admin.dashboard'),'sliders','统一管理后台') }}{% endif %}
+    <form action="{{ url_for('auth.logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="mv-btn mv-secondary">{{ icon('out',16) }}退出登录</button>
+    </form>
+  {% endcall %}
+  {% endif %}
+  {% call ui.dialog('mv-search','搜索工具或功能') %}
+    <div class="mv-query">{{ icon('search') }}<input type="search" class="mv-input" placeholder="输入名称或关键词" autocomplete="off" aria-label="搜索工具或功能" autofocus>
+      <select class="mv-select" aria-label="搜索分类">
+        <option value="">全部分类</option>
+        {% for group in catalog|groupby('category', default='other') %}
+          <option value="{{ group.grouper }}">{{ workspace_categories.get(group.grouper, {}).get('title', group.grouper) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div id="mv-search-feedback" class="mv-sr" role="status" aria-atomic="true"></div>
+    <div class="mv-results">
+      {% for t in catalog %}
+        <a class="mv-nav-item" href="{{ t.external_url or t.route }}" data-key="{{ t.id }}" data-category="{{ t.category or 'other' }}" data-match="{{ t.description }}">{{ icon(tool_icons.get(t.id,'grid')) }}<span>{{ t.name }}</span></a>
+      {% endfor %}
+    </div>
+    <div hidden id="mv-no-results">{{ ui.empty('没有匹配的工具，请换个关键词。') }}</div>
+  {% endcall %}
+  {% call ui.dialog('mv-manage','固定常用工具') %}
+    <p>仅在本机浏览器保存。工具可见性取决于当前访问权限。</p>
+    <div class="mv-results"></div>
+  {% endcall %}
+  <div class="mv-ui mv-toast" role="status"></div>
+  <div class="mv-ui mv-tip" role="tooltip" hidden></div>
+</div>

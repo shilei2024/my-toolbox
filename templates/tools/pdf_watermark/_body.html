@@ -1,17 +1,12 @@
-<p class="text-muted">
-  给 PDF 的每一页盖上半透明文字水印。文字、字号、颜色、透明度、旋转角度都可以调。
-  处理完成后页面会显示文件名，可以下载或预览。
-</p>
+{% from 'tools/_files.html' import upload, result with context %}
+<p class="text-muted">为每页添加文字水印，调整字号、颜色、透明度和角度。</p>
 
 <form id="watermarkForm" action="{{ url_for('pdf_watermark.process') }}" method="post"
       enctype="multipart/form-data" data-async="1" data-preview="pdf">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
   <input type="hidden" name="opacity" id="opacityInput" value="76"/>
 
-  <div class="mb-3">
-    <label class="form-label">选择 PDF</label>
-    <input type="file" name="pdf" accept="application/pdf,.pdf" class="form-control" required />
-  </div>
+  {{ upload('pdf', 'application/pdf,.pdf', 'PDF') }}
 
   <div class="mb-3">
     <label class="form-label">水印文字</label>
@@ -42,43 +37,15 @@
     水印浓度 0-100%：30% 是隐约可见的半透明水印；70%+ 比较醒目。原文档内容不会被遮挡。
   </div>
 
-  <button id="submitBtn" type="submit" class="btn btn-primary btn-lg mt-1" style="background:#6610f2;border-color:#6610f2;">
+  <button id="submitBtn" type="submit" class="btn btn-primary" style="background:#6610f2;border-color:#6610f2;">
     <i class="bi bi-stamp"></i> 加水印
   </button>
-  <span id="busy" class="ms-2 text-muted d-none">
+  <span role="status" id="busy" class="ms-2 text-muted d-none">
     <span class="spinner-border spinner-border-sm"></span> 处理中…
   </span>
 </form>
 
-<div id="errorBox" class="alert alert-danger mt-3 d-none"></div>
-
-<div id="result" class="card border-success shadow-sm mt-4 d-none">
-  <div class="card-body">
-    <h5 class="card-title text-success mb-3">
-      <i class="bi bi-check-circle-fill"></i> 加水印完成
-    </h5>
-    <div class="d-flex align-items-center gap-3 flex-wrap">
-      <div id="resultPreview"></div>
-      <div class="flex-grow-1" style="min-width: 200px;">
-        <div class="text-muted small">生成的文件</div>
-        <code id="resultFilename" class="d-block text-truncate user-select-all" style="max-width: 100%;"></code>
-        <div class="text-muted small mt-1">大小：<span id="resultSize">—</span></div>
-      </div>
-      <div class="d-flex flex-column gap-2">
-        <a id="downloadLink" class="btn btn-primary btn-sm" style="background:#6610f2;border-color:#6610f2;" download>
-          <i class="bi bi-download"></i> 下载
-        </a>
-        <a id="openLink" class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener">
-          <i class="bi bi-box-arrow-up-right"></i> 在新标签打开
-        </a>
-        <button id="resetBtn" type="button" class="btn btn-link btn-sm text-muted p-0">
-          <i class="bi bi-arrow-counterclockwise"></i> 再处理一次
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
+{{ result(tool.id) }}
 <script>
 // Sync the opacity range slider → hidden input (0-100% → 0-255 for server).
 (function () {

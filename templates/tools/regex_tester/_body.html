@@ -1,12 +1,13 @@
+{% from 'tools/_editor.html' import editors, copy, clear %}
 <p class="text-muted">输入正则表达式和测试文本，实时查看匹配结果和捕获组。</p>
 
 <div class="mb-3">
   <label class="form-label">正则表达式</label>
   <div class="input-group">
     <span class="input-group-text font-monospace">/</span>
-    <input type="text" id="pattern" class="form-control font-monospace" placeholder="\\d+\\.\\d+" />
+    <input type="text" aria-label="正则表达式" id="pattern" class="form-control font-monospace" placeholder="\\d+\\.\\d+" />
     <span class="input-group-text font-monospace">/</span>
-    <input type="text" id="flags" class="form-control" style="max-width:80px;" placeholder="gim" value="gm" />
+    <input type="text" aria-label="匹配选项" id="flags" class="form-control" style="max-width:80px;" placeholder="gim" value="gm" />
   </div>
   <small class="text-muted">flags: i=忽略大小写, m=多行, s=点号匹配换行</small>
 </div>
@@ -17,15 +18,16 @@
 Test 89abc 0.5</textarea>
 </div>
 
-<button id="testBtn" class="btn btn-primary"><i class="bi bi-play-fill"></i> 测试匹配</button>
+<button id="testBtn" class="btn btn-primary"><i class="bi bi-play-fill"></i> 测试匹配</button> {{ clear() }}
 
-<div id="errorBox" class="alert alert-danger mt-3 d-none"></div>
+<div id="errorBox" role="alert" class="alert alert-danger mt-3 d-none"></div>
 
 <div id="result" class="mt-3 d-none">
   <div class="alert alert-info">
     找到 <strong id="matchCount">0</strong> 个匹配
   </div>
   <label class="form-label text-muted small">高亮结果</label>
+  {{ copy('highlighted') }}
   <pre id="highlighted" class="p-3 bg-light rounded font-monospace" style="white-space:pre-wrap;word-break:break-word;"></pre>
   <div id="matchList" class="mt-2"></div>
 </div>
@@ -37,7 +39,12 @@ Test 89abc 0.5</textarea>
     const pattern = document.getElementById('pattern').value;
     const text = document.getElementById('testText').value;
     const flags = document.getElementById('flags').value;
-    if(!pattern || !text) return;
+    if(!pattern || !text) {
+      const error = document.getElementById('errorBox');
+      error.textContent = '请先填写正则表达式和测试文本。';
+      error.classList.remove('d-none');
+      return;
+    }
     document.getElementById('errorBox').classList.add('d-none');
     document.getElementById('result').classList.add('d-none');
     try {
@@ -59,7 +66,7 @@ Test 89abc 0.5</textarea>
         document.getElementById('errorBox').textContent = d.error;
         document.getElementById('errorBox').classList.remove('d-none');
       }
-    } catch(e){ document.getElementById('errorBox').textContent='请求失败: '+e; document.getElementById('errorBox').classList.remove('d-none'); }
+    } catch(e){ document.getElementById('errorBox').textContent='请求失败，请稍后重试。'; document.getElementById('errorBox').classList.remove('d-none'); }
   };
   function escapeHtml(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });

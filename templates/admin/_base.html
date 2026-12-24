@@ -1,37 +1,35 @@
 {% extends "base.html" %}
 {% block title %}后台 — {{ site_name }}{% endblock %}
 {% block content %}
-<div class="row g-4">
-  <div class="col-md-3">
-    <div class="list-group shadow-sm">
-      <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+<section class="mv-admin">
+  <nav class="mv-admin-nav" aria-label="统一后台导航">
+      <a href="{{ url_for('admin.dashboard') }}" class="list-group-item list-group-item-action"{% if request.endpoint == 'admin.dashboard' %} aria-current="page"{% endif %}>
         <i class="bi bi-speedometer2"></i> 仪表盘
       </a>
-      <a href="{{ url_for('admin.users') }}" class="list-group-item list-group-item-action {% if request.endpoint in ['admin.users', 'admin.toggle_user', 'admin.set_user_limit', 'admin.toggle_user_tool_access'] %}active{% endif %}">
+      <a href="{{ url_for('admin.users') }}" class="list-group-item list-group-item-action"{% if request.endpoint in ['admin.users', 'admin.toggle_user', 'admin.set_user_limit', 'admin.toggle_user_tool_access'] %} aria-current="page"{% endif %}>
         <i class="bi bi-people"></i> 用户
       </a>
-      <a href="{{ url_for('admin.tools') }}" class="list-group-item list-group-item-action {% if request.endpoint in ['admin.tools', 'admin.toggle_tool'] %}active{% endif %}">
+      <a href="{{ url_for('admin.tools') }}" class="list-group-item list-group-item-action"{% if request.endpoint in ['admin.tools', 'admin.toggle_tool'] %} aria-current="page"{% endif %}>
         <i class="bi bi-grid"></i> 工具
       </a>
-      <a href="{{ url_for('admin.logs') }}" class="list-group-item list-group-item-action {% if request.endpoint == 'admin.logs' %}active{% endif %}">
+      <a href="{{ url_for('admin.logs') }}" class="list-group-item list-group-item-action"{% if request.endpoint == 'admin.logs' %} aria-current="page"{% endif %}>
         <i class="bi bi-journal-text"></i> 日志
       </a>
-      <a href="{{ url_for('admin.settings') }}" class="list-group-item list-group-item-action {% if request.endpoint == 'admin.settings' %}active{% endif %}">
+      <a href="{{ url_for('admin.settings') }}" class="list-group-item list-group-item-action"{% if request.endpoint == 'admin.settings' %} aria-current="page"{% endif %}>
         <i class="bi bi-gear"></i> 设置
       </a>
-      <a href="{{ url_for('admin.redemption') }}" class="list-group-item list-group-item-action {% if request.endpoint in ['admin.redemption', 'admin.redemption_generate'] %}active{% endif %}">
+      <a href="{{ url_for('admin.redemption') }}" class="list-group-item list-group-item-action"{% if request.endpoint in ['admin.redemption', 'admin.redemption_generate'] %} aria-current="page"{% endif %}>
         <i class="bi bi-ticket-perforated"></i> 兑换码
       </a>
-      <a href="{{ url_for('admin.gallery') }}" class="list-group-item list-group-item-action {% if request.endpoint and request.endpoint.startswith('admin.gallery') %}active{% endif %}">
+      <a href="{{ url_for('admin.gallery') }}" class="list-group-item list-group-item-action"{% if request.endpoint and request.endpoint.startswith('admin.gallery') %} aria-current="page"{% endif %}>
         <i class="bi bi-image"></i> AI 作图
       </a>
-      <a href="{{ url_for('admin.customer_projects_settings') }}" class="list-group-item list-group-item-action {% if request.endpoint and request.endpoint.startswith('admin.customer_projects') %}active{% endif %}">
+      <a href="{{ url_for('admin.customer_projects_settings') }}" class="list-group-item list-group-item-action"{% if request.endpoint and request.endpoint.startswith('admin.customer_projects') %} aria-current="page"{% endif %}>
         <i class="bi bi-kanban"></i> 客户项目
       </a>
-    </div>
-  </div>
-  <div class="col-md-9">
+  </nav>
+  <div class="mv-admin-content">
     {% block admin_content %}{% endblock %}
   </div>
-</div>
+</section>
 {% endblock %}

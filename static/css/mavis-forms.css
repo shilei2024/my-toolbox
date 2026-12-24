@@ -1,0 +1,42 @@
+/* Bind existing Bootstrap components to the MAVIS tokens on migrated forms only. */
+body.mv-shell {
+  --ink:var(--mv-ink); --ink-muted:var(--mv-muted); --line:var(--mv-line);
+  --line-strong:var(--mv-control); --control-bg:var(--mv-surface);
+  --surface:var(--mv-surface); --surface-strong:var(--mv-rail); --surface-soft:var(--mv-rail);
+  --brand-blue:var(--mv-button); --brand-blue-dark:var(--mv-accent); --brand-blue-soft:var(--mv-soft);
+  --on-brand:var(--mv-onbutton); --shadow-card:none; --shadow-soft:none;
+  --bs-body-color:var(--mv-ink); --bs-border-color:var(--mv-line); --bs-body-bg:var(--mv-surface);
+  --bs-link-color-rgb:6,117,98; --bs-link-hover-color-rgb:6,117,98;
+  background:var(--mv-page); color:var(--mv-ink); font:var(--mv-body)/1.57 var(--mv-font);
+}
+[data-mv-color=dark] body.mv-shell { --bs-link-color-rgb:124,229,196; --bs-link-hover-color-rgb:124,229,196 }
+.mv-shell .site-main { width:min(94%,1390px); padding-inline:0; min-width:0; overflow-wrap:anywhere }
+.mv-shell .site-main :is(h1,h2,h3,h4) { letter-spacing:normal; color:var(--mv-ink); font-weight:650 }
+.mv-shell .site-main :is(.form-control,.form-select,.input-group-text) {
+  font-size:var(--mv-body); min-height:44px; border-color:var(--mv-control);
+  --bs-border-radius:var(--mv-r-field); --bs-border-radius-lg:var(--mv-r-field);
+  --bs-border-radius-sm:var(--mv-r-field);
+}
+.mv-shell .site-main :is(.form-control,.form-select):focus { border-color:var(--mv-accent); box-shadow:none }
+.mv-shell .site-main :focus-visible { outline:3px solid var(--mv-accent); outline-offset:2px }
+.mv-shell .site-main .btn { --bs-btn-border-radius:var(--mv-r-sm); font-size:var(--mv-body); min-height:44px; font-weight:600; box-shadow:none }
+.mv-shell .site-main .btn-outline-primary {
+  --bs-btn-color:var(--mv-accent); --bs-btn-border-color:var(--mv-accent);
+  --bs-btn-hover-bg:var(--mv-soft); --bs-btn-hover-color:var(--mv-accent); --bs-btn-hover-border-color:var(--mv-accent);
+}
+.mv-shell .site-main .table { font-size:var(--mv-body); font-variant-numeric:tabular-nums; margin:0 }
+.mv-shell .site-main .table th { color:var(--mv-muted); background:var(--mv-rail); font-weight:600; white-space:nowrap }
+.mv-shell .site-main .table :is(td,th) { padding:12px; vertical-align:middle; overflow-wrap:normal }
+.mv-shell .site-main .table-responsive { max-width:100%; border:var(--mv-border); border-radius:var(--mv-r) }
+.mv-shell .site-main .alert { border-radius:var(--mv-r); box-shadow:none }
+.mv-shell .site-main .alert-info { color:var(--mv-info); background:color-mix(in srgb,var(--mv-info) 7%,var(--mv-surface)); border-color:color-mix(in srgb,var(--mv-info) 30%,var(--mv-line)) }
+.mv-shell .site-main .alert-info .alert-link { color:inherit }
+.mv-shell .site-main .form-label { color:var(--mv-ink); margin-bottom:6px; font-weight:500 }
+.mv-shell .site-main .form-check-input:checked { background-color:var(--mv-accent) }
+@media(max-width:680px) {
+  .mv-shell .site-main { width:calc(100% - 28px) }
+  .mv-shell .site-main :is(.form-control,.form-select) { font-size:1rem }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mv-shell .site-main * { transition:none!important; animation:none!important }
+}

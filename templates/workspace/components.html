@@ -1,0 +1,60 @@
+{% from "workspace/icons.html" import icon, tool_icons %}
+{# Compact action labels, with the full registry description retained for search and detail. #}
+{% set summaries = {
+  'pdf_merge':'按顺序合并多份 PDF', 'pdf_split':'按页码提取或拆分文件', 'pdf_watermark':'添加自定义文字水印',
+  'pdf_rotate':'调整页面方向', 'pdf_protect':'设置或移除打开密码', 'pdf_compress':'减小 PDF 文件体积',
+  'pdf_to_word':'转换为可编辑的 DOCX', 'word_to_pdf':'将 DOCX 导出为 PDF', 'ai_image':'用文字描述生成图片',
+  'image_compress':'压缩图片并保留透明度', 'image_convert':'转换 JPG、PNG 等格式', 'image_to_pdf':'多张图片合为一个 PDF',
+  'qr_gen':'将文字或链接转为二维码', 'fcst_merge':'汇总预测并匹配料号', 'reimbursement':'管理票据与报销周期',
+  'invoice_printer':'批量提取、预览与打印', 'json_formatter':'美化、校验与压缩 JSON', 'timestamp':'时间戳与日期双向转换',
+  'base64':'处理文本、图片与文件', 'url_codec':'编码与解码网址', 'uuid_gen':'批量创建唯一标识',
+  'hash_calc':'计算文本或文件摘要', 'regex_tester':'查看匹配与捕获组', 'sql_formatter':'美化或压缩 SQL 语句',
+  'markdown_preview':'编辑与预览 Markdown', 'text_dedup':'逐行去重与排序', 'unit_convert':'常用计量单位换算',
+  'color_convert':'互转 HEX、RGB、HSL', 'data_convert':'转换 CSV、JSON 等格式'
+} %}
+{% macro control(label, glyph, action, kind='icon', id='') -%}
+<button type="button"{% if id %} id="{{ id }}"{% endif %} class="mv-btn mv-btn-{{ kind }}" data-mv="{{ action }}" aria-label="{{ label }}" data-tip="{{ label }}">{{ icon(glyph) }}{% if kind != 'icon' %}{{ label }}{% endif %}</button>
+{%- endmacro %}
+
+{% macro dialog(id, title) -%}
+<dialog id="{{ id }}" class="mv-ui mv-dialog" aria-labelledby="{{ id }}-title">
+  <header><h2 id="{{ id }}-title">{{ title }}</h2>{{ control('关闭','close','close') }}</header>
+  {{ caller() }}
+</dialog>
+{%- endmacro %}
+
+{% macro message(text, error=false) -%}
+<div class="mv-message{% if error %} mv-error{% endif %}" role="{{ 'alert' if error else 'status' }}">
+  {{ icon('alert' if error else 'check') }}<span>{{ text }}</span>{{ control('关闭消息','close','dismiss') }}
+</div>
+{%- endmacro %}
+
+{% macro empty(text) -%}
+<p class="mv-empty" role="status">{{ icon('grid') }} {{ text }}</p>
+{%- endmacro %}
+
+{% macro tool_card(item, project=false) -%}
+{% set name = '客户项目工作台' if project else item.name %}
+{% set key = 'customer-projects' if project else item.id %}
+{% set external = not project and item.external_url %}
+<article class="mv-card mv-tool" data-tool="{{ key }}">
+  <a class="tool-card-link" href="{{ url_for('customer_projects.dashboard') if project else external or item.route }}">
+    <span class="mv-glyph">{{ icon('folder' if project else tool_icons.get(key, 'grid')) }}</span>
+    <span class="mv-tool-body">
+      <strong>{{ name }}{% if not project and item.required_plan == 'private' %} <span class="mv-badge">{{ icon('lock',13) }}专有</span>{% endif %}</strong>
+      {% set description = '项目进度与待办' if project else item.description %}
+      <span class="mv-detail" title="{{ description }}">{{ summaries.get(key, description) }}</span>
+      <small>
+      {%- if project -%}进入工作台
+      {%- elif external -%}{{ '查看创作选项' if key == 'ai_image' else '外部应用' }}
+      {%- elif current_user.is_authenticated and (is_admin or current_user.plan in ('member','vip','pro')) -%}不限次数
+      {%- else -%}
+        {% set left = remaining_for(key) if current_user.is_authenticated else anonymous_remaining.get(key, config.ANON_FREE_LIMIT) %}
+        <span{% if left == 0 %} class="mv-exhausted"{% endif %}>{{ '今日剩余' if current_user.is_authenticated else '可试用' }} {{ left }} 次</span>
+      {%- endif -%}
+      </small>
+    </span>
+  </a>
+  {% if not project %}<button type="button" class="mv-pin" data-pin="{{ key }}" aria-label="固定 {{ name }}" aria-pressed="false" data-tip="固定到常用工具">{{ icon('pin',16) }}</button>{% endif %}
+</article>
+{%- endmacro %}

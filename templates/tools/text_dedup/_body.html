@@ -1,3 +1,4 @@
+{% from 'tools/_editor.html' import editors, copy, clear %}
 <p class="text-muted">粘贴多行文本，去重、排序、统计行数。</p>
 
 <div class="mb-3">
@@ -30,16 +31,18 @@ apple</textarea>
   </div>
 </div>
 
-<button id="dedupBtn" class="btn btn-success"><i class="bi bi-funnel"></i> 去重</button>
-<button id="copyBtn" class="btn btn-outline-success ms-2"><i class="bi bi-clipboard"></i> 复制结果</button>
+<div class="tp-actions">
+  <button id="dedupBtn" class="btn btn-primary"><i class="bi bi-funnel"></i> 去重</button>
+{{ clear() }} {{ copy('dedupOutput') }}
+</div>
 
-<div id="errorBox" class="alert alert-danger mt-3 d-none"></div>
+<div id="errorBox" role="alert" class="alert alert-danger mt-3 d-none"></div>
 
 <div id="result" class="mt-3 d-none">
   <div class="alert alert-info">
     原始 <strong id="origCount">0</strong> 行 → 去重后 <strong id="uniqCount">0</strong> 行（删除 <strong id="removedCount">0</strong> 行重复）
   </div>
-  <textarea id="dedupOutput" class="form-control font-monospace" rows="10" readonly style="background:#f8f9fa;"></textarea>
+  <textarea aria-label="去重结果" id="dedupOutput" class="form-control font-monospace" rows="10" readonly></textarea>
 </div>
 
 <script>
@@ -47,7 +50,12 @@ apple</textarea>
   const CSRF = document.querySelector('meta[name="csrf-token"]').content;
   document.getElementById('dedupBtn').onclick = async function(){
     const text = document.getElementById('dedupInput').value;
-    if(!text.trim()) return;
+    if(!text.trim()) {
+      const error = document.getElementById('errorBox');
+      error.textContent = '请先填写输入内容。';
+      error.classList.remove('d-none');
+      return;
+    }
     document.getElementById('errorBox').classList.add('d-none');
     const fd = new FormData();
     fd.set('text', text);
@@ -69,11 +77,7 @@ apple</textarea>
         document.getElementById('errorBox').textContent = d.error;
         document.getElementById('errorBox').classList.remove('d-none');
       }
-    } catch(e){ document.getElementById('errorBox').textContent='请求失败: '+e; document.getElementById('errorBox').classList.remove('d-none'); }
-  };
-  document.getElementById('copyBtn').onclick = function(){
-    const v = document.getElementById('dedupOutput').value;
-    if(v){ navigator.clipboard.writeText(v); this.innerHTML='<i class="bi bi-check"></i> 已复制'; setTimeout(()=>{this.innerHTML='<i class="bi bi-clipboard"></i> 复制结果'},1500); }
+    } catch(e){ document.getElementById('errorBox').textContent='请求失败，请稍后重试。'; document.getElementById('errorBox').classList.remove('d-none'); }
   };
 })();
 </script>

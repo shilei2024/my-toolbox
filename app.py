@@ -38,6 +38,7 @@ from flask import (
     url_for,
 )
 from flask_login import current_user
+from sqlalchemy.exc import SQLAlchemyError
 
 from admin import admin_bp
 from auth.routes import auth_bp
@@ -247,19 +248,21 @@ def create_app() -> Flask:
         except ExchangeRateError as exc:
             return jsonify(error=str(exc)), exc.status_code
 
+    CATEGORY_META = {
+        "pdf": {"title": "PDF 文件操作", "icon": "bi-file-earmark-pdf", "color": "#dc3545", "order": 1},
+        "image": {"title": "图片功能", "icon": "bi-image", "color": "#fd7e14", "order": 2},
+        "business": {"title": "业务工具", "icon": "bi-briefcase", "color": "#0d6efd", "order": 3},
+        "developer": {"title": "开发工具", "icon": "bi-code-slash", "color": "#6f42c1", "order": 4},
+        "text": {"title": "文本工具", "icon": "bi-file-text", "color": "#20c997", "order": 5},
+        "other": {"title": "其他工具", "icon": "bi-grid", "color": "#6c757d", "order": 99},
+    }
+    app.jinja_env.globals["workspace_categories"] = CATEGORY_META
+
     @app.get("/")
     def home():
         # Group tools by category for the homepage. CATEGORY_META drives the
         # section title / icon / color; categories not listed here fall back
         # to a generic "其他工具" bucket so new tools always have a home.
-        CATEGORY_META = {
-            "pdf": {"title": "PDF 文件操作", "icon": "bi-file-earmark-pdf", "color": "#dc3545", "order": 1},
-            "image": {"title": "图片功能", "icon": "bi-image", "color": "#fd7e14", "order": 2},
-            "business": {"title": "业务工具", "icon": "bi-briefcase", "color": "#0d6efd", "order": 3},
-            "developer": {"title": "开发工具", "icon": "bi-code-slash", "color": "#6f42c1", "order": 4},
-            "text": {"title": "文本工具", "icon": "bi-file-text", "color": "#20c997", "order": 5},
-            "other": {"title": "其他工具", "icon": "bi-grid", "color": "#6c757d", "order": 99},
-        }
         tools = list_enabled_tools()
         # bucket by category
         groups: dict[str, list] = {}
@@ -285,8 +288,22 @@ def create_app() -> Flask:
         category_counts = {category: len(items) for category, items in groups.items()}
         if customer_projects_available:
             category_counts["business"] = category_counts.get("business", 0) + 1
+        # Read anonymous usage once for the entire directory, without invoking
+        # tool handlers or allocating any additional session identifiers.
+        anonymous_remaining = {}
+        if not current_user.is_authenticated:
+            from models import AnonUsage
+            from utils.helpers import china_today_str
+
+            usage = db.session.query(AnonUsage.tool_id, AnonUsage.count).filter_by(
+                anon_id=g.anon_id, day=china_today_str()
+            )
+            anonymous_remaining = {
+                key: max(0, app.config["ANON_FREE_LIMIT"] - count) for key, count in usage
+            }
         return render_template(
             "index.html",
+            anonymous_remaining=anonymous_remaining,
             tools=tools,
             groups=groups,
             categories=categories,
@@ -559,6 +576,29 @@ def _register_context(app: Flask) -> None:
         def _remaining_for(tool_id: str) -> int:
             return remaining_for(tool_id)
 
+        def workspace_tools():
+            # Called only by the shared HTML shell, never APIs or standalone mail.
+            if not request.url_rule or not db.session.is_active or app.config.get("_BOOT_DB_FAILED"):
+                return []
+            try:
+                return list_enabled_tools()
+            except SQLAlchemyError:
+                # A missing directory must not prevent error pages from rendering.
+                app.logger.warning("Workspace directory unavailable")
+                return []
+
+        try:
+            gallery = urlsplit(str(app.config.get("AI_IMAGE_EXTERNAL_URL") or "").strip())
+            _ = gallery.port  # Reject malformed port numbers as well as invalid hosts.
+        except ValueError:
+            gallery = urlsplit("")
+        gallery_origin = ""
+        if gallery.hostname and not gallery.username and not gallery.password and (
+            gallery.scheme == "https"
+            or (gallery.scheme == "http" and gallery.hostname in {"127.0.0.1", "localhost", "::1"})
+        ):
+            gallery_origin = urlunsplit((gallery.scheme, gallery.netloc, "", "", ""))
+
         try:
             customer_projects_available = module_available()
         except Exception:  # noqa: BLE001
@@ -571,6 +611,8 @@ def _register_context(app: Flask) -> None:
             "current_user": current_user,
             "is_admin": current_user.is_authenticated and getattr(current_user, "is_admin", False),
             "remaining_for": _remaining_for,
+            "workspace_tools": workspace_tools,
+            "gallery_origin": gallery_origin,
             "now": china_now,
             "customer_projects_available": customer_projects_available,
         }

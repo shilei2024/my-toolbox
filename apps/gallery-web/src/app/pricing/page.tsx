@@ -18,15 +18,15 @@ export default async function PricingPage() {
   const paidPlans = summary.plans.filter((plan) => plan.kind !== "free");
   return <main className="page-shell pricing-page">
     <section className="pricing-hero">
-      <div><p className="eyebrow"><span className="eyebrow-dot" />Membership & credits</p><h1>把灵感留给创作，<br />把用量交给清晰的积分。</h1><p>每次生成先预占积分，成功后结算，失败自动释放。支付由托管结账页处理，Mavis 不接触你的银行卡信息。</p></div>
-      <aside className="pricing-principle"><span>01</span><strong>一笔生成，一条可追溯流水</strong><p>积分与会员归属 Mavis 自己的账本，不依赖任何单一支付渠道。</p></aside>
+      <div><p className="eyebrow"><span className="eyebrow-dot" />Membership & credits</p><h1>会员与积分</h1><p>生成任务提交后预占积分，成功后结算，失败后释放。可用方案和价格以当前页面为准。</p></div>
+      <Link className="button" href="/billing">查看积分与账单</Link>
     </section>
     {unavailable ? <section className="billing-notice"><strong>方案暂时无法读取</strong><p>现有作品与画廊不受影响，请稍后再查看。</p></section> : null}
     <section className="plan-grid" aria-label="会员方案">
       {summary.plans.map((plan, index) => <PlanCard key={plan.id} plan={plan} authenticated={viewer.role !== "guest"} featured={index === 1 && plan.kind !== "free"} />)}
-      {paidPlans.length === 0 ? <article className="plan-card plan-coming"><p className="plan-kicker">Production safety</p><h2>付费方案正在配置</h2><p>我们不会在真实 Price ID、币种、税务与退款策略确认前展示虚构价格。免费方案可继续使用。</p><dl><div><dt>支付渠道</dt><dd>可替换</dd></div><div><dt>积分账本</dt><dd>已就绪</dd></div></dl></article> : null}
+      {paidPlans.length === 0 ? <article className="plan-card plan-coming"><h2>暂无付费方案</h2><p className="plan-description">请稍后再来查看，或返回创作台查看可用模型。</p><Link href="/create" className="button">返回创作台</Link></article> : null}
     </section>
-    <section className="pricing-fineprint"><h2>你的余额不属于支付渠道</h2><div><p>支付 Provider 只返回已验证的订单与订阅事件。积分发放、预占、结算和退款冲正都发生在内部账本中。</p><p>因此未来接入微信支付、支付宝或其他渠道时，前端页面和生成服务无需改写业务规则。</p></div></section>
+
   </main>;
 }
 

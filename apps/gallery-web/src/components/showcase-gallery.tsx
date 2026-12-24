@@ -1,9 +1,11 @@
 "use client";
 
+import { allowMotionPreview, previewOnHover, resetPreview } from "@/lib/video-preview";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { GalleryFacets, GalleryImageDetail, GalleryImageSummary, GalleryPageData } from "@/lib/gallery-types";
-import { buildJustifiedRows, clamp } from "@/lib/justified-layout";
+import { buildJustifiedRows } from "@/lib/justified-layout";
 
 type MediaFilter = "" | "image" | "video";
 type Orientation = "" | "portrait" | "square" | "landscape";
@@ -15,10 +17,7 @@ interface ViewerInfo {
 }
 
 interface ShowcaseLinks {
-  readonly login: string;
   readonly create: string;
-  readonly admin?: string;
-  readonly mainSite?: string;
 }
 
 interface ShowcaseGalleryProps {
@@ -28,6 +27,7 @@ interface ShowcaseGalleryProps {
   readonly viewer: ViewerInfo;
   readonly links: ShowcaseLinks;
   readonly initialFilters?: {
+    readonly tag?: string;
     readonly query?: string;
     readonly mediaType?: MediaFilter;
     readonly model?: string;
@@ -43,6 +43,7 @@ const GRID_GAP = 16;
 export function ShowcaseGallery({ initialPage, initialFacets, initialError, viewer, links, initialFilters }: ShowcaseGalleryProps) {
   const [items, setItems] = useState<readonly GalleryImageSummary[]>(initialPage.items);
   const [nextCursor, setNextCursor] = useState(initialPage.nextCursor);
+  const [tag, setTag] = useState(initialFilters?.tag ?? "");
   const [query, setQuery] = useState(initialFilters?.query ?? "");
   const [mediaType, setMediaType] = useState<MediaFilter>(initialFilters?.mediaType ?? "");
   const [model, setModel] = useState(initialFilters?.model ?? "");
@@ -66,7 +67,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
     if (!node || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
-      if (width && width > 0) setGridWidth(Math.round(width));
+      if (width && width > 0) setGridWidth(width <= 640 ? 1200 : Math.round(width));
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -77,8 +78,9 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
     window.setTimeout(() => setToast((current) => (current === message ? undefined : current)), 1800);
   }, []);
 
-  const load = useCallback(async (options: { append?: boolean; cursor?: string; filters?: { query?: string; mediaType?: MediaFilter; model?: string; orientation?: Orientation; sort?: SortMode } } = {}) => {
+  const load = useCallback(async (options: { append?: boolean; cursor?: string; filters?: { tag?: string; query?: string; mediaType?: MediaFilter; model?: string; orientation?: Orientation; sort?: SortMode } } = {}) => {
     const next = {
+      tag: options.filters?.tag ?? tag,
       query: options.filters?.query ?? query,
       mediaType: options.filters?.mediaType ?? mediaType,
       model: options.filters?.model ?? model,
@@ -93,6 +95,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
     setLoading(true);
     setError(undefined);
     const params = new URLSearchParams({ limit: String(PAGE_SIZE) });
+    if (next.tag) params.set("tag", next.tag);
     if (next.query.trim()) params.set("q", next.query.trim());
     if (next.mediaType) params.set("mediaType", next.mediaType);
     if (next.model) params.set("workflow", next.model);
@@ -107,13 +110,13 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
       setItems((current) => (options.append ? [...current, ...body.items] : body.items));
       setNextCursor(body.nextCursor);
       syncLocation(next, options.cursor);
-    } catch (caught) {
+    } catch {
       if (controller.signal.aborted || sequence !== requestSequence.current) return;
-      setError(caught instanceof Error ? caught.message : "暂时无法读取作品");
+      setError("未能加载作品，请检查网络后重试。");
     } finally {
       if (sequence === requestSequence.current) setLoading(false);
     }
-  }, [query, mediaType, model, orientation, sort]);
+  }, [tag, query, mediaType, model, orientation, sort]);
 
   // 首次加载失败时（服务暂不可用）静默重试一次聚合面板，避免顶部筛选空白。
   useEffect(() => {
@@ -155,60 +158,27 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
 
   return (
     <div className="sc-root">
-      <header className="sc-topbar">
-        <div className="sc-topbar-inner">
-          <Link className="sc-brand" href="/gallery" aria-label="Mavis 灵感画廊首页">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/mavis-mark.svg" alt="" width={30} height={30} />
-            <span className="sc-brand-word">Mavis<small>灵感画廊</small></span>
-            <span className="sc-brand-tag">作品集</span>
-          </Link>
+      <main className="sc-page" id="works">
+        <header className="sc-heading">
+          <div><h1>作品画廊</h1><p>浏览公开作品，查看创作者分享的完整提示词。</p></div>
           <form className="sc-search" role="search" onSubmit={submitSearch}>
-            <span className="sc-visually-hidden">搜索作品</span>
             <SearchIcon />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="搜索题材、风格或提示词"
-              maxLength={120}
-              enterKeyHint="search"
-            />
+            <input type="search" value={query} aria-label="搜索作品" placeholder="搜索题材、风格或提示词" maxLength={120} enterKeyHint="search" onChange={(event) => setQuery(event.target.value)} />
+            <button type="submit">搜索</button>
           </form>
-          <div className="sc-topbar-end">
-            {links.mainSite ? <a className="sc-pill sc-pill--small sc-hide-sm" href={links.mainSite}>工具箱</a> : null}
-            {viewer.role === "admin" && links.admin ? <a className="sc-pill sc-pill--small" href={links.admin}>后台</a> : null}
-            {authenticated
-              ? <Link className="sc-account-name" href="/my-images" title={viewer.displayName}>我的作品</Link>
-              : <Link className="sc-pill sc-pill--small" href={links.login}>登录</Link>}
-            <Link className="sc-pill sc-pill--small sc-pill--accent" href={links.create}>开始创作</Link>
-          </div>
-        </div>
-      </header>
-
-      <section className="sc-hero" aria-labelledby="sc-hero-title">
-        <div className="sc-hero-inner">
-          <div className="sc-hero-copy">
-            <h1 id="sc-hero-title">每件作品都附<mark>完整提示词</mark></h1>
-            <p className="sc-hero-lede">发现灵感，收藏作品，创作同款。</p>
-          </div>
-          <div className="sc-hero-actions">
-            <Link className="sc-pill sc-pill--accent sc-pill--large" href={links.create}>开始创作</Link>
-            <a className="sc-pill sc-pill--ghost sc-pill--large" href="#works">浏览作品</a>
-          </div>
-        </div>
-        <FilmStrip items={items.slice(0, 14)} />
-      </section>
-
-      <div className="sc-page" id="works">
+        </header>
         <nav className="sc-channels" aria-label="作品频道">
-          {authenticated ? <div className="sc-channel-tabs" aria-label="个人空间"><Link className="sc-pill sc-pill--small" href="/my-images">我的作品</Link><Link className="sc-pill sc-pill--small" href="/favorites">收藏</Link><Link className="sc-pill sc-pill--small" href="/tasks">任务</Link></div> : null}
           <div className="sc-channel-tabs">
             <ChannelTab label="全部作品" active={mediaType === ""} count={facets.total} onClick={() => changeMedia("")} />
             <ChannelTab label="图片" active={mediaType === "image"} count={facets.media.image} onClick={() => changeMedia("image")} />
             <ChannelTab label="视频" active={mediaType === "video"} count={facets.media.video} onClick={() => changeMedia("video")} />
           </div>
+          <button className="sc-clear" onClick={() => {
+            setTag(""); setQuery(""); setMediaType(""); setModel(""); setOrientation(""); setSort("latest");
+            void load({ filters: { tag: "", query: "", mediaType: "", model: "", orientation: "", sort: "latest" } });
+          }}>重置筛选</button>
         </nav>
+        {tag && <p className="sc-tag">标签 · {tag}</p>}
 
         <section className="sc-toolbar" aria-label="筛选与排序">
           <div className="sc-filters">
@@ -241,7 +211,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
           </div>
         </section>
 
-        <main className="sc-works" aria-busy={loading}>
+        <div className="sc-works" aria-busy={loading}>
           {loading && items.length === 0 ? <GridSkeleton /> : null}
           {!loading && error ? (
             <div role="alert"><StateMessage mark="!" title="暂时无法读取作品" description={error} /><button className="sc-pill" type="button" onClick={() => void load()}>重试</button></div>
@@ -249,14 +219,15 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
           {!loading && !error && items.length === 0 ? (
             <StateMessage mark="0" title="还没有匹配的作品" description="换一个关键词或清空筛选，看看其他作品。" />
           ) : null}
-          <div className="sc-grid" ref={gridRef} style={{ display: rows.length > 0 ? "block" : "none" }}>
+          <div className="sc-grid" ref={gridRef} hidden={!rows.length}>
             {rows.map((row, index) => (
-              <div key={index} style={{ display: "flex", gap: `${GRID_GAP}px`, marginBottom: "30px", alignItems: "flex-start" }}>
+              <div key={index} className="sc-row" style={{ gap: GRID_GAP }}>
                 {row.tiles.map((tile) => (
                   <ArtworkTile
                     key={tile.item.id}
                     item={tile.item}
                     width={row.height * tile.ratio}
+                    ratio={tile.ratio}
                     onOpen={() => openViewer(items.findIndex((entry) => entry.id === tile.item.id))}
                   />
                 ))}
@@ -271,16 +242,17 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
             </div>
           ) : null}
           {!nextCursor && items.length > 0 ? <p className="sc-end">已经到底了 · 共 {items.length} 件作品</p> : null}
-        </main>
+        </div>
 
         <footer className="sc-footer">
           <p>作品版权归创作者所有。提示词与参数用于创作参考，生成结果以实际模型为准。</p>
           <p><Link href={links.create}>开始创作</Link> · <Link href="/gallery">全部作品</Link></p>
         </footer>
-      </div>
+      </main>
 
       {viewerIndex !== null && items[viewerIndex] ? (
         <ArtworkViewer
+          feedback={toast ?? ""}
           items={items}
           index={viewerIndex}
           authenticated={authenticated}
@@ -291,7 +263,7 @@ export function ShowcaseGallery({ initialPage, initialFacets, initialError, view
         />
       ) : null}
 
-      {toast ? <div className="sc-toast" role="status">{toast}</div> : null}
+      {toast && viewerIndex === null ? <div className="sc-toast" role="status">{toast}</div> : null}
     </div>
   );
 }
@@ -304,37 +276,15 @@ function ChannelTab({ label, count, active, onClick }: { readonly label: string;
   );
 }
 
-function FilmStrip({ items }: { readonly items: readonly GalleryImageSummary[] }) {
-  if (items.length === 0) return null;
-  // 同一批作品复制两份，让 translateX(-50%) 的无限滚动无缝衔接。
-  const track = [...items, ...items];
+function ArtworkTile({ item, width, ratio, onOpen }: { readonly ratio: number; readonly item: GalleryImageSummary; readonly width: number; readonly onOpen: () => void }) {
   return (
-    <div className="sc-strip" aria-hidden="true">
-      <div className="sc-strip-track">
-        {track.map((item, index) => (
-          <div key={`${item.id}-${index}`} className="sc-strip-tile" style={{ "--ratio": String(clamp(item.width / item.height, 0.55, 1.6)) } as React.CSSProperties}>
-            {isVideo(item) ? (
-              <video src={`${item.asset.url}#t=0.1`} muted playsInline preload="metadata" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.asset.url} alt="" loading="lazy" />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ArtworkTile({ item, width, onOpen }: { readonly item: GalleryImageSummary; readonly width: number; readonly onOpen: () => void }) {
-  return (
-    <button className="sc-tile" type="button" style={{ width: `${Math.max(width, 120)}px` }} onClick={onOpen} aria-label={`查看作品：${item.title || "未命名作品"}`}>
-      <div className="sc-tile-media">
+    <button className="sc-tile" type="button" style={{ width, "--tile-ratio": ratio } as CSSProperties} onClick={onOpen}>
+      <div className="sc-tile-media" style={{ aspectRatio: ratio }}>
         {isVideo(item) ? (
-          <video src={`${item.asset.url}#t=0.1`} muted playsInline preload="metadata" onMouseEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }} onMouseLeave={(event) => { const video = event.currentTarget; video.pause(); video.currentTime = 0.1; }} />
+          <video src={`${item.asset.url}#t=0.1`} muted playsInline preload="metadata" onMouseEnter={previewOnHover} onMouseLeave={resetPreview} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.asset.url} alt={item.title || "AI 生成作品"} loading="lazy" width={item.asset.width} height={item.asset.height} />
+          <img src={item.asset.url} alt="" loading="lazy" width={item.asset.width} height={item.asset.height} />
         )}
         {isVideo(item) ? <span className="sc-tile-play" aria-hidden="true"><PlayIcon /></span> : null}
       </div>
@@ -346,7 +296,8 @@ function ArtworkTile({ item, width, onOpen }: { readonly item: GalleryImageSumma
   );
 }
 
-function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNavigate, onToast }: {
+function ArtworkViewer({ feedback, items, index, authenticated, createHref, onClose, onNavigate, onToast }: {
+  readonly feedback: string;
   readonly items: readonly GalleryImageSummary[];
   readonly index: number;
   readonly authenticated: boolean;
@@ -357,7 +308,8 @@ function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNav
 }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const item = items[index]!;
-  const [detail, setDetail] = useState<GalleryImageDetail>();
+  const [loaded, setDetail] = useState<GalleryImageDetail>();
+  const detail = loaded?.slug === item.slug ? loaded : undefined;
   const [detailError, setDetailError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const cacheRef = useRef(new Map<string, GalleryImageDetail>());
@@ -381,7 +333,7 @@ function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNav
         return body;
       })
       .then((value) => { if (active) setDetail(value); })
-      .catch((caught: unknown) => { if (active) setDetailError(caught instanceof Error ? caught.message : "暂时无法读取作品详情"); });
+      .catch(() => { if (active) setDetailError("暂时无法读取作品详情，请稍后重试。"); });
     return () => { active = false; };
   }, [item.slug]);
 
@@ -407,41 +359,31 @@ function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNav
     }
   }
 
-  async function toggleFavorite() {
-    if (!authenticated || saving) return;
+  async function interact(kind: "like" | "favorite") {
+    if (!authenticated || saving || !detail) return;
+    const liked = kind === "like";
+    const active = liked ? detail.viewerHasLiked : detail.viewerHasFavorited;
     setSaving(true);
     try {
-      const response = await fetch(`/api/images/${item.id}/favorite`, { method: detail?.viewerHasFavorited ?? item.viewerHasFavorited ? "DELETE" : "PUT" });
+      const response = await fetch(`/api/images/${item.id}/${kind}`, { method: active ? "DELETE" : "PUT" });
       const result = await response.json() as { active?: boolean; count?: number };
-      if (response.ok && typeof result.active === "boolean" && typeof result.count === "number") {
-        setDetail((current) => (current ? { ...current, viewerHasFavorited: result.active!, favoriteCount: result.count! } : current));
-        onToast(result.active ? "已收藏" : "已取消收藏");
-      }
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function toggleLike() {
-    if (!authenticated || saving) return;
-    setSaving(true);
-    try {
-      const response = await fetch(`/api/images/${item.id}/like`, { method: detail?.viewerHasLiked ?? item.viewerHasLiked ? "DELETE" : "PUT" });
-      const result = await response.json() as { active?: boolean; count?: number };
-      if (response.ok && typeof result.active === "boolean" && typeof result.count === "number") {
-        setDetail((current) => (current ? { ...current, viewerHasLiked: result.active!, likeCount: result.count! } : current));
-        onToast(result.active ? "已点赞" : "已取消点赞");
-      }
-    } finally {
-      setSaving(false);
-    }
+      if (!response.ok || typeof result.active !== "boolean" || typeof result.count !== "number") throw new Error();
+      const updated = liked ? { ...detail, viewerHasLiked: result.active, likeCount: result.count }
+        : { ...detail, viewerHasFavorited: result.active, favoriteCount: result.count };
+      cacheRef.current.set(item.slug, updated);
+      setDetail((current) => current?.slug === item.slug ? updated : current);
+      onToast((result.active ? "已" : "已取消") + (liked ? "点赞" : "收藏"));
+    } catch { onToast("操作未完成，请稍后重试。"); }
+    finally { setSaving(false); }
   }
 
   async function download() {
-    const response = await fetch(`/api/images/${item.id}/download`, { method: "POST" });
-    const body = await response.json() as { url?: string };
-    if (response.ok && body.url) window.open(body.url, "_blank", "noopener");
-    else onToast("下载暂时不可用");
+    try {
+      const response = await fetch(`/api/images/${item.id}/download`, { method: "POST" });
+      const body = await response.json() as { url?: string };
+      if (!response.ok || !body.url) throw new Error();
+      window.open(body.url, "_blank", "noopener");
+    } catch { onToast("下载暂时不可用"); }
   }
 
   return (
@@ -452,10 +394,11 @@ function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNav
       onClose={onClose}
       onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}
     >
+      {feedback && <div className="sc-toast" role="status">{feedback}</div>}
       <div className="sc-stage">
         <div className="sc-stage-media">
           {isVideo(item) ? (
-            <video key={item.id} src={item.asset.url} controls autoPlay muted loop playsInline aria-label={item.title || "AI 生成视频"} />
+            <video key={item.id} src={item.asset.url} controls autoPlay={allowMotionPreview()} muted loop playsInline aria-label={item.title || "AI 生成视频"} />
           ) : detail ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={item.id} src={detail.asset.url} alt={item.title || "AI 生成作品"} />
@@ -487,8 +430,8 @@ function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNav
               <span className="sc-fact sc-fact--model">{item.workflowName}</span>
               <span className="sc-fact">{item.width} × {item.height}</span>
               {isVideo(item) && item.durationSeconds ? <span className="sc-fact">{item.durationSeconds}s</span> : null}
-              <span className="sc-fact">{item.favoriteCount} 收藏</span>
-              <span className="sc-fact">{item.likeCount} 赞</span>
+              <span className="sc-fact">{detail?.favoriteCount ?? item.favoriteCount} 收藏</span>
+              <span className="sc-fact">{detail?.likeCount ?? item.likeCount} 赞</span>
             </div>
             {detail?.description ? <p className="sc-about">{detail.description}</p> : null}
 
@@ -534,14 +477,15 @@ function ArtworkViewer({ items, index, authenticated, createHref, onClose, onNav
               </section>
             ) : null}
 
+            <Link className="sc-details" href={`/gallery/${item.slug}`}>查看作品详情 →</Link>
             <div className="sc-actions">
-              <button className="sc-pill" type="button" disabled={!authenticated || saving} onClick={() => void toggleFavorite()} aria-pressed={detail?.viewerHasFavorited ?? item.viewerHasFavorited}>
+              <button className="sc-pill" type="button" disabled={!authenticated || !detail || saving} onClick={() => void interact("favorite")} aria-pressed={detail?.viewerHasFavorited ?? item.viewerHasFavorited}>
                 {(detail?.viewerHasFavorited ?? item.viewerHasFavorited) ? "已收藏" : "收藏"}
               </button>
-              <button className="sc-pill" type="button" disabled={!authenticated || saving} onClick={() => void toggleLike()} aria-pressed={detail?.viewerHasLiked ?? item.viewerHasLiked}>
+              <button className="sc-pill" type="button" disabled={!authenticated || !detail || saving} onClick={() => void interact("like")} aria-pressed={detail?.viewerHasLiked ?? item.viewerHasLiked}>
                 {(detail?.viewerHasLiked ?? item.viewerHasLiked) ? "已赞" : "点赞"}
               </button>
-              <button className="sc-pill" type="button" onClick={() => void download()}>下载原图</button>
+              <button className="sc-pill" type="button" onClick={() => void download()}>{isVideo(item) ? "下载视频" : "下载原图"}</button>
               <Link className="sc-pill sc-pill--accent" href={createHref}>前往创作台</Link>
             </div>
 
@@ -599,9 +543,10 @@ function formatDate(value: string): string {
   }
 }
 
-function syncLocation(filters: { query: string; mediaType: MediaFilter; model: string; orientation: Orientation; sort: SortMode }, cursor?: string): void {
+function syncLocation(filters: { tag: string; query: string; mediaType: MediaFilter; model: string; orientation: Orientation; sort: SortMode }, cursor?: string): void {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams();
+  if (filters.tag) params.set("tag", filters.tag);
   if (filters.query.trim()) params.set("q", filters.query.trim());
   if (filters.mediaType) params.set("mediaType", filters.mediaType);
   if (filters.model) params.set("workflow", filters.model);
