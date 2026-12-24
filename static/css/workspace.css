@@ -17,7 +17,7 @@
 .mv-create::before,.mv-stack::before {content:"";position:absolute;inset:0;background-image:radial-gradient(var(--mv-muted) .65px,transparent .85px);background-size:12px 12px;mask-image:linear-gradient(to right,transparent 30%,black);opacity:.32;z-index:-1}
 .mv-weave {position:absolute;width:66%;max-width:400px;right:-9%;top:50%;transform:translateY(-50%) rotate(-33deg);color:var(--mv-accent);opacity:.88;z-index:-1}
 .mv-create strong svg {color:var(--mv-accent)}
-.mv-create .mv-btn {margin-top:16px;min-height:32px}
+.mv-create .mv-btn {display:inline-flex;align-items:center;justify-content:center;gap:var(--mv-1);margin-top:16px;min-height:32px}
 .mv-stack span {position:absolute;width:75px;height:75px;right:19%;top:74%;color:var(--mv-muted);transform:translateY(-50%) rotate(-7deg);z-index:-1}
 .mv-stack i {position:absolute;inset:0;background:var(--mv-rail);transform:scaleY(.55) rotate(-45deg);border-radius:6px;border:1.5px solid currentColor}
 .mv-stack i:first-child {top:27%;bottom:-27%;opacity:.5}
