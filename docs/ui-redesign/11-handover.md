@@ -1,6 +1,6 @@
 # MAVIS 2.0 交接 · 2026-12-24
 
-**Phase 5 和 Phase 6 已通过用户验收。Phase 7 冻结功能，已完成本地回归与双服务预览，等待最终验收。** [测试证据、预览、阻断项与回滚](12-release-readiness.md)。尚未授权合并或生产上线。
+**Phase 8 已获正式合并与部署授权。用户已通过最终视觉与功能验收。** 发布条件尚未满足，未切换生产。以 [Phase 8 交付报告](14-production-handover.md) 为最新状态。另见 [组件指南](13-component-guide.md) 和 [Phase 7 验证基线](12-release-readiness.md)。下方旧阶段的版本与审批描述仅供追溯。
 
 先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[路线图](04-redesign-roadmap.md)、[设计规范](06-design-system.md)、[决策](decisions.md)和[功能保护矩阵](03-function-protection.md)。本仓库的 05 是[方案探索](05-design-exploration.md)。进入 Gallery 前还要读[子项目指令](../../apps/gallery-web/AGENTS.md)和所用 Next 版本随包文档。
 

@@ -1,6 +1,6 @@
 # MAVIS 2.0 全站 UI/UX 重构进度
 
-**Phase 5 和 Phase 6 已通过用户验收。Phase 7 冻结功能，已完成本地回归与双服务预览，等待最终验收。** [测试证据、预览、阻断项与回滚](12-release-readiness.md)。尚未授权合并或生产上线。
+**Phase 8 已获正式合并与部署授权。用户已通过最终视觉与功能验收。** 发布条件尚未满足，未切换生产。以 [Phase 8 交付报告](14-production-handover.md) 为最新状态。另见 [组件指南](13-component-guide.md) 和 [Phase 7 验证基线](12-release-readiness.md)。下方旧阶段的版本与审批描述仅供追溯。
 
 [当前进度](00-progress.md) · [换机交接与待验证项](11-handover.md)
 
