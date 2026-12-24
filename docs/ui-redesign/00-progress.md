@@ -1,6 +1,6 @@
 # MAVIS 2.0 进度 · 2026-12-24
 
-**当前处于 Phase 6 验收准备，暂停新增业务功能。** Phase 0–4 已完成，用户确认了方案 A、Phase 3 视觉和 Phase 4 工具页。Phase 5 四批、Phase 6 全站精修均已实现并在本地验证，两阶段尚未记录用户验收通过。Phase 7 未开始。
+**Phase 5 和 Phase 6 已通过用户验收。Phase 7 冻结功能，已完成本地回归与双服务预览，等待最终验收。** [测试证据、预览、阻断项与回滚](12-release-readiness.md)。尚未授权合并或生产上线。
 
 [换机、启动和复测命令](11-handover.md) · [路线图](04-redesign-roadmap.md) · [设计决策](decisions.md) · [全站审查](10-site-audit.md) · [逐页证据](phase-6/matrix.md) · [184 组截图对照](phase-6/index.html)
 
@@ -51,7 +51,7 @@ MAVIS AI TOOLBOX · Your Intelligent Workspace。沿用 Precision Tech、深浅�
 | 账户与后台 | 登录、注册、邮件确认、找回、安全、资料、菜单、额度、账单及会员。后台含仪表盘、用户、工具、日志、设置、兑换码及业务管理入口 | [账户和后台](09-core-modules.md) |
 | 全站精修 | 统一明暗主题和阅读排版，修正表单标签、键盘焦点、搜索还焦、大字号换行、减弱动态效果及首屏跳动，清理旧样式。隐私及条款只调整显示 | [前后对照](phase-6/index.html) · [性能样本](phase-6/performance.csv) |
 
-## 验证与未解决问题
+## Phase 6 历史验证与未解决问题
 
 - **交接复跑**。独立源码副本通过 pip check、4 个脚本语法检查和主站冒烟 140/140。按默认发现顺序执行 Python 全量，仅隔离测试子进程的宿主 Git 配置，467 项中 396 通过、71 条件跳过。生成服务类型检查及 108/108 测试通过。Gallery Lint、23/23、生产构建及会话验证通过。Chrome 复核本地主站四页和两条 Gallery 跳转。[命令与结果](11-handover.md)
 - **历史证据**。Phase 6 在 Chrome 检查 92 个场景、十档宽度、184 对截图，14 页抽查根字号 200%。本次交接未重跑整套浏览器矩阵。Gallery 同源资源略增，线上速度仍待验证。自动规则零命中不能代替读屏和真机测试。
@@ -59,6 +59,4 @@ MAVIS AI TOOLBOX · Your Intelligent Workspace。沿用 Precision Tech、深浅�
 
 ## 下一步
 
-1. 先校验远端与工作区，按 [11](11-handover.md) 启动隔离预览。请产品负责人分别核对 Phase 5 四批和 Phase 6 对照，记录页面、身份、视口、主题与验收结论。
-2. 针对反馈复现并做最小修复，重测受影响流程和截图。依赖安全修复单独评审。保持原域名入口、账户、权限、计费、Provider、任务及存储契约，不碰生产数据。
-3. 当前没有 PR 或合并授权。后续按[贡献指南](../../CONTRIBUTING.md)单独确认面向 `develop` 的 PR 与 CI，验收前不自动进入下一阶段。主线合并和生产部署仍须分别批准。
+按 [Phase 7 报告](12-release-readiness.md)补齐隔离预发布、数据库、依赖审查及恢复演练。等待用户最终验收，保持功能冻结。

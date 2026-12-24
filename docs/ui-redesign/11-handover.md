@@ -1,8 +1,10 @@
 # MAVIS 2.0 交接 · 2026-12-24
 
-**从 Phase 6 验收准备继续，暂停新增业务功能。** 用户已确认 Phase 3 视觉和 Phase 4 工具页。Phase 5 四批、Phase 6 全站精修均已在本地完成开发和验证，等待用户分别验收。没有自动进入 Phase 7、合并或发布的授权。
+**Phase 5 和 Phase 6 已通过用户验收。Phase 7 冻结功能，已完成本地回归与双服务预览，等待最终验收。** [测试证据、预览、阻断项与回滚](12-release-readiness.md)。尚未授权合并或生产上线。
 
 先读根目录 [AGENTS.md](../../AGENTS.md)、[当前进度](00-progress.md)、[路线图](04-redesign-roadmap.md)、[设计规范](06-design-system.md)、[决策](decisions.md)和[功能保护矩阵](03-function-protection.md)。本仓库的 05 是[方案探索](05-design-exploration.md)。进入 Gallery 前还要读[子项目指令](../../apps/gallery-web/AGENTS.md)和所用 Next 版本随包文档。
+
+本轮代码验证基线为 `f6e6e1b`。下方版本表和 39084/39085 为上轮记录。Phase 7 预览端口为 39174/39175。
 
 ## 1. 找准版本与分支
 
@@ -182,8 +184,8 @@ git status --short --branch
 
 ## 4. 下一次会话按此顺序继续
 
-1. 核对版本、分支、工作区、[当前进度](00-progress.md)与用户最新指示。先看[核心模块图](phase-5/index.html)和[全站对照](phase-6/index.html)。分别记录 Phase 5、6 的验收结论。普通生图仍没有参考图契约，参考图仅按原工作流开放。后台 Gallery 管理只测了未配置状态。
+1. 核对版本、分支、工作区、[当前进度](00-progress.md)与用户最新指示。先看[核心模块图](phase-5/index.html)和[全站对照](phase-6/index.html)。Phase 5 和 6 已确认。普通生图仍没有参考图契约，参考图仅按原工作流开放。后台 Gallery 管理只测了未配置状态。
 2. 若有问题，记录页面、角色、主题、视口、输入和预期。沿用 Precision Tech 方案 A、双主题与系统跟随、折叠侧栏、移动导航以及原授权目录。保留入口、权限、接口、账户、积分、任务和存储边界。无新授权时暂停扩展业务功能。
 3. 定位源码。主站外壳为 `templates/base.html`、`templates/workspace/` 和 `static/css/mavis.css`。工具见 `tools_config.yaml`、`templates/tools_base.html` 与 `templates/tools/`。客户项目、统一后台分别在 `templates/customer_projects/`、`static/customer_projects/`、`templates/admin/`。Gallery 见 `apps/gallery-web/src/app/`、`src/components/` 和 `src/lib/video-preview.ts`。
-4. 修复后按[功能保护清单](feature-checklist.md)和[验证命令](verification.md)复测。记录跳过项和前后证据。依赖审计问题单列，禁止为清零强行升级。未获准前不进入 Phase 7。
+4. 修复后按[功能保护清单](feature-checklist.md)和[验证命令](verification.md)复测。记录跳过项和前后证据。依赖审计问题单列，禁止为清零强行升级。Phase 7 保持功能冻结。
 5. 按[贡献指南](../../CONTRIBUTING.md)只提交已核实文件，推送前再次 fetch 同名分支，发现分叉先保留双方改动。无分叉且获同步授权时用 `git push origin HEAD:refs/heads/feature/mavis-ui-v2`。另行确认后才创建目标为 `develop` 的 PR。交接时 `develop` 比重构起点 `main` 少 30 个提交，PR 前核对旧差异。合并与生产发布均需单独批准。
