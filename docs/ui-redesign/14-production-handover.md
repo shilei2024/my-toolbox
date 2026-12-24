@@ -6,7 +6,7 @@
 
 - 入场工作区干净，沿用 feature/mavis-ui-v2。本地 87f8b3be1ff2c40b73d85ad919f79a7f9ea68316 比远端 f6e6e1bc083bdc9f39e40f67a89ff0b29762d611 多一次 Phase 7 报告与截图提交，应用代码一致。最后应用代码 a3f261aa6ac1629ed977f076c940ab78d5c5ee24。本次新增指令和交接文档，不改变运行行为、数据、API、部署成本或现有服务架构。
 - 获取最新引用时 main 为 865c261，develop 为 723ddaa，本地相对两者分别领先 20、50 个提交，均无落后。与 main 比较共 1080 个文件，包含各阶段截图。git diff --check 通过，未发现新增环境文件、密钥文件、数据库转储或迁移。保留其他分支、工作树与现有 PR。
-- 已创建 [历史同步草稿 PR #150](https://github.com/shilei2024/my-toolbox/pull/150)，方向 main 到 develop。核对时可合并，尚无独立批准。分支保护 API 显示两分支均未启用保护，不代表可跳过审查。独立审查必须保留主线提交祖先关系，不能 squash 这 30 个已有提交。草稿与 MAVIS 代码交付分开评审。
+- [历史同步 PR #150](https://github.com/shilei2024/my-toolbox/pull/150) 已从草稿转为正式待评审，方向 main 到 develop。复查远端 main 和 develop 均未移动，重构分支为 d2ecb89（本次回执更新前）。PR 为 OPEN、MERGEABLE，CI 通过，评审数为 0。按照[仓库工作流](../operations/github-workflow-guide.md)，须至少一名非作者批准。同步必须保留主线提交祖先关系，不能 squash 这 30 个已有提交。与 MAVIS 代码交付分开评审。
 - [设计规范](06-design-system.md)、[组件指南](13-component-guide.md)、[开发指令](../../AGENTS.md)、[页面目录](02-page-inventory.md)、[全站对照](phase-6/index.html)、[功能验证与回退操作单](12-release-readiness.md)是本次交付依据。
 
 ## 复跑记录
@@ -24,7 +24,9 @@
 
 ## 生产快照与阻断条件
 
-- [腾讯云主站](https://mindfulpenpal.com/) 最后有操作员回执的是 31f58bc9d8620ba9633ab20e364ce354fe5c1522（历史提交 c6c150f 记录）。未能核实当前服务器 HEAD、运行制品、工作区、静态缓存版本、数据库与上传备份及恢复演练。不得直接把历史版本设为回滚目标。本机无已确认的主站 SSH 目标，仓库也未发现可直接执行主站发布的工作流。
+- [腾讯云主站](https://mindfulpenpal.com/) 操作员通过已登录 SSH 会话只读确认 HEAD 为 31f58bc9d8620ba9633ab20e364ce354fe5c1522。mytoolbox 为 active，工作目录匹配，进入活动状态时间为 2026-11-17 21:14:24 CST，可用空间 30 GB。此 SHA 是候选回退基线，仍须核对运行制品及缓存版本。当前执行端独立 SSH 认证未通过，需由有权限的操作员配合或使用现有受控发布通道。
+- 服务器有一处已跟踪的 Caddy 生产配置修改、两份未跟踪的环境配置备份、一份未跟踪的 SQL 备份和一个未跟踪的备份目录。已比对服务端 HEAD 和 d2ecb89，配置在两个提交间相同，候选树未跟踪这四处备份。切换前按最终 SHA 重查，保留本地配置与备份，禁止批量暂存、清理或覆盖工作区。
+- 操作员查到最近三次 COMPLETE 标记均为 2026-11-17（01:00、20:38、21:14）。未收到恢复演练记录。该版本 invoice_backup.py 只验证数据库归档目录可读，文件备份限于报销上传和指定配置，不能覆盖其他上传、COS 与未跟踪备份。先在隔离环境验证恢复并核对校验值、数据及文件，再于正式切换前制作新备份并验证。若缺失或失败，保留旧站并停止切换。
 - [Vercel Gallery](https://gallery.mindfulpenpal.com/gallery) 项目 my-toolbox-gallery 使用 Next.js、Node 24.x。生产域名当前绑定 READY 部署 `dpl_9YYTVHVo4ZY7VkuLspNovpPSbUhd`，main 提交 `865c26121dd87846703dcb24f486210f24b8337e`。这是已查证的回退锚点。切换前再次读取域名实际指向，若有变化重新备案。
 - **发布前匿名基线**。主站 /healthz、/、/login、/tools/pdf-merge 和 Gallery /gallery 返回 200。主站 /create 首次请求未取得状态，复查 302，/gallery、/customer-projects/ 和 /admin/ 均为 302。响应码不证明登录后的权限或内部 API 正常。未执行新版生产冒烟。
 - 暂缓生产合并。main 可能自动触发 Vercel 生产构建，不能让 Gallery 先于未确认可恢复的主站切换。不得变更域名、迁移生产数据库、重置用户额度或以线上付费任务冒充探针。

@@ -59,4 +59,4 @@ MAVIS AI TOOLBOX · Your Intelligent Workspace。沿用 Precision Tech、深浅�
 
 ## 下一步
 
-按 [Phase 7 报告](12-release-readiness.md)补齐隔离预发布、数据库、依赖审查及恢复演练。等待用户最终验收，保持功能冻结。
+验收已通过，保持功能冻结。主站检出 31f58bc，服务正常运行，保留 5 项本地变动。[同步 PR #150](https://github.com/shilei2024/my-toolbox/pull/150) 已待评审，尚缺非作者批准。按 [Phase 8 记录](14-production-handover.md) 完成隔离恢复验证、预发布与最终备份后再切换。
