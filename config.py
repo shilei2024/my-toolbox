@@ -82,6 +82,11 @@ def engine_options_for(database_url: str) -> dict:
 
 
 class Config:
+    AUTH_MAIL_ADAPTER = os.getenv("AUTH_MAIL_ADAPTER", "disabled")
+    WECHAT_MINI_REGISTRATION_ENABLED = _bool(os.getenv("WECHAT_MINI_REGISTRATION_ENABLED"), default=False)
+    # Explicit UTC deadline for legacy numeric login cookies; empty means re-login.
+    AUTH_LEGACY_COOKIE_UNTIL = os.getenv("AUTH_LEGACY_COOKIE_UNTIL", "")
+
     # --- Flask ---
     SECRET_KEY: str = os.environ.get("SECRET_KEY", "dev-only-change-me")
     SESSION_COOKIE_NAME = "mytoolbox_session"
@@ -162,6 +167,9 @@ class Config:
     SMTP_USERNAME: str = os.environ.get("SMTP_USERNAME", "").strip()
     SMTP_PASSWORD: str = os.environ.get("SMTP_PASSWORD", "")
     SMTP_FROM: str = os.environ.get("SMTP_FROM", "").strip()
+    AUTH_MAIL_FROM: str = os.environ.get("AUTH_MAIL_FROM", "").strip()
+    AUTH_MAIL_SMTP_USERNAME: str = os.environ.get("AUTH_MAIL_SMTP_USERNAME", "").strip()
+    AUTH_MAIL_SMTP_PASSWORD: str = os.environ.get("AUTH_MAIL_SMTP_PASSWORD", "")
     SMTP_TIMEOUT_SECONDS: int = int(os.environ.get("SMTP_TIMEOUT_SECONDS", "10"))
 
     # --- Misc ---

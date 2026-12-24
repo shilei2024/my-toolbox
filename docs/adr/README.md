@@ -56,3 +56,8 @@
 - [ADR-0044：小程序复用网站密码与审核账号](0044-mobile-website-password-login.md)。
 
 - [ADR-0045：管理员一次性重置码与报销客户按账号归属](0045-password-reset-and-customer-scope.md)。
+
+- [ADR-0046：发票助手普通账号的个人客户空间](0046-personal-invoice-customer-access.md)。
+- [ADR-0047：统一账号、可撤销会话与认证邮件](0047-unified-account-sessions-and-email.md)。
+- [ADR-0048：邮箱所有权验证后创建正式账号](0048-email-first-registration.md)。
+- [ADR-0049：注册页填写密码，邮件确认后激活](0049-password-first-verified-registration.md)。

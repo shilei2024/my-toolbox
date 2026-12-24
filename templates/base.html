@@ -45,13 +45,12 @@
     </button>
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav site-primary-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
         <li class="nav-item"><a class="nav-link" href="/#tool-library">工具库</a></li>
         {% if customer_projects_available %}
           <li class="nav-item"><a class="nav-link" href="{{ url_for('customer_projects.dashboard') }}">客户项目</a></li>
         {% endif %}
         {% if config.AI_IMAGE_EXTERNAL_URL %}
-          <li class="nav-item"><a class="nav-link" href="/gallery">Gallery</a></li>
+          <li class="nav-item"><a class="nav-link" href="/gallery">作品画廊</a></li>
         {% endif %}
       </ul>
       <ul class="navbar-nav site-account-nav">
@@ -117,6 +116,11 @@
 </nav>
 
 <main id="main-content" class="container site-main py-4">
+  {% if current_user.is_authenticated and current_user.email and not current_user.email_verified_at and request.endpoint != 'account_security.security' %}
+  <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status">
+    <span>验证邮箱后，可在忘记密码时自助找回。</span><a href="/account/security" class="alert-link">立即验证邮箱</a>
+  </div>
+  {% endif %}
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       <div class="mb-3">
@@ -140,7 +144,7 @@
     </div>
     <div class="site-footer-links" aria-label="页脚导航">
       <a href="/">工具首页</a>
-      {% if config.AI_IMAGE_EXTERNAL_URL %}<a href="/gallery">Gallery</a>{% endif %}
+      {% if config.AI_IMAGE_EXTERNAL_URL %}<a href="/gallery">作品画廊</a>{% endif %}
       <a href="{{ url_for('privacy') }}">隐私</a>
       <a href="{{ url_for('terms') }}">条款</a>
     </div>

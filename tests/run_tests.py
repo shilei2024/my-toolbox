@@ -498,7 +498,7 @@ except Exception as exc:  # noqa: BLE001
 # FCST 需要登录（owner 隔离）。先登录管理员再做 PN CRUD 测试
 def login_admin():
     # 先登出，确保从干净会话登录为管理员（已登录用户会被 login 直接重定向首页）
-    client.get("/logout", follow_redirects=False)
+    client.post("/logout", follow_redirects=False)
     return client.post("/login", data={
         "email": os.environ["ADMIN_EMAIL"],
         "password": os.environ["ADMIN_PASSWORD"],
@@ -759,20 +759,27 @@ except Exception as exc:  # noqa: BLE001
 # ---------------------------------------------------------------------------
 # 注销当前管理员，确保从干净状态开始
 try:
-    client.get("/logout", follow_redirects=False)
+    client.post("/logout", follow_redirects=False)
 except Exception:  # noqa: BLE001
     pass
 
 # 注册新用户
 try:
+    app.config.update(AUTH_MAIL_ADAPTER='capture', APP_BASE_URL='https://mindfulpenpal.com')
     r = client.post("/register", data={
         "email": "user@test.com",
         "password": "Passw0rd1",
         "confirm": "Passw0rd1",
         "remember": "y",
     }, follow_redirects=False)
-    ok = r.status_code in (301, 302)
-    record("鉴权", "注册新用户", ok, f"status={r.status_code}, location={r.headers.get('Location','')}")
+    from auth import email_service
+    with app.app_context():
+        email_service.dispatch(limit=100)
+        mail = [m for m in app.extensions['auth_mail_capture'] if m[0]=='user@test.com' and '完成注册' in m[1]][-1]
+        token = mail[2].split('#')[1].split('\n')[0]
+    completed = client.post('/account/email/register-confirm', data={'token':token})
+    ok = r.status_code == 302 and '/account/registration/pending' in r.location and completed.status_code == 302
+    record("鉴权", "邮箱验证后注册成功", ok, f"status={r.status_code}, completed={completed.status_code}")
 except Exception as exc:  # noqa: BLE001
     record("鉴权", "注册新用户", False, str(exc).splitlines()[0], traceback.format_exc())
 
@@ -784,7 +791,7 @@ try:
         "confirm": "Passw0rd1",
         "remember": "y",
     }, follow_redirects=False)
-    # 应被重定向回登录页（flash 提示）
+    # 统一返回待验证引导，不发送重复注册邮件或覆盖账号。
     ok = r.status_code in (301, 302)
     record("鉴权", "重复邮箱注册被拦截", ok, f"status={r.status_code}")
 except Exception as exc:  # noqa: BLE001
@@ -792,7 +799,7 @@ except Exception as exc:  # noqa: BLE001
 
 # 错误密码登录失败（先登出，确保从匿名状态测试）
 try:
-    client.get("/logout", follow_redirects=False)
+    client.post("/logout", follow_redirects=False)
     r = client.post("/login", data={
         "email": "user@test.com",
         "password": "wrongpass",
@@ -817,7 +824,7 @@ except Exception as exc:  # noqa: BLE001
 
 # 登出
 try:
-    r = client.get("/logout", follow_redirects=False)
+    r = client.post("/logout", follow_redirects=False)
     ok = r.status_code in (301, 302)
     record("鉴权", "登出", ok, f"status={r.status_code}")
 except Exception as exc:  # noqa: BLE001
@@ -922,7 +929,7 @@ except Exception as exc:  # noqa: BLE001
 # 8. 匿名试用配额
 # ---------------------------------------------------------------------------
 try:
-    client.get("/logout", follow_redirects=False)
+    client.post("/logout", follow_redirects=False)
     # 匿名使用 json_formatter 一次（在免费额度内）
     r = post_tool("json_formatter", [("text", '{"x":1}'), ("action", "format")])
     ok = (r.get_json(silent=True) or {}).get("ok") is True
