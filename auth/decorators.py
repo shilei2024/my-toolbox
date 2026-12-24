@@ -142,6 +142,24 @@ def has_quota(tool_id: str) -> bool:
     return remaining_for(tool_id) > 0
 
 
+def workspace_remaining(ids):
+    """Read the visible actions' daily balances with one aggregate-table query."""
+    if current_user.is_authenticated:
+        if current_user.is_admin or current_user.plan in {"member", "pro", "vip"}:
+            return dict.fromkeys(ids, 10**9)
+        model = UserUsage
+        who = model.user_id == current_user.id
+        limits = {key: current_user.limit_for(key, current_app.config["DAILY_FREE_LIMIT"]) for key in ids}
+    else:
+        model = AnonUsage
+        who = model.anon_id == ensure_anon_id()
+        limits = dict.fromkeys(ids, current_app.config["ANON_FREE_LIMIT"])
+    counts = dict(db.session.query(model.tool_id, model.count).filter(
+        who, model.day == china_today_str(), model.tool_id.in_(ids)
+    ).all())
+    return {key: max(0, n - counts.get(key, 0)) for key, n in limits.items()}
+
+
 # -----------------------------------------------------------------------------
 # The decorator
 # -----------------------------------------------------------------------------
@@ -224,6 +242,45 @@ def commit_usage(tool_id: str, *, success: bool = True, message: str | None = No
     )
     if commit:
         db.session.commit()
+
+
+def reserve_tool_success(tool_id: str, receipt: str) -> tuple[int, int] | None:
+    """Conditional daily increment + receipt in the caller's transaction.
+
+    Only for staged results. The caller must roll back on any publication
+    failure, and must never call commit_usage again for this operation.
+    """
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+    ip = get_client_ip()
+    day = china_today_str()
+    if current_user.is_authenticated:
+        model = UserUsage
+        identity = {"user_id": current_user.id}
+        unlimited = current_user.is_admin or current_user.plan in {"member", "pro", "vip"}
+        limit = None if unlimited else current_user.limit_for(tool_id, current_app.config["DAILY_FREE_LIMIT"])
+    else:
+        model = AnonUsage
+        identity = {"anon_id": ensure_anon_id()}
+        limit = current_app.config["ANON_FREE_LIMIT"]
+    if limit is not None and limit <= 0:
+        return None
+    insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}[db.engine.dialect.name]
+    key = dict(identity, tool_id=tool_id, day=day)
+    extra = {"last_ip": ip} if model is AnonUsage else {}
+    statement = insert(model).values(**key, count=1, **extra).on_conflict_do_update(
+        index_elements=list(key), set_={"count": model.count + 1, **extra},
+        where=model.count < limit if limit is not None else None,
+    ).returning(model.count)
+    used = db.session.execute(statement).scalar_one_or_none()
+    if used is None:
+        return None
+    log = UsageLog(**identity, tool_id=tool_id, status="success", ip=ip, message=receipt,
+                   email=current_user.email if current_user.is_authenticated else None)
+    db.session.add(log)
+    db.session.flush()
+    return log.id, 10**9 if limit is None else limit - used
 
 
 def _quota_exceeded(message: str, **log_kwargs: Any):

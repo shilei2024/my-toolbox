@@ -1,93 +1,12 @@
-{% from 'tools/_files.html' import upload, result with context %}
-<p class="text-muted">
-  把 PDF 的页面顺时针旋转 90° / 180° / 270°。可选旋转全部页面或指定页码范围。
-</p>
-
-<form id="rotateForm" action="{{ url_for('pdf_rotate.process') }}" method="post"
-      enctype="multipart/form-data" data-async="1" data-preview="pdf">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-
-  {{ upload('pdf', 'application/pdf,.pdf', 'PDF') }}
-
-  <div class="mb-3">
-    <label class="form-label">旋转角度</label>
-    <div class="d-flex gap-3 flex-wrap">
-      <div class="form-check">
-        <input type="radio" name="angle" id="angle90" value="90" class="form-check-input" checked />
-        <label class="form-check-label" for="angle90">
-          <i class="bi bi-arrow-90deg-cw"></i> 顺时针 90°
-        </label>
-      </div>
-      <div class="form-check">
-        <input type="radio" name="angle" id="angle180" value="180" class="form-check-input" />
-        <label class="form-check-label" for="angle180">
-          <i class="bi bi-arrow-repeat"></i> 180°
-        </label>
-      </div>
-      <div class="form-check">
-        <input type="radio" name="angle" id="angle270" value="270" class="form-check-input" />
-        <label class="form-check-label" for="angle270">
-          <i class="bi bi-arrow-90deg-ccw"></i> 270°
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">旋转范围</label>
-    <div class="d-flex gap-3 flex-wrap mb-2">
-      <div class="form-check">
-        <input type="radio" name="scope" id="scopeAll" value="all" class="form-check-input" checked />
-        <label class="form-check-label" for="scopeAll">全部页面</label>
-      </div>
-      <div class="form-check">
-        <input type="radio" name="scope" id="scopeCustom" value="custom" class="form-check-input" />
-        <label class="form-check-label" for="scopeCustom">指定页码</label>
-      </div>
-    </div>
-    <input type="text" name="ranges" id="ranges" class="form-control" placeholder="例如 1-3,5,7-9" disabled />
-    <div id="rangesHelp" class="form-text text-muted">
-      支持单页 <code>5</code>、区间 <code>1-3</code>、组合 <code>1-3,5,7-9</code>。
-    </div>
-  </div>
-
-  <button id="submitBtn" type="submit" class="btn btn-primary">
-    <i class="bi bi-arrow-clockwise"></i> 旋转 PDF
-  </button>
-  <span role="status" id="busy" class="ms-2 text-muted d-none">
-    <span class="spinner-border spinner-border-sm"></span> 处理中…
-  </span>
-</form>
-
-{{ result(tool.id) }}
-<script>
-// Toggle ranges input enabled state + validate pattern (shared with tools.js).
-(function () {
-  const scopeAll = document.getElementById("scopeAll");
-  const scopeCustom = document.getElementById("scopeCustom");
-  const ranges = document.getElementById("ranges");
-  const submit = document.getElementById("submitBtn");
-  if (!ranges || !submit) return;
-
-  function syncEnabled() {
-    const isCustom = scopeCustom.checked;
-    ranges.disabled = !isCustom;
-    if (!isCustom) {
-      ranges.value = "";
-      submit.disabled = false;
-    } else {
-      check();
-    }
-  }
-  const re = /^\s*\d+(\s*-\s*\d+)?(\s*,\s*\d+(\s*-\s*\d+)?)*\s*$/;
-  function check() {
-    if (!scopeCustom.checked) { submit.disabled = false; return; }
-    const ok = re.test(ranges.value || "");
-    submit.disabled = !ok;
-    document.getElementById("rangesHelp").classList.toggle("text-danger", !ok);
-  }
-  [scopeAll, scopeCustom].forEach((r) => r.addEventListener("change", syncEnabled));
-  ranges.addEventListener("input", check);
-  syncEnabled();
-})();
-</script>
+<div class="pw-options" role="group" aria-label="旋转角度">
+  <b>顺时针旋转</b>
+  {% for angle in (90,180,270) %}
+  <label><input type="radio" name="angle" value="{{ angle }}" {% if loop.first %}checked{% endif %}> {{ angle }}°</label>
+  {% endfor %}
+</div>
+<div class="pw-options" role="group" aria-label="旋转范围">
+  <b>旋转范围</b>
+  <label><input type="radio" name="scope" value="all" id="scopeAll" checked> 全部页面</label>
+  <label><input type="radio" name="scope" value="custom" id="scopeCustom"> 指定页码</label>
+  <input type="text" name="ranges" id="ranges" aria-label="需要旋转的页码" placeholder="例如 1-3,5" maxlength="2048" class="form-control">
+</div>

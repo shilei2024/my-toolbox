@@ -3,6 +3,7 @@
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
 <link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />
+{% if pdf_actions %}<link rel="stylesheet" href="{{ 'css/pdf-workspace.css'|static_url }}" />{% endif %}
 {% if tool.id in ['fcst_merge','invoice_printer','reimbursement'] %}
 <link rel="stylesheet" href="{{ 'css/tool-business.css'|static_url }}" />
 {% endif %}
@@ -33,16 +34,23 @@
     </div>
     {% if compact or tool.id in ['fcst_merge','reimbursement'] %}
     <aside class="tp-aside mv-ui">
+      {% if pdf_actions %}
+      <section>
+        <h2>{{ icon('lock',16) }} 文件与隐私</h2>
+        <p>选择文件后，执行时才上传。结果可继续处理 {{ [config.TEMP_FILE_TTL_MINUTES,10]|min }} 分钟，可下载 {{ [config.TEMP_FILE_TTL_MINUTES,30]|min }} 分钟。到期后定期清理。每次成功按对应工具计次。</p>
+      </section>
+      {% else %}
       {% if tool.id != 'qr_gen' %}
       <section>
         <h2>{{ icon('lock',16) }} 文件与隐私</h2>
         <p>{% if tool.id == 'reimbursement' %}发票原件随记录保留，删除记录时一并删除。{% else %}单文件最大 {{ config.MAX_UPLOAD_MB }} MB。临时文件按清理策略自动删除。{% endif %}</p>
       </section>
       {% endif %}
+      {% endif %}
       {% if compact %}
       <section>
-        <h2>{{ icon('grid',16) }} 同类工具</h2>
-        {% for other in catalog if other.category == group and other.id != tool.id and not other.external_url and other.id != 'ai_image' %}
+        <h2>{{ icon('grid',16) }} {{ '其他 PDF 工具' if pdf_actions else '同类工具' }}</h2>
+        {% for other in catalog if other.category == group and other.id != tool.id and not other.external_url and other.id != 'ai_image' and (not pdf_actions or other not in pdf_actions) %}
         <a href="{{ other.route }}">{{ icon(tool_icons.get(other.id,'grid'),17) }}{{ other.name }}{{ icon('right',14) }}</a>
         {% endfor %}
       </section>
@@ -53,10 +61,14 @@
 </article>
 {% endblock %}
 {% block scripts_extra %}
+{% if pdf_actions %}
+<script src="{{ 'js/pdf-workspace.js'|static_url }}"></script>
+{% else %}
 <script src="{{ 'js/tool-page.js'|static_url }}"></script>
 {% set entry = catalog|selectattr('id','equalto',tool.id)|first %}
 {% if entry and entry.category in ['developer','text'] %}
 <script src="{{ 'js/tool-editor.js'|static_url }}"></script>
 {% endif %}
 {% for js in (tool_js_list or []) %}<script src="{{ js|static_url }}&amp;ui=4"></script>{% endfor %}
+{% endif %}
 {% endblock %}

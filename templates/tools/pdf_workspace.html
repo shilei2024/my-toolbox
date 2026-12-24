@@ -1,0 +1,58 @@
+{% from 'tools/_files.html' import upload with context %}
+{% set merge = tool.id == 'pdf_merge' %}
+{% set verbs = {'pdf_merge':'合并 PDF','pdf_split':'拆分 PDF','pdf_rotate':'旋转 PDF','pdf_watermark':'加水印','pdf_compress':'开始压缩'} %}
+<div class="pw" data-owner="{{ workspace_owner }}" data-limit="{{ config.MAX_CONTENT_LENGTH }}" data-count="{{ config.MAX_PDF_FILES }}">
+  <nav class="pw-tabs" aria-label="PDF 工作台">
+    {% for item in pdf_actions %}
+    <a href="{{ item.route }}" data-action="{{ item.id }}" data-title="{{ item.name }}" data-verb="{{ verbs[item.id] }}"
+       data-left="{{ balances[item.id] }}" {% if item.id == tool.id %}aria-current="page"{% endif %}>
+      {{ icon(tool_icons[item.id],18) }}{{ item.name|replace('PDF ','') }}
+    </a>
+    {% endfor %}
+  </nav>
+  <form action="{{ url_for(tool.id + '.process') }}" method="post" enctype="multipart/form-data" data-async="1" data-preview="pdf">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="pw-label"><strong>输入文件</strong><small>合计 {{ config.MAX_UPLOAD_MB }} MB · 最多 {{ config.MAX_PDF_PAGES }} 页</small></div>
+    {{ upload('pdfs' if merge else 'pdf', 'application/pdf,.pdf', 'PDF', merge, 'pdfs' if merge else 'sourceFile') }}
+    <div id="pw-source" hidden>
+      <label for="pw-versions">当前输入</label>
+      <select class="form-select" id="pw-versions"></select>
+      <button type="button" class="pw-link" id="pw-add" hidden>加入合并</button>
+    </div>
+    <section id="pw-view" hidden>
+      <div class="pw-label"><strong id="pw-view-name"></strong><button class="pw-link" type="button" id="pw-close">收起预览</button></div>
+      <div id="resultPreview"></div>
+      <div id="pw-pager" hidden>
+        <button type="button" class="pw-link" id="pw-prev">上一页</button>
+        <span id="pw-counter" aria-live="polite"></span>
+        <button type="button" class="pw-link" id="pw-next">下一页</button>
+      </div>
+    </section>
+    {% for item in pdf_actions %}
+    <fieldset data-panel="{{ item.id }}" {% if item.id != tool.id %}hidden disabled{% endif %}>
+      <legend>{{ item.name }}设置</legend>
+      {% include 'tools/' + item.id + '/_body.html' %}
+    </fieldset>
+    {% endfor %}
+    <p class="pw-note">请保留原件。编辑可能使数字签名失效，合并或拆分可能丢失表单、书签和批注。加密文件请先解锁。</p>
+    <div id="errorBox" role="alert" hidden></div>
+    <div class="tp-actions">
+      <button id="submitBtn" type="submit" class="btn btn-primary">{{ verbs[tool.id] }}</button>
+      <button id="resetBtn" type="button" class="pw-link" hidden>清空工作台</button>
+      <span role="status" id="busy" aria-live="polite"></span>
+      <button id="pw-cancel" type="button" class="pw-link" hidden>取消任务</button>
+      <button id="pw-status" type="button" class="pw-link" hidden>查询结果</button>
+    </div>
+  </form>
+  <section id="result" class="tp-result" aria-live="polite" tabindex="-1" hidden>
+    <h2>{{ icon('check',18) }} <span id="pw-done"></span></h2>
+    <p id="pw-stats"></p>
+    <div class="tp-actions">
+      <a id="downloadLink" class="btn btn-primary" download>下载结果</a>
+      <a id="pw-zip" class="pw-link" download hidden>打包下载全部</a>
+      <button class="pw-link" id="pw-preview" type="button">预览结果</button>
+      <button class="pw-link" id="pw-continue" type="button"></button>
+    </div>
+    <div id="pw-parts"></div>
+  </section>
+</div>
