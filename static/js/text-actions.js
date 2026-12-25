@@ -134,7 +134,9 @@
   };
   input.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter' && input.id!=='mdInput'){
-      e.preventDefault(); panel.querySelector('.btn-primary')?.click();
+      e.preventDefault();
+      const decode = location.hash === '#decodeBtn' && panel.querySelector('#decodeBtn');
+      (decode || panel.querySelector('.btn-primary'))?.click();
     }
   });
   window.addEventListener('pagehide',()=>{
@@ -143,5 +145,15 @@
     if(output)output.value='';
   });
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+  function openAction() {
+    if (location.hash === '#compare') {
+      bar.querySelector('details').open = true;
+      bar.querySelector('textarea').focus();
+    }
+    if (location.hash === '#replace' && find.parentElement.hidden) btn('find').click();
+    if (location.hash === '#decodeBtn') panel.querySelector('#decodeBtn')?.focus();
+  }
+  window.addEventListener('hashchange',openAction);
+  openAction();
   refresh();
 })();

@@ -2,6 +2,8 @@
 
 [总览](00-progress.md) · [整合分类](02-overlap-analysis.md) · [问题与复现](03-feature-gap-analysis.md) · [性能](04-performance-baseline.md)
 
+本页保留 Phase 01 基线。最新状态见 [Phase 04 全量迁移表](18-upgrade-matrix.md)，其中 29 个 ID 均保留，图片新增导出路由，工具能力与早期审计有所不同。
+
 ## 统计边界
 
 按 [YAML](../../tools_config.yaml) → [蓝图注册与别名](../../tools/__init__.py) → Python 包与模板 → [Flask 应用](../../app.py) 实际路由表 → [工作台卡片](../../templates/workspace/components.html) 交叉核对。隔离实例有 255 条路由规则，含 124 条 `/tools/` 规则。规则计数含不同方法及旧别名，不等于工具数。

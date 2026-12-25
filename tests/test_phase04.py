@@ -71,6 +71,9 @@ class WorkspaceTests04(unittest.TestCase):
 
     def test_developer(self):
         moment = self.post('timestamp', direction='dt2ts', value='2026-01-01T08:00:00.789').json['result']
+        self.assertEqual(moment['china'], '2026-01-01 08:00:00 UTC+08:00')
+        self.assertEqual(moment['utc'], '2026-01-01 00:00:00 UTC')
+        self.assertEqual(self.post('timestamp', value='1e1000000').status_code, 400)
         self.assertEqual(moment['milliseconds'], 1767225600789)
         self.assertEqual(self.post('timestamp', value='-1', unit='us').json['result']['microseconds'], '-1')
         self.assertEqual(self.post('base64', text='!!!', action='decode').status_code, 400)
@@ -116,3 +119,13 @@ class WorkspaceTests04(unittest.TestCase):
         with patch('tools.fcst_merge._stage_to_uploads', side_effect=OSError), patch('tools.fcst_merge.commit_usage') as usage:
             self.assertEqual(self.post('fcst-merge', files=upload()).status_code, 500)
             usage.assert_not_called()
+
+    def test_registry_search(self):
+        self.assertTrue(self.app.config["TOOL_SEARCH"])
+        self.assertTrue(all(t['terms'] for t in self.app.config["TOOL_SEARCH"].values()))
+        html = self.c.get('/').text
+        for word in ('rotate pdf', '图片裁剪', 'textdiff', 'zip-extractor', 'decodeBtn'):
+            self.assertIn(word, html)
+        for word in ('forecast merge', 'expense claims', '料号映射'):
+            self.assertNotIn(word, html)
+        self.assertEqual(self.c.get('/tools/pdf-rotate').status_code, 200)

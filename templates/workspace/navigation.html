@@ -109,8 +109,10 @@
     </div>
     <div id="mv-search-feedback" class="mv-sr" role="status" aria-atomic="true"></div>
     <div class="mv-results">
+      {% set search_map = config.get('TOOL_SEARCH', {}) %}
       {% for t in catalog %}
-        <a class="mv-nav-item" href="{{ t.external_url or t.route }}" data-key="{{ t.id }}" data-category="{{ t.category or 'other' }}" data-match="{{ t.description }}">{{ icon(tool_icons.get(t.id,'grid')) }}<span>{{ t.name }}</span></a>
+        {% set search_info = search_map.get(t.id, {}) %}
+        <a class="mv-nav-item" href="{{ t.external_url or t.route }}" data-key="{{ t.id }}" data-category="{{ t.category or 'other' }}" data-match="{{ t.description }} {{ search_info.terms }}"{% if search_info.shortcuts and not t.external_url %} data-shortcuts='{{ search_info.shortcuts|tojson }}'{% endif %}>{{ icon(tool_icons.get(t.id,'grid')) }}<span>{{ t.name }}</span></a>
       {% endfor %}
     </div>
     <div hidden id="mv-no-results">{{ ui.empty('没有匹配的工具，请换个关键词。') }}</div>
