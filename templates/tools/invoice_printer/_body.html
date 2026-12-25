@@ -107,7 +107,7 @@
 </style>
 
 <!-- 上传区 -->
-<div class="ip-upload-zone" id="ipUploadZone">
+<div class="ip-upload-zone" id="ipUploadZone" tabindex="0" role="button" aria-label="选择发票文件">
   <i class="bi bi-cloud-upload"></i>
   <p class="mt-2 mb-1 fw-bold">拖拽或点击选择发票文件</p>
   <p class="text-muted small mb-0">ZIP、PDF、JPG、PNG</p>
@@ -116,6 +116,10 @@
 </div>
 
 <!-- 队列 -->
+<label id="ipFind" hidden>查找待处理文件（仍将处理整个队列）
+  <input id="ipQuery" type="search" class="form-control" placeholder="输入文件名" autocomplete="off">
+  <span id="ipMatches" role="status"></span>
+</label>
 <div class="ip-queue hidden" id="ipQueue"></div>
 
 <!-- 操作按钮 -->
@@ -224,6 +228,13 @@ document.addEventListener('DOMContentLoaded', () => {
   zone.addEventListener('drop', e => {
     e.preventDefault(); zone.classList.remove('dragover');
     addToQueue(e.dataTransfer.files);
+  });
+  document.getElementById('ipQuery').addEventListener('input', filterQueue);
+  zone.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      input.click();
+    }
   });
   input.addEventListener('change', () => { addToQueue(input.files); input.value = ''; });
   document.getElementById('ipStartBtn').addEventListener('click', event => processFiles(event.currentTarget));
@@ -402,7 +413,20 @@ function revokeAllBlobs() {
   STATE.files.forEach(f => { if (f.blobUrl) { URL.revokeObjectURL(f.blobUrl); f.blobUrl = null; } });
 }
 
+function filterQueue() {
+  const query = document.getElementById('ipQuery').value.trim().toLowerCase();
+  let matched = 0;
+  document.querySelectorAll('#ipQueue .ip-queue-item').forEach((row, i) => {
+    const show = STATE.queue[i].name.toLowerCase().includes(query);
+    row.style.display = show ? '' : 'none';
+    if (show) matched++;
+  });
+  document.getElementById('ipMatches').textContent = query ? '匹配 ' + matched + ' 项' : '';
+}
+
 function renderQueue() {
+  document.getElementById('ipFind').hidden = STATE.queue.length < 2;
+  if (STATE.queue.length < 2) document.getElementById('ipQuery').value = '';
   const el = document.getElementById('ipQueue');
   const actions = document.getElementById('ipActions');
   const countEl = document.getElementById('ipQueueCount');
@@ -438,6 +462,7 @@ function renderQueue() {
       <button type="button" class="ip-q-del" data-remove-queue-id="${escapeHTML(q.id)}" title="移除 ${safeName}" aria-label="移除 ${safeName}">&times;</button>
     </div>`;
   }).join('');
+  filterQueue();
 }
 
 function formatSize(bytes) {

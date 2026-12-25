@@ -21,3 +21,9 @@ text_dedup、markdown_preview、data_convert 共用查找、替换、撤销、�
 JSON、SQL、URL、Base64、正则复用编辑动作。第二文本逐行对比只在页面内进行，提交工具仍走站内 API，请勿粘贴密钥。修复非标准 JSON、URL 首尾空白、无效 Base64、负时间和小数秒，SQL 延迟加载，正则仅保留前 200 个匹配（仍无执行超时）。哈希只发活动输入，UUID 支持快捷执行。23 项及 34 子测试通过，含 429、精度和解码。Chrome 验证 15 万字符计数和 JSON 格式化回填。
 
 热态中位数由 79.4 ms（首轮 79.5） 至 87.9 ms（首轮 311.6）。[dev1440](../ui-redesign/toolkit-phase04/dev1440.png) · [dev390](../ui-redesign/toolkit-phase04/dev390.png)
+
+## 04 业务 · 3 项独立
+
+预测合并 XLSX 流式取 E、J–O 列并按原步长采样，坏文件整份排除，品号与映射按文本写入，暂存失败不计成功。保留同月合并和数量截断口径。发票打印可按文件名定位待处理项，仍处理全队列，支持键盘选择。报销可保留周期清筛选，忽略过期列表响应。24 项和 34 子测试通过（包括强制启用私有守卫后访客 403、混合 3 文件汇总和模拟写入失败），另跑 test_reimbursement_manager、test_zip_extractor、test_invoice_retention_js 共 21 项通过。浏览器只测发票打印两项队列、筛选 1 项且 0 POST，修复离线样式溢出。真实授权账套和打印设备未验证。
+
+热态中位数由 73.6 ms（首轮 148） 至 79.7 ms（首轮 292.6）。[biz1440](../ui-redesign/toolkit-phase04/biz1440.png) · [biz390](../ui-redesign/toolkit-phase04/biz390.png)

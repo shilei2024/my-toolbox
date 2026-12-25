@@ -162,13 +162,14 @@
 
       <section class="rb-view" id="rbViewInvoices">
         <div class="rb-toolbar">
-          <input class="form-control" id="rbSearch" placeholder="搜索发票号码或开票单位">
+          <input class="form-control" id="rbSearch" type="search" autocomplete="off" aria-label="发票号码或开票单位" placeholder="搜索发票号码或开票单位">
           <select class="form-select" id="rbFilterPeriod" aria-label="发票周期" onchange="this.value?RB.activatePeriod(+this.value):RB.loadInvoices(1)"></select>
           <select class="form-select" id="rbFilterCategory" aria-label="发票类别"></select>
           <select class="form-select" id="rbFilterStatus" aria-label="发票状态">
             <option value="">全部状态</option><option value="pending">待报销</option><option value="approved">已通过</option><option value="rejected">已驳回</option>
           </select>
           <button class="rb-btn rb-btn-light" onclick="RB.loadInvoices(1)"><i class="bi bi-search"></i>筛选</button>
+          <button class="rb-btn rb-btn-light" type="button" onclick="RB.resetInvoiceFilters()">清除筛选（保留周期）</button>
           <button class="rb-btn rb-btn-light" onclick="RB.printCurrentPeriod()"><i class="bi bi-printer"></i>打印当期发票</button>
           <button class="rb-btn rb-btn-primary ms-auto" onclick="RB.openInvoice()"><i class="bi bi-plus-lg"></i>上传发票</button>
         </div>
@@ -446,9 +447,22 @@ const RB = {
     document.getElementById('rbInvLevel').innerHTML='<option value="">未分类</option>'+this.state.customer_levels.map(level=>`<option value="${this.esc(level)}">${this.esc(level)}</option>`).join('');
     document.getElementById('rbExportPeriod').innerHTML=this.state.periods.map(p=>`<option value="${p.id}">${this.esc(p.name)}</option>`).join('');document.getElementById('rbExportPeriod').value=activeId;
   },
+  resetInvoiceFilters(){
+    for(const id of ['rbSearch','rbFilterCategory','rbFilterStatus']) document.getElementById(id).value='';
+    document.getElementById('rbSearch').focus();
+    return this.loadInvoices(1);
+  },
   async loadInvoices(page=1){
+    const current=this.invoiceRequest=Symbol();
     const q=new URLSearchParams({page,per_page:20});[['q','rbSearch'],['period_id','rbFilterPeriod'],['category_id','rbFilterCategory'],['status','rbFilterStatus']].forEach(([k,id])=>{const v=document.getElementById(id).value;if(v)q.set(k,v)});
-    try{const d=await this.api('/tools/reimbursement/api/invoices?'+q);this.state.invoices=d.invoices;this.state.page=d.pagination.page;this.state.pages=d.pagination.pages;this.renderInvoices(d.pagination)}catch(e){this.toast(e.message,true)}
+    try{
+      const d=await this.api('/tools/reimbursement/api/invoices?'+q);
+      if(this.invoiceRequest!==current)return;
+      this.state.invoices=d.invoices;
+      this.state.page=d.pagination.page;
+      this.state.pages=d.pagination.pages;
+      this.renderInvoices(d.pagination);
+    }catch(e){if(this.invoiceRequest===current)this.toast(e.message,true)}
   },
   renderInvoices(p){
     document.getElementById('rbInvoiceBody').innerHTML=this.state.invoices.length?this.state.invoices.map((i,n)=>`<tr><td>${(p.page-1)*p.per_page+n+1}</td><td>${this.esc(i.invoice_number||'—')}</td><td>${i.invoice_date||'—'}</td><td>${this.esc(i.vendor||'—')}</td><td>${this.esc(i.customer?.display_name||'—')}</td><td>${this.esc(i.customer_level||'未分类')}</td><td>${i.category?`<span class="rb-badge" style="color:${i.category.color};background:${i.category.color}18">${this.esc(i.category.name)}</span>`:'—'}</td><td><strong>${this.money(i.total_amount)}</strong></td><td>${this.status(i)}</td><td><div class="d-flex gap-1">${i.file_url?`<button class="rb-btn rb-btn-light py-1" onclick="RB.previewInvoice(${i.id})"><i class="bi bi-eye"></i>清晰预览</button>`:''}<button class="rb-btn rb-btn-light py-1" onclick="RB.openInvoice(${i.id})">编辑</button><button class="rb-btn rb-btn-danger py-1" onclick="RB.deleteInvoice(${i.id})">删除</button></div></td></tr>`).join(''):'<tr><td colspan="10" class="rb-empty">没有符合条件的发票</td></tr>';

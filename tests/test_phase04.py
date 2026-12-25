@@ -83,3 +83,36 @@ class WorkspaceTests04(unittest.TestCase):
         self.assertEqual(self.post('json-formatter', text='[]').status_code, 200)
         with patch.dict(self.app.config, ANON_FREE_LIMIT=1):
             self.assertEqual(self.post('json-formatter', text='[]').status_code, 429)
+
+    def test_business(self):
+        from openpyxl import Workbook, load_workbook
+        with patch.dict(self.app.config, ENFORCE_PRIVATE_TOOL_ACCESS_IN_TESTS=True):
+            self.assertEqual(self.post('fcst-merge').status_code, 403)
+            self.assertEqual(self.c.get('/tools/reimbursement/api/invoices').status_code, 403)
+        wb = Workbook()
+        sheet = wb.active
+        sheet['J1'] = '2026-03'
+        for row in (2, 3, 6):
+            sheet[f'E{row}'] = '=PN'
+            sheet[f'E{row}'].data_type = 's'
+            sheet[f'J{row}'] = row
+        raw = io.BytesIO()
+        wb.save(raw)
+        def upload():
+            return (io.BytesIO(raw.getvalue()), 'sample.xlsx')
+
+        def corrupt(_, totals):
+            totals['=PN']['三月'] = 900
+            raise ValueError('private')
+        with patch('tools.fcst_merge._read_xls_fcst', side_effect=corrupt):
+            response = self.post('fcst-merge', files=[(io.BytesIO(b'x'), 'x.xls'), upload(), upload()])
+        self.assertNotIn('private', response.text)
+        self.assertEqual(response.json['stats']['files_read'], 2)
+        with self.c.get(response.json['url']) as file:
+            result = load_workbook(io.BytesIO(file.data))
+            self.assertEqual(result.active['A2'].data_type, 's')
+            self.assertEqual(result.active['D2'].value, 16)
+            self.assertEqual(result.worksheets[1]['C2'].value, 16)
+        with patch('tools.fcst_merge._stage_to_uploads', side_effect=OSError), patch('tools.fcst_merge.commit_usage') as usage:
+            self.assertEqual(self.post('fcst-merge', files=upload()).status_code, 500)
+            usage.assert_not_called()
