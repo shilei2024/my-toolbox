@@ -5,7 +5,7 @@ import secrets
 import tempfile
 import zipfile
 
-from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect,
+from flask import (Blueprint, abort, current_app, flash, jsonify, redirect,
                    render_template, request, send_file, url_for)
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import HTTPException
@@ -26,12 +26,16 @@ class ImageBatch(ResultBatch):
 
 def available():
     # The guard, source resolver and ZIP members share one authorization snapshot.
-    if not hasattr(g, "image_actions"):
-        g.image_actions = {
-            t.id: t for t in list_enabled_tools() if t.id in ACTIONS and not t.external_url
-            and t.id + ".process" in current_app.view_functions
-        }
-    return g.image_actions
+    return {
+        t.id: t for t in visible_catalog() if t.id in ACTIONS and not t.external_url
+        and t.id + ".process" in current_app.view_functions
+    }
+
+
+def visible_catalog():
+    if "mavis.image_catalog" not in request.environ:
+        request.environ["mavis.image_catalog"] = list_enabled_tools()
+    return request.environ["mavis.image_catalog"]
 
 
 def resolve(name, tool=None):
@@ -142,6 +146,7 @@ def create_image_tool(tool):
         balances = workspace_remaining(list(actions))
         return render_template("tools_base.html", tool=actions[tool], remaining=balances[tool],
                                balances=balances, owner=workspace_owner(), image_actions=actions,
+                               workspace_tools=visible_catalog,
                                body_template="tools/image_workspace.html")
 
     def scoped(fn):

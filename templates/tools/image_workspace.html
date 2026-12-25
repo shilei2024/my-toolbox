@@ -24,6 +24,8 @@
         <label>顺时针旋转<select name="rotate" class="form-select">{% for a in [0,90,180,270] %}<option value="{{ a }}">{{ a }}°</option>{% endfor %}</select></label>
         <label>裁剪 · 左,上,宽,高<input class="form-control" name="crop" placeholder="0,0,640,480"></label>
       </div>
+      <p id="cropHint" role="status"></p>
+      <canvas id="cropPreview" aria-label="第一张勾选图片的本机预览" hidden></canvas>
       <p>先校正方向，再旋转、按像素裁剪、等比缩小。裁剪参数应用于每张选中图片。</p>
       <label><input type="checkbox" name="first_frame" value="1"> 动画仅保留首帧</label>
     </details>

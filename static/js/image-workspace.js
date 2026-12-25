@@ -20,6 +20,55 @@
     b.onclick = fn;
     return b;
   }
+  // Reuse the visible image node. Never make a second upload for parameter edits.
+  const canvas = $('#cropPreview'), hint = $('#cropHint');
+  let previewTimer;
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    canvas.hidden = true;
+    hint.textContent = '';
+    canvas.width = canvas.height = 0;
+    if ($('#image-edit').open && files.length) previewTimer = setTimeout(preview, 120);
+  }
+  function preview() {
+    const item = files.find(x=>x.selected);
+    if (!item) return;
+    const img = item.ref ? item.processed : item.thumb;
+    if (!img?.naturalWidth) {
+      hint.textContent = '暂时无法预览，请检查图片是否加载完成。';
+      return;
+    }
+    const angle = Number(fields.rotate.value);
+    const sw = img.naturalWidth, sh = img.naturalHeight;
+    const [w,h] = angle%180 ? [sh,sw] : [sw,sh];
+    const crop = fields.crop.value.trim();
+    const rect = crop ? crop.split(',').map(s=>s.trim() ? Number(s) : NaN) : [0,0,w,h];
+    const [x,y,width,height] = rect;
+    if (rect.length!==4 || !rect.every(Number.isInteger) || x<0 || y<0 ||
+        width<1 || height<1 || x+width>w || y+height>h) {
+      hint.textContent = '裁剪区域无效，当前方向尺寸为 '+w+' × '+h+'。';
+      return;
+    }
+    const edge = Number(fields.max_edge.value) || Math.max(width,height);
+    const ratio = Math.min(1,edge/Math.max(width,height));
+    const scale = Math.min(ratio,480/width,260/height);
+    canvas.width = Math.max(1,Math.round(width*scale));
+    canvas.height = Math.max(1,Math.round(height*scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    if (['jpg','bmp'].includes(fields.format.value)) {
+      ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+    ctx.scale(scale,scale);
+    ctx.translate(w/2-x,h/2-y);
+    ctx.rotate(angle*Math.PI/180);
+    ctx.drawImage(img,-sw/2,-sh/2);
+    canvas.hidden=false;
+    hint.textContent = '本机预览 · '+item.file.name+' · 预计 '+
+      Math.max(1,Math.round(width*ratio))+' × '+Math.max(1,Math.round(height*ratio))+' · 编码质量以导出为准';
+  }
+  $('#image-edit').addEventListener('toggle',schedulePreview);
+  form.addEventListener('input',schedulePreview);
   function draw() {
     const list = $('#fileList'), result = $('#resultPreview');
     list.replaceChildren();
@@ -34,6 +83,8 @@
       check.onchange = () => { item.selected = check.checked; update(); };
       label.prepend(check);
       const thumb = el('img');
+      item.thumb = thumb;
+      thumb.onload = schedulePreview;
       thumb.loading = 'lazy';
       thumb.src = item.preview;
       thumb.width = thumb.height = 44;
@@ -52,6 +103,10 @@
         (data.size>=item.file.size?' · 未变小':''));
       for (const [parent,url,title] of [[orig,item.preview,'原图'],[after,data.url,'结果']]) {
         const img = el('img');
+        if (url === data.url) {
+          item.processed = img;
+          img.onload = schedulePreview;
+        }
         img.alt = title;
         img.loading = 'lazy';
         img.src = url;
@@ -70,6 +125,7 @@
     });
     $('#result').hidden = !result.children.length;
     pack.hidden = result.children.length < 2;
+    schedulePreview();
     update();
   }
   function update() {
@@ -94,6 +150,7 @@
     const quota = document.querySelector('.tp-usage strong');
     if (quota) quota.textContent = link.dataset.left;
     if (location.hash === '#image-edit') $('#image-edit').open = true;
+    schedulePreview();
   }
   links.forEach(link=>link.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey)return;

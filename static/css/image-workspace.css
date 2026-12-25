@@ -1,4 +1,5 @@
 .iw-grid,.iw-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:12px;margin-block:16px}
+.iw canvas {max-width:100%;height:auto;background:var(--mv-rail);border-radius:var(--mv-r)}
 .iw summary {cursor:pointer;color:var(--mv-accent);padding-block:8px}
 .iw #resultPreview {display:block;text-align:left}
 .iw .iw-pair {grid-template-columns:repeat(2,minmax(0,1fr));background:var(--mv-rail);border-radius:var(--mv-r);padding:10px}
