@@ -48,6 +48,13 @@ def sync_tool_registry(app: Flask) -> None:
     """Sync the YAML registry into the DB so the admin UI sees them."""
     with app.app_context():
         entries = _load_yaml_config(app)
+        # Presentation metadata only. Templates iterate the authorized catalog.
+        app.config["TOOL_SEARCH"] = {
+            e["id"]: {
+                "terms": " ".join([e.get("keywords", ""), *e.get("route_aliases", [])]),
+                "shortcuts": e.get("shortcuts", {}),
+            } for e in entries
+        }
         for entry in entries:
             tool = db.session.get(Tool, entry["id"])
             if tool is None:

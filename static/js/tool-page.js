@@ -1,3 +1,12 @@
+// One key per explicit action. Transport replay must keep the same headers.
+function toolRequestHeaders() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return {
+    'X-Workspace': document.querySelector('.mv-tool-page').dataset.workspace,
+    'Idempotency-Key': Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('')
+  };
+}
+
 // Adapt the existing server form fields without changing request payloads.
 (() => {
   const page = document.querySelector('.mv-tool-page');

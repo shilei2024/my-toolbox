@@ -28,13 +28,23 @@
   let curPage = 1;
   let curQ = "";
   let totalPages = 1;
+  let listRequest = 0;
+  let rows = [];
 
   async function loadPage(page) {
     curPage = page;
     const url = `${API}?page=${page}&per_page=20&q=${encodeURIComponent(curQ)}`;
-    const r = await fetch(url);
-    const j = await r.json();
-    if (!r.ok || !j.ok) {
+    const current = ++listRequest;
+    let r, j;
+    try {
+      r = await fetch(url);
+      j = await r.json();
+    } catch {
+      j = {error:"加载失败，请检查登录状态和网络。"};
+    }
+    if (listRequest !== current) return;
+    rows = j.items || [];
+    if (!r?.ok || !j.ok) {
       tbody.innerHTML = `<tr><td colspan="5" class="text-danger py-3">${escapeHtml(j.error || "加载失败")}</td></tr>`;
       return;
     }
@@ -91,7 +101,33 @@
 
   // ---------- Edit / Create modal ----------
   const modalEl = document.getElementById("pnModal");
-  const modal = new bootstrap.Modal(modalEl);
+  function offlineModal() {
+    const dialog = document.createElement("dialog");
+    dialog.className = "mv-ui mv-dialog";
+    dialog.setAttribute("aria-labelledby", "pnModalTitle");
+    dialog.append(modalEl.querySelector(".modal-content"));
+    modalEl.replaceWith(dialog);
+    for (const button of dialog.querySelectorAll("[data-bs-dismiss]")) {
+      button.onclick = () => dialog.close();
+    }
+    const tabs = document.querySelectorAll('[data-id=fcst_merge] [data-bs-toggle=tab]');
+    for (const tab of tabs) {
+      tab.onclick = () => {
+        for (const other of tabs) {
+          const active = tab === other;
+          other.classList.toggle("active", active);
+          other.setAttribute("aria-selected", String(active));
+          const pane = document.querySelector(other.dataset.bsTarget);
+          pane.hidden = !active;
+          pane.classList.toggle("active", active);
+          pane.classList.toggle("show", active);
+        }
+      };
+    }
+    tabs[0].click();
+    return { show: () => dialog.showModal(), hide: () => dialog.close() };
+  }
+  const modal = window.bootstrap?.Modal ? new window.bootstrap.Modal(modalEl) : offlineModal();
   const fId = document.getElementById("pnEditId");
   const fPn = document.getElementById("pnEditPn");
   const fMfr = document.getElementById("pnEditMfr");
@@ -111,13 +147,7 @@
     const editBtn = e.target.closest("[data-edit]");
     const delBtn = e.target.closest("[data-del]");
     if (editBtn) {
-      // server has no single-row GET; look it up by part number via search
-      const codeEl = editBtn.closest("tr").querySelector("code");
-      const pn = codeEl ? codeEl.textContent : "";
-      if (!pn) return;
-      const r = await fetch(`${API}?q=${encodeURIComponent(pn)}&per_page=100`);
-      const j = await r.json();
-      const item = (j.items || []).find((it) => it.part_number === pn);
+      const item = rows.find(it => String(it.id) === editBtn.dataset.edit);
       if (!item) { alert("找不到该记录"); return; }
       fId.value = item.id;
       fPn.value = item.part_number;

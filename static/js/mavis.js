@@ -113,14 +113,35 @@
   const tools = all('[data-key]', results);
   const byKey = new Map(tools.map(item => [item.dataset.key, item]));
   // Use only server-rendered, authorized destinations. Never build URLs from storage or input.
-  for (const item of all('#mv-primary a,.mv-personal a,#mv-account a')) {
-    if (![...results.children].some(link => link.href === item.href)) results.append(item.cloneNode(true));
+  const entries = [...tools];
+  function addDestinations() {
+    const urls = new Set(tools.map(el=>el.href));
+    for (const item of all('#mv-primary a,.mv-personal a,#mv-account a')) {
+      if (urls.has(item.href)) continue;
+      urls.add(item.href);
+      entries.push(item.cloneNode(true));
+    }
   }
-  const entries = [...results.children];
-  const normalize = text => text.toLowerCase().replace(/\s/g,'');
-  const index = entries.map(el => ({
-    el, name:normalize(el.textContent), match:normalize((el.dataset.match || '') + (el.dataset.key || ''))
-  }));
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s_-]/g,'');
+  let index, labels;
+  const buildIndex = () => entries.map(el => {
+    const shortcuts = Object.entries(JSON.parse(el.dataset.shortcuts || '{}'));
+    return {
+      el, shortcuts, name:normalize(el.textContent),
+      match:normalize([el.dataset.match, el.dataset.key, el.dataset.category, labels.get(el.dataset.category),
+        ...shortcuts.map(([,words])=>words)].join('|'))
+    };
+  });
+  function destination(item,term) {
+    if (!term) return item.el;
+    const action = item.shortcuts.find(([,words]) =>
+      words.split(' ').some(word => word && term.includes(normalize(word))));
+    if (!action) return item.el;
+    // A task-specific link must never mutate the source used by pinned tools.
+    const link = item.el.cloneNode(true);
+    link.hash = action[0];
+    return link;
+  }
   const feedback = $('#mv-search-feedback');
   let matches = [], cursor = 0;
   function highlight(position) {
@@ -139,10 +160,15 @@
   }
   function find() {
     const term = normalize(input.value);
+    if (!index) {
+      labels = new Map([...category.options].map(option => [option.value,option.textContent]));
+      addDestinations();
+      index = buildIndex();
+    }
     const filtered = index.filter(x => (!category.value || x.el.dataset.category === category.value)
       && (x.name.includes(term) || x.match.includes(term)));
     filtered.sort((a,b) => Number(b.name.includes(term)) - Number(a.name.includes(term)));
-    matches = filtered.map(x => x.el);
+    matches = filtered.map(x => destination(x,term));
     for (const el of entries) el.classList.remove('mv-selected');
     results.replaceChildren(...matches);
     $('#mv-no-results').hidden = matches.length !== 0;
@@ -161,6 +187,7 @@
   function modal(dialog) {
     hideRail();
     themeMenu.open = false;
+    if (dialog === manage && !choices.childElementCount) buildChoices();
     dialog.showModal();
     if (dialog === search) { input.value = ''; category.value = ''; find(); input.focus(); }
   }
@@ -182,15 +209,18 @@
   }
   let pins = readPins();
   const choices = $('.mv-results', manage);
-  for (const item of tools) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'mv-nav-item';
-    btn.dataset.pin = item.dataset.key;
-    btn.append(...item.cloneNode(true).childNodes);
-    choices.append(btn);
+  function buildChoices() {
+    for (const item of tools) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mv-nav-item';
+      btn.dataset.pin = item.dataset.key;
+      btn.append(...item.cloneNode(true).childNodes);
+      choices.append(btn);
+    }
+    if (!tools.length) choices.textContent = '暂无可固定的工具。';
+    syncPins();
   }
-  if (!tools.length) choices.textContent = '暂无可固定的工具。';
   function syncPins() {
     pinList.replaceChildren();
     for (const id of pins) {

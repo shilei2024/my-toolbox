@@ -117,6 +117,15 @@ As applicable, significant changes must produce or update:
 - Preserve route aliases, CSRF, session, quota, credits, task, download and storage contracts. Keep sample content visibly separate from user data. Never send real customer files to test systems.
 - Verify relevant roles, keyboard and focus, both themes, system following, mobile and desktop layouts, success, empty and failure states. Record tests actually run, gaps and sanitized visual evidence in docs/ui-redesign/. Release authorization does not waive backup, review or rollback checks.
 
+## MAVIS 2.1 toolkit requirements
+
+- Before adding a tool, sub-action or route, identify the closest existing workspace and processing engine in the [upgrade matrix](docs/toolkit-v2.1/18-upgrade-matrix.md). Reuse them when compatible. Document differences in inputs, outputs, authority, privacy or billing that justify a separate boundary. Include this assessment in the PR.
+- Follow the [tool contribution checklist](CONTRIBUTING.md#mavis-21). Extend `tools_config.yaml` and the existing loader. Preserve stable IDs, legacy routes, search targets, grants, quota keys and download contracts. Search and navigation must use the authorized catalog. Never run a task just because a user searched, navigated or selected a file.
+- Reuse the existing PDF/image pipelines, editor actions and session-bound result helpers. Validate permissions, ownership, CSRF, limits and entitlement on every applicable server route, including aliases, references, retries, export and download. Keep durable business records and provider tasks outside the temporary workspace. Recheck identity after a change of account.
+- Preserve the operation key across uncertain retries. Verify concurrent replay, failed publication, conditional usage, audit and cleanup. Local claims require a common private filesystem with atomic creation across workers. Demonstrate equivalent protection before scaling across independent storage. Never use temporary files as the credit ledger.
+- Load heavy scripts only on the relevant route or action. Target visible feedback within 100 ms, warm lightweight readiness within 300 ms and cold within 1 s. Target field P75 LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1. Record regressions, sample sizes, missing coverage and lab versus field evidence separately using the [performance protocol](docs/toolkit-v2.1/20-phase05-performance.md).
+- Use synthetic fixtures and the [acceptance matrix](docs/toolkit-v2.1/21-phase05-acceptance.md). Test malformed, oversized and multiple files, partial failure, access revocation, expired downloads and duplicate charging. Never place sensitive payloads, filenames, credentials or raw private URLs in telemetry or reports.
+
 ## Definition of done
 
 A change is complete only when the implementation, tests, documentation, deployment impact, observability, security, cost, and rollback are consistent. Every decision should leave the platform easier to maintain, extend, deploy, and understand.

@@ -20,6 +20,7 @@ from __future__ import annotations
 import io
 import logging
 from collections import defaultdict
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
@@ -255,6 +256,17 @@ def pn_import():
     return jsonify(ok=True, added=added, updated=updated, skipped=skipped, owner=ot)
 
 
+def _append_literal(sheet, values):
+    """Treat user-supplied codes and names as values, including leading '='."""
+    cells = []
+    for value in values:
+        cell = openpyxl.cell.Cell(sheet, value=value)
+        if isinstance(value, str):
+            cell.data_type = 's'
+        cells.append(cell)
+    sheet.append(cells)
+
+
 @tool_bp.get("/api/pn/export")
 def pn_export():
     """Export the current owner's PN mapping table as .xlsx."""
@@ -268,7 +280,7 @@ def pn_export():
         .order_by(PnMapping.part_number.asc())
         .all()
     ):
-        ws.append([r.part_number, r.mfr_part, r.brand])
+        _append_literal(ws, [r.part_number, r.mfr_part, r.brand])
     out = io.BytesIO()
     wb.save(out)
     out.seek(0)
@@ -317,15 +329,19 @@ def process():
         if not is_allowed_ext(f.filename, {"xls", "xlsx"}):
             errors.append("仅支持 .xls / .xlsx 文件，已跳过不支持的文件。")
             continue
+        # A later corrupt sheet must not leak earlier rows into the totals.
+        pending = defaultdict(lambda: defaultdict(int))
         try:
-            if f.filename.lower().endswith(".xls"):
-                _read_xls_fcst(f, fcst_data)
-            else:
-                _read_xlsx_fcst(f, fcst_data)
-            file_count += 1
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("fcst_merge: failed to read a file: %s", exc)
-            errors.append(f"某个文件解析失败：{exc}")
+            reader = _read_xls_fcst if f.filename.lower().endswith(".xls") else _read_xlsx_fcst
+            reader(f, pending)
+        except Exception:  # noqa: BLE001
+            logger.warning("fcst_merge: unreadable workbook")
+            errors.append("有文件解析失败，已跳过整份文件。请检查格式或加密状态。")
+            continue
+        for pn, totals in pending.items():
+            for month, quantity in totals.items():
+                fcst_data[pn][month] += quantity
+        file_count += 1
 
     if file_count == 0:
         return _fail("没有可处理的文件。" + (" " + "；".join(errors) if errors else ""), is_ajax)
@@ -373,28 +389,28 @@ def process():
     ws1.title = "明细"
     ws1.append(["品号", "原厂料号", "品牌"] + months_out)
     for row in detail_rows:
-        ws1.append(row)
+        _append_literal(ws1, row)
 
     ws2 = wb.create_sheet("型号汇总")
     ws2.append(["原厂料号", "品牌"] + months_out)
     for mfr in sorted(summary.keys()):
         info = summary[mfr]
-        ws2.append([mfr, info["brand"]] + [info["months"].get(mo, 0) for mo in months_out])
+        _append_literal(ws2, [mfr, info["brand"]] + [info["months"].get(mo, 0) for mo in months_out])
 
     out = io.BytesIO()
     wb.save(out)
     out.seek(0)
     data = out.getvalue()
 
-    commit_usage("fcst_merge", success=True)
     download_name = safe_filename("fcst_merged.xlsx")
 
     if is_ajax:
         try:
             filename = _stage_to_uploads(download_name, data)
-        except Exception as exc:  # noqa: BLE001
-            logger.exception("fcst_merge: failed to stage output: %s", exc)
+        except Exception:  # noqa: BLE001
+            logger.error("fcst_merge: failed to stage output")
             return jsonify(error="保存结果失败，请稍后再试。"), 500
+        commit_usage("fcst_merge", success=True)
         return jsonify(
             ok=True,
             url=url_for("fcst_merge.download", filename=filename),
@@ -410,6 +426,7 @@ def process():
             },
         )
 
+    commit_usage("fcst_merge", success=True)
     return send_file(
         io.BytesIO(data),
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -449,30 +466,29 @@ def _month_from_header(value: Any) -> str | None:
 
 
 def _read_xlsx_fcst(f: FileStorage, fcst_data: dict) -> None:
-    raw = f.read()
-    wb = openpyxl.load_workbook(io.BytesIO(raw), data_only=True, read_only=True)
-    for ws in wb.worksheets:
-        _read_sheet_xlsx(ws, fcst_data)
+    wb = openpyxl.load_workbook(f.stream, data_only=True, read_only=True)
+    try:
+        for ws in wb.worksheets:
+            _read_sheet_xlsx(ws, fcst_data)
+    finally:
+        wb.close()
 
 
 def _read_sheet_xlsx(ws, fcst_data: dict) -> None:
-    # Read everything into a list so we can peek at row 1 headers and step by 4.
-    rows = list(ws.iter_rows(values_only=True))
-    if not rows:
-        return
+    rows = ws.iter_rows(values_only=True, max_col=max(_MONTH_COLS))
+    header = next(rows, ())
     # month headers from row 0 (Excel row 1), columns J..O
     month_headers: dict[int, str] = {}
-    if rows[0]:
+    if header:
         for col in _MONTH_COLS:
             idx = col - 1
-            if idx < len(rows[0]):
-                mo = _month_from_header(rows[0][idx])
+            if idx < len(header):
+                mo = _month_from_header(header[idx])
                 if mo:
                     month_headers[col] = mo
 
     # iterate every 4th row starting at row index 1 (Excel row 2)
-    for r in range(1, len(rows), 4):
-        row = rows[r]
+    for row in islice(rows, 0, None, 4):
         if not row:
             continue
         if _PN_COL - 1 >= len(row):

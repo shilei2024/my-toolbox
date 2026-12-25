@@ -288,22 +288,12 @@ def create_app() -> Flask:
         category_counts = {category: len(items) for category, items in groups.items()}
         if customer_projects_available:
             category_counts["business"] = category_counts.get("business", 0) + 1
-        # Read anonymous usage once for the entire directory, without invoking
-        # tool handlers or allocating any additional session identifiers.
-        anonymous_remaining = {}
-        if not current_user.is_authenticated:
-            from models import AnonUsage
-            from utils.helpers import china_today_str
+        from auth.decorators import workspace_remaining
 
-            usage = db.session.query(AnonUsage.tool_id, AnonUsage.count).filter_by(
-                anon_id=g.anon_id, day=china_today_str()
-            )
-            anonymous_remaining = {
-                key: max(0, app.config["ANON_FREE_LIMIT"] - count) for key, count in usage
-            }
+        balances = workspace_remaining([tool.id for tool in tools if not tool.external_url])
         return render_template(
             "index.html",
-            anonymous_remaining=anonymous_remaining,
+            catalog_remaining=balances,
             tools=tools,
             groups=groups,
             categories=categories,
@@ -462,6 +452,8 @@ def _init_extensions(app: Flask) -> None:
     # ensure an anon_id is set on every request
     @app.before_request
     def _ensure_anon_id():  # noqa: ANN202
+        if request.endpoint == "static":
+            return None
         from auth.decorators import ensure_anon_id
 
         try:
@@ -571,6 +563,7 @@ def _register_context(app: Flask) -> None:
     @app.context_processor
     def inject_globals():  # noqa: ANN202
         from auth.decorators import remaining_for
+        from utils.tool_results import workspace_owner
         from customer_projects.permissions import module_available
 
         def _remaining_for(tool_id: str) -> int:
@@ -611,6 +604,7 @@ def _register_context(app: Flask) -> None:
             "current_user": current_user,
             "is_admin": current_user.is_authenticated and getattr(current_user, "is_admin", False),
             "remaining_for": _remaining_for,
+            "tool_request_owner": workspace_owner,
             "workspace_tools": workspace_tools,
             "gallery_origin": gallery_origin,
             "now": china_now,
@@ -619,10 +613,13 @@ def _register_context(app: Flask) -> None:
 
     @app.after_request
     def _no_store_private_pages(response):
-        """Never cache authenticated or admin pages (stale CSRF tokens break forms)."""
-        if current_user.is_authenticated or (request.endpoint or "").startswith("admin."):
+        """Keep session-bound content out of caches, including anonymous tools."""
+        if request.endpoint == "static" and response.status_code in (200, 206, 304):
+            return response
+        if (request.path.startswith("/tools/") or request.endpoint == "home"
+                or current_user.is_authenticated or (request.endpoint or "").startswith("admin.")):
             response.headers["Cache-Control"] = "private, no-store, max-age=0"
-            response.headers["Vary"] = "Cookie"
+            response.vary.add("Cookie")
         return response
 
 

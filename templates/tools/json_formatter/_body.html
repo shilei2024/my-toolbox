@@ -22,8 +22,8 @@
       fd.set('text', raw);
       fd.set('action', action);
       fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("json_formatter.process") }}', { method: 'POST', body: fd });
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("json_formatter.process") }}', fd);
+      if (!d) return;
       if (d.ok) { output.value = d.result; }
       else { errBox.textContent = d.error; errBox.classList.remove('d-none'); output.value = ''; }
     } catch(e) { errBox.textContent = '请求失败，请稍后重试。'; errBox.classList.remove('d-none'); }

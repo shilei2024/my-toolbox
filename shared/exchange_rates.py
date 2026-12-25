@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from threading import Lock
 from typing import Any
 
 import requests
@@ -27,56 +28,56 @@ def get_exchange_rate(app: Any, from_currency: str, to_currency: str) -> dict[st
             return None
         return round(float(rates[target]) / float(rates[source]), 6)
 
-    cache = getattr(app, "_fx_cache", None)
-    if cache is None:
-        cache = {"rates": {}, "updated": None, "ts": 0}
-        app._fx_cache = cache
+    # Every pair uses the same USD snapshot. Publish it as a unit.
+    cache = getattr(app, "_fx_cache", {})
+    cached = True
+    stale = False
+    if not _fresh(cache):
+        lock = app.extensions.setdefault("exchange_rate_lock", Lock())
+        acquired = lock.acquire(timeout=5)
+        try:
+            cache = getattr(app, "_fx_cache", {})
+            if not _fresh(cache):
+                if acquired and time.monotonic() >= getattr(app, "_fx_retry_after", 0):
+                    try:
+                        cache = _fetch_snapshot()
+                        app._fx_cache = cache
+                        cached = False
+                    except (requests.RequestException, ValueError, TypeError, KeyError, OverflowError, RuntimeError):
+                        app._fx_retry_after = time.monotonic() + 5
+                        app.logger.warning("Exchange rate refresh unavailable")
+                if not cache.get("rates"):
+                    raise ExchangeRateError("汇率获取失败，请稍后再试。")
+                stale = cached
+        finally:
+            if acquired:
+                lock.release()
 
-    now = time.time()
-    if cache["rates"] and now - cache["ts"] < 600:
-        rate = calculate(cache["rates"])
-        if rate is not None:
-            return {
-                "rate": rate,
-                "from_cur": source,
-                "to_cur": target,
-                "updated": cache["updated"],
-                "cached": True,
-            }
+    rate = calculate(cache["rates"])
+    if rate is None:
+        raise ExchangeRateError(f"不支持币种 {source}/{target}", 400)
+    result = dict(rate=rate, from_cur=source, to_cur=target, updated=cache["updated"], cached=cached)
+    if stale:
+        result["stale"] = True
+    return result
 
-    try:
-        response = requests.get("https://open.er-api.com/v6/latest/USD", timeout=5)
-        if response.status_code >= 400:
-            raise RuntimeError(f"HTTP {response.status_code}")
-        data = response.json()
-        if data.get("result") != "success":
-            raise RuntimeError("API returned non-success")
-        cache["rates"] = data["rates"]
-        cache["updated"] = data.get("time_last_update_utc", "")
-        cache["ts"] = now
-        rate = calculate(cache["rates"])
-        if rate is None:
-            raise ExchangeRateError(f"不支持币种 {source}/{target}", 400)
-        return {
-            "rate": rate,
-            "from_cur": source,
-            "to_cur": target,
-            "updated": cache["updated"],
-            "cached": False,
-        }
-    except ExchangeRateError:
-        raise
-    except Exception as exc:
-        app.logger.warning("exchange-rate fetch failed: %s", exc)
-        if cache["rates"]:
-            rate = calculate(cache["rates"])
-            if rate is not None:
-                return {
-                    "rate": rate,
-                    "from_cur": source,
-                    "to_cur": target,
-                    "updated": cache["updated"],
-                    "cached": True,
-                    "stale": True,
-                }
-        raise ExchangeRateError("汇率获取失败，请稍后再试。") from exc
+
+def _fresh(cache):
+    return cache.get("rates") and time.time() - cache["ts"] < 600
+
+
+def _fetch_snapshot():
+    import math
+
+    response = requests.get("https://open.er-api.com/v6/latest/USD", timeout=5)
+    if response.status_code >= 400:
+        raise ValueError("Upstream HTTP error")
+    data = response.json()
+    if not isinstance(data, dict) or data.get("result") != "success":
+        raise ValueError("Invalid exchange rate snapshot")
+    rates = data["rates"]
+    if not isinstance(rates, dict) or not rates or not all(
+        math.isfinite(float(value)) and float(value) > 0 for value in rates.values()
+    ):
+        raise ValueError("Invalid exchange rates")
+    return dict(rates=rates, updated=data.get("time_last_update_utc", ""), ts=time.time())

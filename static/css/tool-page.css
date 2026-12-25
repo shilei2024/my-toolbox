@@ -1,6 +1,6 @@
 /* Bridge retained Bootstrap form markup to the approved workspace tokens. */
 body.mv-shell:has(.mv-tool-page) { background:var(--mv-page); color:var(--mv-ink); }
-.site-main:has(.mv-tool-page) { width:100%; max-width:1320px; padding-inline:clamp(20px,3.4vw,56px); }
+.site-main:has(.mv-tool-page) { box-sizing:border-box; width:100%; max-width:1320px; padding-inline:clamp(20px,3.4vw,56px); }
 .mv-tool-page {
   --surface:var(--mv-surface); --surface-soft:var(--mv-rail); --surface-strong:var(--mv-hover);
   --ink:var(--mv-ink); --ink-muted:var(--mv-muted); --line:var(--mv-line); --line-strong:var(--mv-control);

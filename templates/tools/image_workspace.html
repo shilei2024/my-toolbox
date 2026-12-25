@@ -1,0 +1,49 @@
+{% from 'tools/_files.html' import upload with context %}
+{% set convert = tool.id == 'image_convert' %}
+<div class="pw iw" data-owner="{{ owner }}" data-max="{{ config.MAX_CONTENT_LENGTH }}">
+  <nav class="pw-tabs" aria-label="图片工作台">
+    {% for action in image_actions.values() %}
+    <a href="{{ action.route }}" data-key="{{ action.id }}" data-left="{{ balances[action.id] }}" {% if action.id == tool.id %}aria-current="page"{% endif %}>{{ icon(tool_icons[action.id],18) }}{{ action.name }}</a>
+    {% endfor %}
+  </nav>
+  <form action="{{ url_for(tool.id+'.process') }}" method="post" enctype="multipart/form-data" data-async="1" data-preview="image">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ upload('file' if convert else 'image','image/png,image/jpeg,image/webp,image/gif,image/bmp','PNG / JPEG / WebP / GIF · 转换另支持 BMP') }}
+    <p>可多选，最多 10 张。预览留在本机，提交后逐张上传，每张成功计一次。切换功能可继续使用结果。</p>
+    <div class="iw-grid">
+      <label>输出格式<select class="form-select" name="format" {% if not convert %}disabled{% endif %}>
+        <option value="">原格式</option>
+        {% for f in ['jpg','png','webp','gif','bmp'] %}<option value="{{ f }}" {% if convert and f=='jpg' %}selected{% endif %}>{{ f|upper }}</option>{% endfor %}
+      </select></label>
+      <label>质量 · JPEG / WebP<input name="quality" class="form-control" type="number" min="1" max="100" value="{{ 85 if convert else 75 }}" required></label>
+      <label>最大边长 · 像素<input name="max_edge" class="form-control" type="number" min="64" max="8000" placeholder="保持尺寸"></label>
+    </div>
+    <details id="image-edit">
+      <summary>旋转、裁剪与动画选项</summary>
+      <div class="iw-grid">
+        <label>顺时针旋转<select name="rotate" class="form-select">{% for a in [0,90,180,270] %}<option value="{{ a }}">{{ a }}°</option>{% endfor %}</select></label>
+        <label>裁剪 · 左,上,宽,高<input class="form-control" name="crop" placeholder="0,0,640,480"></label>
+      </div>
+      <p id="cropHint" role="status"></p>
+      <canvas id="cropPreview" aria-label="第一张勾选图片的本机预览" hidden></canvas>
+      <p>先校正方向，再旋转、按像素裁剪、等比缩小。裁剪参数应用于每张选中图片。</p>
+      <label><input type="checkbox" name="first_frame" value="1"> 动画仅保留首帧</label>
+    </details>
+    <p>JPEG / BMP 使用白色背景，GIF 会减少色彩。结果可继续处理 {{ [config.TEMP_FILE_TTL_MINUTES,10]|min }} 分钟，下载最多 {{ [config.TEMP_FILE_TTL_MINUTES,30]|min }} 分钟。</p>
+    <div class="tp-actions">
+      <button class="btn btn-primary" id="submitBtn">{{ '开始转换' if convert else '压缩图片' }}</button>
+      <button class="pw-link" type="button" id="resetBtn">清空</button>
+      <button class="pw-link" type="button" id="stopQueue" hidden>停止后续处理</button>
+      <span id="busy" role="status"></span>
+    </div>
+  </form>
+  <div id="errorBox" role="alert"></div>
+  <section id="result" hidden class="tp-result">
+    <h2>原图与结果</h2>
+    <div id="resultPreview"><a id="downloadLink" hidden></a></div>
+    <form id="pack" method="post" action="{{ tool.route }}/export">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary">打包下载全部结果</button>
+    </form>
+  </section>
+</div>

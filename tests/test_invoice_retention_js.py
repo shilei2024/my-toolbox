@@ -13,10 +13,9 @@ class PrinterRetentionJsTests(unittest.TestCase):
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = fs.readFileSync('templates/tools/invoice_printer/_body.html','utf8');
-const js = source.match(/<script>([\s\S]*)<\/script>/)[1].replace(/{{[^}]+}}/g,'{}');
+const js = fs.readFileSync('static/js/invoice-printer.js','utf8');
 const elements = new Map();
-const document = {addEventListener(){}, querySelector(){return null},
+const document = {currentScript:{dataset:{limits:"{}"}},addEventListener(){}, querySelector(){return null},
  getElementById(id){if(!elements.has(id))elements.set(id,{value:'5',disabled:false,classList:{add(){},remove(){}},click(){}});return elements.get(id)},
  createElement(){return {click(){}}}};
 const context = {document, console, setTimeout(){}, clearTimeout(){}, URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}},

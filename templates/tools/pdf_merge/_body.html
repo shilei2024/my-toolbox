@@ -1,19 +1,2 @@
-{% from 'tools/_files.html' import upload, result with context %}
-<p class="text-muted">选择至少两个 PDF，拖动文件或使用上下箭头调整合并顺序。</p>
-
-<form id="mergeForm" action="{{ url_for('pdf_merge.process') }}" method="post"
-      enctype="multipart/form-data" data-async="1" data-preview="pdf">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-  <input type="hidden" name="order" id="orderInput" value=""/>
-
-  {{ upload('pdfs', 'application/pdf,.pdf', 'PDF', true, 'pdfs') }}
-
-  <button id="submitBtn" type="submit" class="btn btn-primary" disabled>
-    <i class="bi bi-files"></i> 合并 PDF
-  </button>
-  <span role="status" id="busy" class="ms-2 text-muted d-none">
-    <span class="spinner-border spinner-border-sm"></span> 合并中…
-  </span>
-</form>
-
-{{ result(tool.id) }}
+<input type="hidden" name="order" id="orderInput" value="">
+<p>按列表从上至下合并，拖动或用箭头调整文件顺序。合并后可用「拆分」提取和重排页面。</p>
