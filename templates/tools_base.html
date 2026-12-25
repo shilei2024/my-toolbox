@@ -3,7 +3,8 @@
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
 <link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />
-{% if pdf_actions %}<link rel="stylesheet" href="{{ 'css/pdf-workspace.css'|static_url }}" />{% endif %}
+{% if image_actions %}<link rel="stylesheet" href="{{ 'css/image-workspace.css'|static_url }}">{% endif %}
+{% if pdf_actions or image_actions %}<link rel="stylesheet" href="{{ 'css/pdf-workspace.css'|static_url }}" />{% endif %}
 {% if tool.id in ['fcst_merge','invoice_printer','reimbursement'] %}
 <link rel="stylesheet" href="{{ 'css/tool-business.css'|static_url }}" />
 {% endif %}
@@ -50,7 +51,7 @@
       {% if compact %}
       <section>
         <h2>{{ icon('grid',16) }} {{ '其他 PDF 工具' if pdf_actions else '同类工具' }}</h2>
-        {% for other in catalog if other.category == group and other.id != tool.id and not other.external_url and other.id != 'ai_image' and (not pdf_actions or other not in pdf_actions) %}
+        {% for other in catalog if other.category == group and other.id != tool.id and not other.external_url and other.id != 'ai_image' and (not pdf_actions or other not in pdf_actions) and (not image_actions or other.id not in image_actions) %}
         <a href="{{ other.route }}">{{ icon(tool_icons.get(other.id,'grid'),17) }}{{ other.name }}{{ icon('right',14) }}</a>
         {% endfor %}
       </section>
@@ -61,7 +62,9 @@
 </article>
 {% endblock %}
 {% block scripts_extra %}
-{% if pdf_actions %}
+{% if image_actions %}
+<script src="{{ 'js/image-workspace.js'|static_url }}"></script>
+{% elif pdf_actions %}
 <script src="{{ 'js/pdf-workspace.js'|static_url }}"></script>
 {% else %}
 <script src="{{ 'js/tool-page.js'|static_url }}"></script>

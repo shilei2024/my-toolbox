@@ -377,6 +377,9 @@ try:
         if 'data-async="1"' in body:
             workspace = t["id"] in {"pdf_merge", "pdf_split", "pdf_rotate", "pdf_watermark", "pdf_compress"}
             handler = "js/pdf-workspace.js" if workspace else "js/result.js"
+            if t["id"] in {"image_convert", "image_compress"}:
+                handler = "js/image-workspace.js"
+                workspace = True
             if body.count(handler) != 1 or (workspace and "js/result.js" in body):
                 mismatches.append(f"{t['id']}(检查唯一提交处理器 {handler})")
             # 渲染后的 action 应指向 /process 或 /generate

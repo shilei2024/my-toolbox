@@ -80,9 +80,11 @@ class ResultBatch:
         except FileExistsError:
             return False
 
+    suffix = "pdf"
+
     def stage(self, index: int, data: bytes):
         self.check()
-        name = f"{self.prefix}_{index}.pdf"
+        name = f"{self.prefix}_{index}.{self.suffix}"
         self.staged.append(self.root / name)
         stage_download(name, data)
         if self.staged[-1].stat().st_size != len(data):
@@ -132,7 +134,7 @@ class ResultBatch:
             abort(404)
         if reuse and data["issued"] + 600 <= time.time():
             raise BatchError("结果已超过 10 分钟的继续处理期限，请下载后重新选择。", 410)
-        path = self.root / f"{self.prefix}_{index}.pdf"
+        path = self.root / f"{self.prefix}_{index}.{self.suffix}"
         if not path.is_file() or path.is_symlink() or path.stat().st_size != data["files"][index]["size"]:
             abort(404)
         return path
@@ -141,4 +143,4 @@ class ResultBatch:
         payload = self.read()
         self.manifest.unlink(missing_ok=True)
         for i in range(len(payload["files"])):
-            (self.root / f"{self.prefix}_{i}.pdf").unlink(missing_ok=True)
+            (self.root / f"{self.prefix}_{i}.{self.suffix}").unlink(missing_ok=True)

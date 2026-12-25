@@ -1,0 +1,12 @@
+.iw-grid,.iw-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:12px;margin-block:16px}
+.iw summary {cursor:pointer;color:var(--mv-accent);padding-block:8px}
+.iw #resultPreview {display:block;text-align:left}
+.iw .iw-pair {grid-template-columns:repeat(2,minmax(0,1fr));background:var(--mv-rail);border-radius:var(--mv-r);padding:10px}
+.iw .iw-pair img {display:block;width:100%;height:130px;object-fit:contain}
+.iw .iw-pair a {color:var(--mv-accent)}
+.iw .tp-upload li {flex-wrap:wrap}
+@media(max-width:680px){.iw .tp-upload li label{flex-basis:calc(100% - 60px)}}
+.iw .tp-upload li label {flex:1;min-width:120px}
+.iw #busy {overflow-wrap:anywhere}
+.iw #resultPreview button {font:inherit}
+.iw [inert] {opacity:.68}
