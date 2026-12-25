@@ -46,14 +46,26 @@ def process():
         elif from_format in ("csv", "tsv"):
             delim = "\t" if from_format == "tsv" else ","
             reader = csv.DictReader(io.StringIO(text), delimiter=delim)
-            data = [dict(row) for row in reader]
+            headers = reader.fieldnames or []
+            if len(set(headers)) != len(headers) or not all(h.strip() for h in headers):
+                return jsonify(error="列名不能为空或重复"), 400
+            data = list(reader)
+            if any(None in row or None in row.values() for row in data):
+                return jsonify(error="数据列数与表头不一致"), 400
         else:
             return jsonify(error=f"不支持的输入格式：{from_format}"), 400
 
         if not data:
             return jsonify(error="解析后数据为空"), 400
 
-        # Convert to target format
+        if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+            return jsonify(error="请输入对象或对象数组"), 400
+        headers = list(dict.fromkeys(key for row in data for key in row))
+        if to_format != "json":
+            if not headers or len(headers) * len(data) > 500000 or len(headers) > 16384:
+                return jsonify(error="请提供有效字段并将表格控制在 50 万单元格以内"), 400
+            if any(isinstance(v, (dict, list)) for row in data for v in row.values()):
+                return jsonify(error="嵌套字段请先展开再导出表格"), 400
         if to_format == "json":
             result = json.dumps(data, ensure_ascii=False, indent=2)
             commit_usage("data_convert", success=True)
@@ -62,7 +74,7 @@ def process():
         elif to_format in ("csv", "tsv"):
             delim = "\t" if to_format == "tsv" else ","
             buf = io.StringIO()
-            writer = csv.DictWriter(buf, fieldnames=data[0].keys(), delimiter=delim)
+            writer = csv.DictWriter(buf, fieldnames=headers, delimiter=delim)
             writer.writeheader()
             writer.writerows(data)
             commit_usage("data_convert", success=True)
@@ -73,12 +85,17 @@ def process():
 
             wb = Workbook()
             ws = wb.active
-            headers = list(data[0].keys())
+            if any(len(str(v)) > 32767 for v in headers + [v for row in data for v in row.values()]):
+                return jsonify(error="Excel 单元格文字过长"), 400
             ws.append(headers)
             for row in data:
                 ws.append([row.get(h, "") for h in headers])
 
             buf = io.BytesIO()
+            for row in ws:
+                for cell in row:
+                    if cell.data_type in ("f", "e"):
+                        cell.data_type = "s"
             wb.save(buf)
             buf.seek(0)
 
@@ -104,9 +121,9 @@ def process():
     except json.JSONDecodeError as e:
         commit_usage("data_convert", success=False, message=str(e))
         return jsonify(error=f"JSON 解析失败：{e}"), 400
-    except Exception as e:
-        commit_usage("data_convert", success=False, message=str(e))
-        return jsonify(error=f"转换失败：{e}"), 500
+    except Exception:
+        commit_usage("data_convert", success=False, message="表格转换失败")
+        return jsonify(error="无法导出，请检查数据类型及非法字符"), 400
 
 
 @tool_bp.get("/download/<filename>")

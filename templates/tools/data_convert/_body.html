@@ -1,5 +1,5 @@
 {% from 'tools/_editor.html' import editors, copy, clear %}
-<p class="text-muted">CSV ↔ JSON ↔ Excel(.xlsx) ↔ TSV 数据格式互转。</p>
+<p class="text-muted">CSV、TSV、JSON 互转，也可导出 XLSX。CSV / TSV 保留原文，请勿在表格软件中执行不可信公式。</p>
 
 <div class="row g-2 mb-3 align-items-end">
   <div class="col-md-3">
@@ -51,9 +51,10 @@
       fd.set('from', document.getElementById('fromFormat').value);
       fd.set('to', document.getElementById('toFormat').value);
       fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("data_convert.process") }}', {method:'POST', body:fd});
+      const r = await fetch('{{ url_for("data_convert.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
       const d = await r.json();
       if(d.ok){
+        document.getElementById('dataInput').dispatchEvent(new CustomEvent('converted',{bubbles:true,detail:d.mode==='file'?null:fd.get('to')}));
         if(d.mode === 'file'){
           document.getElementById('dataOutput').value = `已生成文件: ${d.filename} (${d.size} bytes)`;
           document.getElementById('downloadLink').href = d.url;

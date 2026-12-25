@@ -2,6 +2,9 @@
 {% from "workspace/icons.html" import icon, tool_icons %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
+{% if tool.id in ['text_dedup','markdown_preview','data_convert','color_convert','unit_convert'] %}
+<link rel="stylesheet" href="{{ 'css/text-actions.css'|static_url }}">
+{% endif %}
 <link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />
 {% if image_actions %}<link rel="stylesheet" href="{{ 'css/image-workspace.css'|static_url }}">{% endif %}
 {% if pdf_actions or image_actions %}<link rel="stylesheet" href="{{ 'css/pdf-workspace.css'|static_url }}" />{% endif %}
@@ -62,6 +65,9 @@
 </article>
 {% endblock %}
 {% block scripts_extra %}
+{% if tool.id in ['text_dedup','markdown_preview','data_convert'] %}
+<script src="{{ 'js/text-actions.js'|static_url }}" data-worker="{{ 'js/text-count.js'|static_url }}"></script>
+{% endif %}
 {% if image_actions %}
 <script src="{{ 'js/image-workspace.js'|static_url }}"></script>
 {% elif pdf_actions %}

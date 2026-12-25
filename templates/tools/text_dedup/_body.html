@@ -65,7 +65,7 @@ apple</textarea>
     fd.set('keep_empty', document.getElementById('keepEmpty').checked ? '1' : '');
     fd.set('csrf_token', CSRF);
     try {
-      const r = await fetch('{{ url_for("text_dedup.process") }}', {method:'POST', body:fd});
+      const r = await fetch('{{ url_for("text_dedup.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
       const d = await r.json();
       if(d.ok){
         document.getElementById('dedupOutput').value = d.result;

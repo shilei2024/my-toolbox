@@ -52,3 +52,19 @@ class WorkspaceTests04(unittest.TestCase):
         Image.new('RGB',(20,20),'red').save(raw,'GIF',save_all=True,append_images=[Image.new('RGB',(20,20),'blue')])
         raw.seek(0)
         self.assertEqual(self.post('image-compress', image=(raw,'x.gif')).status_code, 400)
+
+    def test_text(self):
+        self.assertEqual(self.post('text-dedup', text=' A \na\nB', trim='1', ignore_case='1').json['result'], 'A\nB')
+        self.assertEqual(self.post('color-convert', color='rgb(999,0,0)').status_code, 400)
+        r = self.post('unit-convert', value='1', category='storage', from_unit='B', to_unit='PB')
+        self.assertGreater(r.json['result'], 0)
+        with patch.dict(self.app.config, ANON_FREE_LIMIT=1):
+            self.assertEqual(self.post('text-dedup', text='a').status_code, 429)
+        data = {'from':'json', 'to':'csv', 'text':'[{"a":1},{"b":"=2+2"}]'}
+        self.assertIn('a,b', self.post('data-convert', **data).json['result'])
+        data['to'] = 'xlsx'
+        out = self.post('data-convert', **data).json
+        from openpyxl import load_workbook
+        with self.c.get(out['url']) as res:
+            cell = load_workbook(io.BytesIO(res.data)).active['B3']
+            self.assertEqual((cell.value,cell.data_type), ('=2+2','s'))

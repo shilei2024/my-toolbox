@@ -9,3 +9,9 @@
 每张一次显式提交，原件预览、选择及串行队列在本地。为保留权益和 ICC，Pillow 在服务器做方向、旋转、像素裁剪、等比缩小和编码。JPEG/BMP 合白底，GIF 降色，动画只允许确认后取首帧。输入 2500 万像素，批次最多 10 张。原入口及旧下载保留，成功结果引用和 ZIP 按当前登录复核。停止仅影响后续项。image_to_pdf 与 qr_gen 保持独立。21 项和 34 子测试通过，含方向、透明度、动图保护、跨会话、额度和 ZIP。Chrome 两张 800×600 合成图裁剪为 360×240 后转 JPG。热态存在增加，另轮 92.1 ms，需复测。
 
 热态中位数由 85.9 ms（首轮 618.6） 至 102.4 ms（首轮 431.2）。[image1440](../ui-redesign/toolkit-phase04/image1440.png) · [image390](../ui-redesign/toolkit-phase04/image390.png) · [compare](../ui-redesign/toolkit-phase04/compare.png)
+
+## 02 文本 · 5 项
+
+text_dedup、markdown_preview、data_convert 共用查找、替换、撤销、结果复用、复制、逐行对比与延时统计，5 万字符起按需 Worker。多行批处理只在去重和表格语义下执行，Markdown 手动提交防重。修复去重 trim、异构列并集、CSV 列错位和 XLSX 文本被识别为公式。CSV 保留原文，打开不可信公式仍需注意。unit_convert 保留极小值，color_convert 拒绝越界。22 项及 34 子测试通过，覆盖额度、XLSX 和边界。浏览器去重后回填、撤销、3 次替换与对比成功。
+
+热态中位数由 82.4 ms（首轮 154.7） 至 89.0 ms（首轮 323）。[text1440](../ui-redesign/toolkit-phase04/text1440.png) · [text390](../ui-redesign/toolkit-phase04/text390.png)

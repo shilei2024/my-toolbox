@@ -1,6 +1,7 @@
 """Unit converter — length, weight, temperature, storage, time."""
 from __future__ import annotations
 
+import math
 from flask import Blueprint, jsonify, render_template, request
 
 from auth.decorators import commit_usage, remaining_for, require_usage
@@ -50,6 +51,8 @@ def process():
 
     try:
         value = float(value_str)
+        if not math.isfinite(value):
+            raise ValueError
     except ValueError:
         return jsonify(error="请输入有效的数字"), 400
 
@@ -87,6 +90,8 @@ def process():
     # Convert to base then to target
     base_value = value * units[from_unit]
     result = base_value / units[to_unit]
+    if not math.isfinite(result):
+        return jsonify(error="数值超出范围"), 400
 
     commit_usage("unit_convert", success=True)
-    return jsonify(ok=True, result=round(result, 8))
+    return jsonify(ok=True, result=float(f"{result:.14g}"))

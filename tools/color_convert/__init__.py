@@ -31,6 +31,8 @@ def process():
 
     raw = raw.lstrip("#").strip()
     try:
+        if len(raw) in (3, 6) and any(c not in "0123456789abcdefABCDEF" for c in raw):
+            return jsonify(error="HEX 颜色无效"), 400
         if len(raw) == 6:
             r = int(raw[0:2], 16)
             g = int(raw[2:4], 16)
@@ -41,12 +43,16 @@ def process():
             b = int(raw[2] * 2, 16)
         elif raw.startswith("rgb"):
             nums = raw.replace("rgb(", "").replace(")", "").split(",")
-            r, g, b = int(nums[0]), int(nums[1]), int(nums[2])
+            r, g, b = map(int, nums)
+            if not all(0 <= n <= 255 for n in (r, g, b)):
+                return jsonify(error="RGB 分量需在 0–255 之间"), 400
         elif raw.startswith("hsl"):
             nums = raw.replace("hsl(", "").replace(")", "").split(",")
             h = float(nums[0]) / 360.0
             s = float(nums[1].strip().rstrip("%")) / 100.0
             l = float(nums[2].strip().rstrip("%")) / 100.0
+            if len(nums) != 3 or not (0 <= h <= 1 and 0 <= s <= 1 and 0 <= l <= 1):
+                return jsonify(error="HSL 需要 0–360 度和两个 0–100% 分量"), 400
             r, g, b = colorsys.hls_to_rgb(h, l, s)
             r, g, b = int(r * 255), int(g * 255), int(b * 255)
         else:

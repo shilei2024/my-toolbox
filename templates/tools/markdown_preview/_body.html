@@ -53,15 +53,18 @@ def hello():
   const preview = document.getElementById('mdPreview');
 
   async function render(){
+    const button = document.getElementById('renderBtn');
+    if(button.disabled)return;
     const text = input.value;
     if(!text.trim()){ preview.innerHTML='<span class="text-muted">输入 Markdown 后点击渲染</span>'; return; }
     try {
+      button.disabled=true;
       const fd = new FormData(); fd.set('text', text); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("markdown_preview.process") }}', {method:'POST', body:fd});
+      const r = await fetch('{{ url_for("markdown_preview.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
       const d = await r.json();
       if(d.ok){ preview.innerHTML = d.html; }
       else { preview.textContent = (d && d.error) ? ('渲染失败: ' + d.error) : '渲染失败'; }
-    } catch(e){ preview.textContent = '渲染失败，请稍后重试。'; }
+    } catch(e){ preview.textContent = '渲染失败，请稍后重试。'; } finally {button.disabled=false;}
   }
 
   document.getElementById('renderBtn').onclick = render;
