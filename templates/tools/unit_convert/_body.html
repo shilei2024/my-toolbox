@@ -74,8 +74,8 @@
     fd.set('csrf_token', CSRF);
     document.getElementById('errorBox').classList.add('d-none');
     try {
-      const r = await fetch('{{ url_for("unit_convert.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("unit_convert.process") }}', fd);
+      if (!d) return;
       if(d.ok){
         document.getElementById('resultValue').textContent = d.result;
         const fromU = label(document.getElementById('fromUnit').value);

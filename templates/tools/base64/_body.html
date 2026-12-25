@@ -72,8 +72,8 @@
     document.getElementById('errorBox').classList.add('d-none');
     document.getElementById('decodedPreview').classList.add('d-none');
     try {
-      const r = await fetch('{{ url_for("base64.process") }}', { method:'POST', headers:{Accept:'application/json'},body:fd });
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("base64.process") }}', fd);
+      if (!d) return;
       if (d.ok) {
         document.getElementById('b64Output').value = d.result || '';
         if (d.url) {

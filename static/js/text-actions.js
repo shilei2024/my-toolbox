@@ -1,30 +1,10 @@
 // Plain text utilities only. No network, persistence or HTML interpretation.
 (() => {
   const panel = document.querySelector('.tp-editor');
-  const input = panel?.querySelector('textarea:not([readonly])');
+  const input = panel?.querySelector('textarea:not([readonly]):not(.edit-tools textarea)');
   if (!input) return;
   const output = panel.querySelector('textarea[readonly]');
-  const bar = document.createElement('div');
-  bar.className = 'edit-tools';
-  bar.innerHTML = `<div class="tp-actions">
-    <output aria-live="polite"></output>
-    <button type="button" data-edit="reuse">结果作输入</button>
-    <button type="button" data-edit="undo" disabled>撤销操作</button>
-    <button type="button" data-edit="copy">复制输入</button>
-    <button type="button" data-edit="find" aria-expanded="false">查找替换</button>
-    <button type="button" data-edit="compare">对比</button>
-    </div>
-    <div class="tp-actions" hidden>
-      <input type="text" class="form-control" placeholder="查找文字" aria-label="查找文字">
-      <input type="text" class="form-control" placeholder="替换为" aria-label="替换为">
-      <button type="button" data-edit="next">下一个</button>
-      <button type="button" data-edit="replace">全部替换</button>
-    </div>
-    <details><summary>与另一份文本对比 · 本机处理</summary>
-      <textarea class="form-control" rows="4" autocomplete="off" spellcheck="false" aria-label="对照文本" placeholder="粘贴对照文本后点“对比”"></textarea>
-    </details>
-    <pre tabindex="0" hidden></pre><small role="status"></small>`;
-  panel.prepend(bar);
+  const bar = panel.querySelector('.edit-tools');
   input.autocomplete='off';
   input.spellcheck=false;
   const [find, replacement] = bar.querySelectorAll('input');
@@ -54,9 +34,15 @@
       }
       stats.textContent = text.length+' UTF-16 单元';
       if(window.Worker){
-        worker = new Worker(src);
-        worker.onmessage = e => {stats.textContent = e.data;worker.terminate();worker=null;};
-        worker.postMessage(text);
+        const counter = new Worker(src);
+        worker = counter;
+        counter.onmessage = e => {
+          counter.terminate();
+          if (worker !== counter) return;
+          stats.textContent = e.data;
+          worker = null;
+        };
+        counter.postMessage(text);
       }
     },160);
   }

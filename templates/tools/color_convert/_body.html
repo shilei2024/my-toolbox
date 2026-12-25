@@ -51,8 +51,8 @@
     document.getElementById('errorBox').classList.add('d-none');
     try {
       const fd = new FormData(); fd.set('color', v); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("color_convert.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("color_convert.process") }}', fd);
+      if (!d) return;
       if(d.ok){
         document.getElementById('resHex').textContent = d.hex;
         document.getElementById('resRgb').textContent = d.rgb;

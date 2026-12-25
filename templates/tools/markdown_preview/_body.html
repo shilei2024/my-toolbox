@@ -60,8 +60,8 @@ def hello():
     try {
       button.disabled=true;
       const fd = new FormData(); fd.set('text', text); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("markdown_preview.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("markdown_preview.process") }}', fd);
+      if (!d) return;
       if(d.ok){ preview.innerHTML = d.html; }
       else { preview.textContent = (d && d.error) ? ('渲染失败: ' + d.error) : '渲染失败'; }
     } catch(e){ preview.textContent = '渲染失败，请稍后重试。'; } finally {button.disabled=false;}

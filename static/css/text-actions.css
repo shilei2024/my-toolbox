@@ -6,7 +6,7 @@
 .edit-tools {margin-bottom:16px;padding-bottom:10px;border-bottom:var(--mv-border)}
 .edit-tools button {background:var(--mv-rail);border:var(--mv-border);border-radius:var(--mv-r-field);min-height:36px;padding:6px 10px;color:var(--mv-accent);cursor:pointer}
 .edit-tools button:disabled {color:var(--mv-muted);opacity:.65}
-.edit-tools output {margin-right:auto;color:var(--mv-muted);font-size:var(--mv-caption)}
+.edit-tools output {min-height:1.5em;margin-right:auto;color:var(--mv-muted);font-size:var(--mv-caption)}
 .edit-tools input {flex:1;min-width:115px;border:1px solid var(--mv-control);padding:6px;color:var(--mv-ink)}
 .edit-tools .tp-actions {margin-top:8px}
 .edit-tools pre {padding:12px;background:var(--mv-rail);color:var(--mv-ink);white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}

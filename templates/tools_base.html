@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "workspace/icons.html" import icon, tool_icons %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
+{% set text_actions = tool.id in ['text_dedup','markdown_preview','data_convert','json_formatter','url_codec','base64','hash_calc','regex_tester','sql_formatter'] %}
 {% block head_extra %}
 {% if tool.id in ['text_dedup','markdown_preview','data_convert','color_convert','unit_convert','base64','url_codec','timestamp','hash_calc','regex_tester','json_formatter','sql_formatter','uuid_gen'] %}
 <link rel="stylesheet" href="{{ 'css/text-actions.css'|static_url }}">
@@ -16,7 +17,7 @@
 {% set entry = catalog|selectattr('id','equalto',tool.id)|first %}
 {% set group = entry.category if entry else 'other' %}
 {% set compact = group in ['pdf', 'image'] %}
-<article class="mv-tool-page" data-group="{{ group }}" data-id="{{ tool.id }}">
+<article class="mv-tool-page" data-group="{{ group }}" data-id="{{ tool.id }}"{% if not pdf_actions and not image_actions %} data-workspace="{{ tool_request_owner() }}"{% endif %}>
   <header class="tp-heading mv-ui">
     <span class="tp-glyph">{{ icon(tool_icons.get(tool.id,'grid'),24) }}</span>
     <div>
@@ -34,6 +35,7 @@
   </header>
   <div class="tp-layout{{ ' tp-files' if compact }}">
     <div class="tp-panel{{ ' tp-editor' if group in ['developer','text'] }}">
+      {% if text_actions %}{% include 'tools/_text_actions.html' %}{% endif %}
       {% if group == 'developer' and tool.id not in ['timestamp','uuid_gen'] %}
       <p class="text-muted">编辑、查找及对比在本页完成。执行工具会向本站提交内容，请先移除密钥和访问凭据。</p>
       {% endif %}
@@ -68,7 +70,7 @@
 </article>
 {% endblock %}
 {% block scripts_extra %}
-{% if tool.id in ['text_dedup','markdown_preview','data_convert','json_formatter','url_codec','base64','hash_calc','regex_tester','sql_formatter'] %}
+{% if text_actions %}
 <script defer src="{{ 'js/text-actions.js'|static_url }}" data-worker="{{ 'js/text-count.js'|static_url }}"></script>
 {% endif %}
 {% if image_actions %}

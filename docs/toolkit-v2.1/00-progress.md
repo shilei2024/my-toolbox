@@ -1,12 +1,18 @@
 # MAVIS 2.1 工具整合、架构设计与性能审计
 
-2026-12-25 · Phase 04 本地验证 · 基线 `9d74e75` · 未发布
+2026-12-25 · Phase 05 本地性能专项与验收 · 基线 `4e16aa9` · 未发布
+
+## Phase 05 · 等待用户体验与发布前复核
+
+[性能对比和复测](20-phase05-performance.md) · [全站回归、安全、发布与回滚](21-phase05-acceptance.md) · [29 项工具与旧路径](18-upgrade-matrix.md)
+
+本阶段暂停新增功能。完成首页额度批量查询、汇率并发合并、发票脚本缓存、编辑器反馈与防重、图片操作重放保护和报销原件事务验证。弱网热访问仍超过 300 ms。没有真实用户 P75 结论。继续使用 `feature/mavis-toolkit-v2.1`，未提交时须保留工作区和新增文件。待同构预览、Linux 和移动认证 PostgreSQL 16 验证、跨实例存储复核及用户明确授权，禁止合并生产主线或部署。下方是历史记录。
 
 ## Phase 04 · 工具整合与统一搜索
 
-用户已验收 PDF。图片、文本、开发、业务分批落地，之后修复时间戳接口兼容、离线映射操作与图片预览。按 [29 项迁移状态](18-upgrade-matrix.md) 查看归属和限制，按 [实测、截图与复现](17-phase04.md) 查看剩余验证。当前分支 `feature/mavis-toolkit-v2.1`，用 `git log -1 --format=%H -- docs/toolkit-v2.1/17-phase04.md` 查验本轮交付快照。阶段判断以此处为准，下方及 16 为历史记录。尚未批准发布。
+用户已验收 PDF。图片、文本、开发、业务分批落地，之后修复时间戳接口兼容、离线映射操作与图片预览。按 [29 项迁移状态](18-upgrade-matrix.md) 查看归属和限制，按 [实测、截图与复现](17-phase04.md) 查看剩余验证。当前分支 `feature/mavis-toolkit-v2.1`，用 `git log -1 --format=%H -- docs/toolkit-v2.1/17-phase04.md` 查验本轮交付快照。尚未批准发布。
 
-[当前停工与换机交接](19-phase04-handover.md) · [Phase 03 历史交接](16-handover.md)
+[Phase 04 换机交接](19-phase04-handover.md) · [Phase 03 历史交接](16-handover.md)
 
 ## Phase 03 · PDF 综合工作台
 

@@ -81,6 +81,10 @@ class ToolRegistrySyncTest(unittest.TestCase):
         self.assertNotIn("使用提示", body)
         self.assertNotIn("只在当前浏览器本地处理", body)
         self.assertNotIn("单个 ZIP 最大", body)
+        self.assertIn('/static/js/invoice-printer.js?v=', body)
+        with app.test_client().get('/static/js/invoice-printer.js') as script:
+            self.assertEqual(script.status_code, 200)
+            body += script.get_data(as_text=True)
         self.assertIn('data-action="clear-all"', body)
         self.assertIn('data-remove-queue-id=', body)
         self.assertIn('id="ipArchiveErrors"', body)

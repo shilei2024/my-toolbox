@@ -156,10 +156,17 @@ def create_image_tool(tool):
     @bp.post("/process")
     @limiter.limit(lambda: current_app.config["RATELIMIT_TOOL"])
     @scoped
-    @require_usage(tool)
+    @require_usage(tool, workspace_batch=True)
     def process():
         ajax = convert or request.accept_mimetypes.best == "application/json" or request.is_json
-        batch = ImageBatch(tool, secrets.token_hex(16))
+        key = request.headers.get("Idempotency-Key", secrets.token_hex(16))
+        try:
+            batch = ImageBatch(tool, key)
+            batch.claim()
+        except BatchError as exc:
+            return jsonify(error=str(exc)), exc.status
+        except OSError:
+            return jsonify(error="暂时无法确认操作，请稍后重试。"), 503
         try:
             raw, original = source(convert)
             data, fmt, (w, h) = transform(raw, convert)
@@ -170,7 +177,6 @@ def create_image_tool(tool):
                 response = send_file(io.BytesIO(data), mimetype=mime, as_attachment=True, download_name=name)
                 commit_usage(tool)
                 return response
-            batch.claim()
             batch.stage(0, data)
             payload = dict(ok=True, filename=name, mime=mime, size=len(data), files=[dict(size=len(data))],
                            url=url_for(tool+".download", filename=name), original_size=len(raw), width=w, height=h)

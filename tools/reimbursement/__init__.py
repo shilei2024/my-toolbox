@@ -389,22 +389,35 @@ def upload():
     owner_type, owner_id = _rb_owner()
     try:
         attachment, created = persist_original(original, owner_type, owner_id)
+        # Avoid reloading the entire blob from an expired ORM row after commit.
+        safe_name, stored_original, stored_size = attachment.stored_name, attachment.original_name, attachment.file_size
+        if created:
+            # Publish the durable original and its usage together. A lost
+            # quota race must leave neither an attachment nor a local copy.
+            commit_usage("reimbursement", commit=False)
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
         return jsonify(error="文件正在保存，请重试"), 409
-    safe_name = attachment.stored_name
     file_id, ext = Path(safe_name).stem, Path(safe_name).suffix
     if not created:
         url = f"/tools/reimbursement/preview/{safe_name}"
         return jsonify(success=True, duplicate=True, file_id=file_id, filename=safe_name,
-            original_url=url, full_url=url, preview_url=url, original_name=attachment.original_name,
-            size=attachment.file_size)
+            original_url=url, full_url=url, preview_url=url, original_name=stored_original,
+            size=stored_size)
     upload_dir = Path(current_app.config["UPLOAD_DIR"]) / "reimbursement"
-    upload_dir.mkdir(parents=True, exist_ok=True)
     filepath = upload_dir / safe_name
-    filepath.write_bytes(original.data)
     raw_bytes = original.data
+    try:
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory(dir=upload_dir) as staging:
+            cached = Path(staging) / safe_name
+            cached.write_bytes(raw_bytes)
+            cached.replace(filepath)
+    except OSError:
+        # The authenticated preview route can read the committed original.
+        current_app.logger.warning("Invoice preview cache unavailable")
 
     # PDF 只渲染一次 200px 缩略图供列表使用。此前还会额外渲染 1600px 预览图
     # 并写盘，但前端一律用原件 iframe 展示，那份渲染是纯耗时（扫描版 PDF 尤甚）。
@@ -416,7 +429,7 @@ def upload():
         try:
             import base64 as b64
             import fitz
-            doc = fitz.open(str(filepath))
+            doc = fitz.open(stream=raw_bytes, filetype="pdf")
             try:
                 page = doc[0]
                 zoom = 200 / page.rect.height
@@ -436,7 +449,7 @@ def upload():
             import base64 as b64
             import io as _io
             from PIL import Image
-            img = Image.open(str(filepath))
+            img = Image.open(io.BytesIO(raw_bytes))
             w, h = img.size
             if h > 200:
                 img = img.resize((int(w * 200 / h), 200), Image.LANCZOS)
@@ -445,8 +458,6 @@ def upload():
             thumb_b64 = b64.b64encode(buf.getvalue()).decode("ascii")
         except Exception:
             pass
-
-    commit_usage("reimbursement")
 
     return jsonify(
         success=True,
@@ -457,7 +468,7 @@ def upload():
         preview_url=f"/tools/reimbursement/preview/{preview_filename}",
         full_url=f"/tools/reimbursement/preview/{full_preview_filename}",
         thumb_b64=thumb_b64,
-        size=filepath.stat().st_size,
+        size=len(raw_bytes),
     )
 
 

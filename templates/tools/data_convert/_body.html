@@ -51,8 +51,8 @@
       fd.set('from', document.getElementById('fromFormat').value);
       fd.set('to', document.getElementById('toFormat').value);
       fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("data_convert.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("data_convert.process") }}', fd);
+      if (!d) return;
       if(d.ok){
         document.getElementById('dataInput').dispatchEvent(new CustomEvent('converted',{bubbles:true,detail:d.mode==='file'?null:fd.get('to')}));
         if(d.mode === 'file'){

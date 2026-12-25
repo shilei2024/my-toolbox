@@ -56,8 +56,8 @@
     document.getElementById('errorBox').classList.add('d-none');
     document.getElementById('result').classList.add('d-none');
     try {
-      const r = await fetch('{{ url_for("hash_calc.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("hash_calc.process") }}', fd);
+      if (!d) return;
       if(d.ok){
         document.getElementById('hashResult').textContent = d.result;
         document.getElementById('hashSource').textContent = `${d.algo} · ${d.source}`;

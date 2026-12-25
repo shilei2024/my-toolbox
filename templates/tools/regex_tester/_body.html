@@ -50,8 +50,8 @@ Test 89abc 0.5</textarea>
     try {
       const fd = new FormData();
       fd.set('pattern', pattern); fd.set('text', text); fd.set('flags', flags); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("regex_tester.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("regex_tester.process") }}', fd);
+      if (!d) return;
       if(d.ok){
         document.getElementById('matchCount').textContent = d.count;
         document.getElementById('highlighted').textContent = d.highlighted;

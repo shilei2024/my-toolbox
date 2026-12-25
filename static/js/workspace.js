@@ -82,7 +82,23 @@
   const from = $('#fxFromCode'), to = $('#fxToCode');
   const formula = $('#fxFormula'), time = $('#rateTime');
   const refresh = $('[data-mv=refresh]');
+  const pending = new Map();
   let generation = 0;
+  function lookup(url) {
+    if (!pending.has(url)) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const task = fetch(url, {signal:controller.signal}).then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
+      }).finally(() => {
+        clearTimeout(timer);
+        pending.delete(url);
+      });
+      pending.set(url, task);
+    }
+    return pending.get(url);
+  }
   async function rate() {
     const id = ++generation;
     refresh.disabled = true;
@@ -92,10 +108,9 @@
     formula.textContent = '正在获取汇率';
     formula.classList.add('mv-skeleton');
     try {
-      const response = await fetch('/api/exchange-rate?from=' + from.textContent + '&to=' + to.textContent);
-      const data = await response.json();
+      const data = await lookup('/api/exchange-rate?from=' + from.textContent + '&to=' + to.textContent);
       if (id !== generation) return;
-      if (!response.ok || !Number.isFinite(data.rate)) throw Error();
+      if (!Number.isFinite(data.rate)) throw Error();
       const number = document.createElement('strong');
       number.id = 'rateValue';
       number.textContent = data.rate.toFixed(6);
@@ -103,6 +118,7 @@
       if (data.updated && Number.isFinite(Date.parse(data.updated))) {
         time.textContent = '更新于 ' + new Date(data.updated).toISOString().slice(0,10);
       }
+      if (data.stale) time.textContent = '上次缓存 · ' + (time.textContent || '更新时间未知');
     } catch {
       if (id === generation) {
         formula.textContent = '汇率获取失败，请刷新重试';
@@ -121,6 +137,13 @@
     rate();
   };
   refresh.onclick = rate;
-  rate();
-  setInterval(rate, 300000);
+  let lastRefresh = 0;
+  function refreshIfVisible() {
+    if (document.hidden || Date.now() - lastRefresh < 300000) return;
+    lastRefresh = Date.now();
+    rate();
+  }
+  document.addEventListener('visibilitychange', refreshIfVisible);
+  requestAnimationFrame(refreshIfVisible);
+  setInterval(refreshIfVisible, 300000);
 })();

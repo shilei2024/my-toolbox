@@ -222,7 +222,7 @@ def create_pdf_tool(tool, action):
     @bp.post("/process")
     @limiter.limit(lambda: current_app.config["RATELIMIT_TOOL"])
     @scoped
-    @require_usage(tool)
+    @require_usage(tool, workspace_batch=True)
     def process():
         require_access(tool)
         ajax = request.accept_mimetypes.best == "application/json" or request.is_json or tool == "pdf_compress"

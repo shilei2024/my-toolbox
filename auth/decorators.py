@@ -163,7 +163,7 @@ def workspace_remaining(ids):
 # -----------------------------------------------------------------------------
 # The decorator
 # -----------------------------------------------------------------------------
-def require_usage(tool_id: str) -> Callable:
+def require_usage(tool_id: str, *, workspace_batch: bool = False) -> Callable:
     """
     Gate a view: anonymous users must have a free trial slot, logged-in users
     must have daily quota. On success, the counter is *not* bumped yet — call
@@ -171,14 +171,34 @@ def require_usage(tool_id: str) -> Callable:
     """
 
     def decorator(view_func: Callable) -> Callable:
+        def execute(*args, **kwargs):
+            key = request.headers.get("Idempotency-Key")
+            if workspace_batch or key is None:
+                return view_func(*args, **kwargs)
+
+            # Stateless tools keep only a short-lived claim, never input or output.
+            from utils.tool_results import BatchError, ResultBatch, workspace_owner
+
+            if request.headers.get("X-Workspace") != workspace_owner():
+                return jsonify(error="登录状态已变化，请刷新页面。"), 403
+            try:
+                batch = ResultBatch(tool_id, key)
+                batch.claim()
+            except BatchError as exc:
+                return jsonify(error="操作已提交或标识无效，请核对使用记录。"), exc.status
+            except OSError:
+                return jsonify(error="暂时无法确认操作，请稍后重试。"), 503
+            request.environ["mavis.tool_receipt"] = batch.receipt
+            return view_func(*args, **kwargs)
+
         @wraps(view_func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             # admins bypass everything
             if current_user.is_authenticated and getattr(current_user, "is_admin", False):
-                return view_func(*args, **kwargs)
+                return execute(*args, **kwargs)
             # members get unlimited access to the main-site tools
             if current_user.is_authenticated and getattr(current_user, "plan", "free") in {"member", "pro", "vip"}:
-                return view_func(*args, **kwargs)
+                return execute(*args, **kwargs)
 
             ip = get_client_ip()
 
@@ -206,7 +226,7 @@ def require_usage(tool_id: str) -> Callable:
                         ip=ip,
                     )
 
-            return view_func(*args, **kwargs)
+            return execute(*args, **kwargs)
 
         return wrapper
 
@@ -215,6 +235,13 @@ def require_usage(tool_id: str) -> Callable:
 
 def commit_usage(tool_id: str, *, success: bool = True, message: str | None = None, commit: bool = True) -> None:
     """Atomically bump the counter and write an audit log entry."""
+    if success and (receipt := request.environ.get("mavis.tool_receipt")):
+        if reserve_tool_success(tool_id, receipt) is None:
+            db.session.rollback()
+            abort(429, description="今日可用次数已用完。")
+        if commit:
+            db.session.commit()
+        return
     ip = get_client_ip()
     day = china_today_str()
 
@@ -247,7 +274,7 @@ def commit_usage(tool_id: str, *, success: bool = True, message: str | None = No
 def reserve_tool_success(tool_id: str, receipt: str) -> tuple[int, int] | None:
     """Conditional daily increment + receipt in the caller's transaction.
 
-    Only for staged results. The caller must roll back on any publication
+    For staged results and keyed requests. Roll back on any publication
     failure, and must never call commit_usage again for this operation.
     """
     from sqlalchemy.dialects.postgresql import insert as pg_insert

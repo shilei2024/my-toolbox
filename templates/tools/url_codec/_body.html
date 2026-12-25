@@ -20,7 +20,8 @@
     errEl.classList.add('d-none');
     try {
       const fd = new FormData(); fd.set('text', v); fd.set('action', action); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("url_codec.process") }}', { method:'POST', headers:{Accept:'application/json'},body:fd }); const d = await r.json();
+      const d = await submitEditor('{{ url_for("url_codec.process") }}', fd);
+      if (!d) return;
       if(d.ok) out.value = d.result; else { errEl.textContent = d.error; errEl.classList.remove('d-none'); out.value=''; }
     } catch(e) { errEl.textContent = '请求失败，请稍后重试。'; errEl.classList.remove('d-none'); }
   }

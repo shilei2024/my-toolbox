@@ -68,7 +68,12 @@
       Math.max(1,Math.round(width*ratio))+' × '+Math.max(1,Math.round(height*ratio))+' · 编码质量以导出为准';
   }
   $('#image-edit').addEventListener('toggle',schedulePreview);
-  form.addEventListener('input',schedulePreview);
+  form.addEventListener('input', event => {
+    if (event.target.closest('.iw-grid, #image-edit')) {
+      files.forEach(item => { item.operation = null; });
+    }
+    schedulePreview();
+  });
   function draw() {
     const list = $('#fileList'), result = $('#resultPreview');
     list.replaceChildren();
@@ -91,7 +96,7 @@
       thumb.style.objectFit = 'contain';
       thumb.alt = '';
       row.append(thumb,label,el('small',item.message || (item.ref?'输入为上次结果':'输入为原图')));
-      if (item.ref) row.append(button('用原图',()=>{item.ref=null;item.message='';draw();}));
+      if (item.ref) row.append(button('用原图',()=>{item.ref=null;item.operation=null;item.message='';draw();}));
       row.append(button('移除',()=>{URL.revokeObjectURL(item.preview);files.splice(i,1);draw();}));
       list.append(row);
       const data = item.result;
@@ -199,9 +204,17 @@
       if(item.ref)data.set('source',item.ref);
       else data.set(input.name,item.file);
       try{
-        const r=await fetch(form.action,{method:'POST',body:data,headers});
+        if (!item.operation || item.operation.url !== form.action) {
+          const bytes = crypto.getRandomValues(new Uint8Array(16));
+          const key = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+          item.operation = {url:form.action, key};
+        }
+        const r = await fetch(form.action, {
+          method:'POST', body:data, headers:{...headers, 'Idempotency-Key':item.operation.key}
+        });
         const d=await r.json();
         if(!files.includes(item))break;
+        if (r.status < 500 && r.status !== 409) item.operation = null;
         if(!r.ok || !d.ok){
           item.message=d.error?.message||d.error||'处理失败';
           error.textContent=item.message+'。已有下载仍是上次成功结果。';

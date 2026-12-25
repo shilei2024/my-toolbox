@@ -66,8 +66,8 @@
       fd.set('value', v); fd.set('unit',document.getElementById('tsUnit').value);
       fd.set('direction', dir);
       fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("timestamp.process") }}', { method: 'POST', headers:{Accept:'application/json'},body: fd });
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("timestamp.process") }}', fd);
+      if (!d) return;
       if (d.ok) {
         document.getElementById('resChina').textContent = d.result.china;
         document.getElementById('resUtc').textContent = d.result.utc;

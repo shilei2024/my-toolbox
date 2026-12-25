@@ -1,5 +1,9 @@
 # Changelog
 
+## 未发布 · MAVIS 2.1 Phase 05 性能与本地验收 / 2026-12-25
+
+- 合并首页额度查询和并发汇率刷新，缓存发票脚本，减少文本页布局偏移，保护主站重复请求与报销上传计次。[前后对照](docs/toolkit-v2.1/20-phase05-performance.md)及[回归与剩余风险](docs/toolkit-v2.1/21-phase05-acceptance.md)已归档，待用户体验。
+
 ## 未发布 · MAVIS 2.0 Phase 6 全站精修 / 2026-12-24
 
 - 精简主站旧样式，修复深色文字、键盘焦点、表单标签和大字号换行，改善 Gallery 首屏和视频减弱动态偏好。见[改动与性能实测](docs/ui-redesign/10-site-audit.md)及[92 个场景对照](docs/ui-redesign/phase-6/index.html)。待用户验收。
