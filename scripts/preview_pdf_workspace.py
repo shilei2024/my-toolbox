@@ -1,4 +1,4 @@
-"""Local, offline PDF review only. Run in a separate interpreter."""
+"""Local, offline toolkit review only. Run in a separate interpreter."""
 from __future__ import annotations
 
 import argparse
@@ -52,7 +52,7 @@ def main():
         def local_only(response):
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-                "img-src 'self' data:; frame-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"
+                "img-src 'self' data: blob:; frame-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"
             )
             return response
 

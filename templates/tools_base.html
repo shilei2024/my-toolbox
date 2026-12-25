@@ -69,7 +69,7 @@
 {% endblock %}
 {% block scripts_extra %}
 {% if tool.id in ['text_dedup','markdown_preview','data_convert','json_formatter','url_codec','base64','hash_calc','regex_tester','sql_formatter'] %}
-<script src="{{ 'js/text-actions.js'|static_url }}" data-worker="{{ 'js/text-count.js'|static_url }}"></script>
+<script defer src="{{ 'js/text-actions.js'|static_url }}" data-worker="{{ 'js/text-count.js'|static_url }}"></script>
 {% endif %}
 {% if image_actions %}
 <script src="{{ 'js/image-workspace.js'|static_url }}"></script>

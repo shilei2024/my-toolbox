@@ -230,12 +230,6 @@ document.addEventListener('DOMContentLoaded', () => {
     addToQueue(e.dataTransfer.files);
   });
   document.getElementById('ipQuery').addEventListener('input', filterQueue);
-  zone.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      input.click();
-    }
-  });
   input.addEventListener('change', () => { addToQueue(input.files); input.value = ''; });
   document.getElementById('ipStartBtn').addEventListener('click', event => processFiles(event.currentTarget));
   document.getElementById('ipClearQueueBtn').addEventListener('click', clearPendingQueue);

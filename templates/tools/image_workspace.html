@@ -27,7 +27,7 @@
       <p>先校正方向，再旋转、按像素裁剪、等比缩小。裁剪参数应用于每张选中图片。</p>
       <label><input type="checkbox" name="first_frame" value="1"> 动画仅保留首帧</label>
     </details>
-    <p>JPEG / BMP 使用白色背景，GIF 会减少色彩。结果可继续处理 10 分钟，下载最多 30 分钟。</p>
+    <p>JPEG / BMP 使用白色背景，GIF 会减少色彩。结果可继续处理 {{ [config.TEMP_FILE_TTL_MINUTES,10]|min }} 分钟，下载最多 {{ [config.TEMP_FILE_TTL_MINUTES,30]|min }} 分钟。</p>
     <div class="tp-actions">
       <button class="btn btn-primary" id="submitBtn">{{ '开始转换' if convert else '压缩图片' }}</button>
       <button class="pw-link" type="button" id="resetBtn">清空</button>

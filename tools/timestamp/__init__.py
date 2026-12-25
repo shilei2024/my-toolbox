@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException
 
 from flask import Blueprint, jsonify, render_template, request
 
@@ -55,10 +55,11 @@ def process():
         utc = dt.astimezone(timezone.utc)
         china = utc.astimezone(CHINA_TIMEZONE)
         micros = (utc - epoch) // timedelta(microseconds=1)
-        result = dict(china=china.isoformat(" "), utc=utc.isoformat(" "), iso=china.isoformat(),
+        result = dict(china=china.strftime("%Y-%m-%d %H:%M:%S UTC+08:00"),
+                      utc=utc.strftime("%Y-%m-%d %H:%M:%S UTC"), iso=china.isoformat(),
                       seconds=micros // 1000000, milliseconds=micros // 1000, microseconds=str(micros),
                       current_ts=int(datetime.now(timezone.utc).timestamp()))
-    except (ValueError, InvalidOperation, OverflowError, OSError):
+    except (ValueError, DecimalException, OverflowError, OSError):
         commit_usage("timestamp", success=False, message="日期或时间戳无效")
         return jsonify(error="请输入有效日期或指定正确的时间戳单位"), 400
     commit_usage("timestamp", success=True)
