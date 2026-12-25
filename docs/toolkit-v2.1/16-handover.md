@@ -1,6 +1,6 @@
 # 2026-12-24 · MAVIS 2.1 停工交接
 
-**下一步仅验收 PDF，等待用户决定。** 当前分支 `feature/mavis-toolkit-v2.1`。代码提交 `e2157e94e1f66a783d6ec9e82b53fd181eda7842`。应打开包含本文的后续文档提交，交接快照的完整 ID 用 `git log -1 --format=%H -- docs/toolkit-v2.1/16-handover.md` 查得。原 Windows 目录为 D 盘 Cursor-Project 下的 my-toolbox，换机使用克隆根目录。
+**历史快照。当前请先读 [Phase 04 交接](19-phase04-handover.md)。** 当时下一步为验收 PDF。 当前分支 `feature/mavis-toolkit-v2.1`。代码提交 `e2157e94e1f66a783d6ec9e82b53fd181eda7842`。应打开包含本文的后续文档提交，交接快照的完整 ID 用 `git log -1 --format=%H -- docs/toolkit-v2.1/16-handover.md` 查得。原 Windows 目录为 D 盘 Cursor-Project 下的 my-toolbox，换机使用克隆根目录。
 
 ## 从这里恢复
 

@@ -6,7 +6,7 @@
 
 用户已验收 PDF。图片、文本、开发、业务分批落地，之后修复时间戳接口兼容、离线映射操作与图片预览。按 [29 项迁移状态](18-upgrade-matrix.md) 查看归属和限制，按 [实测、截图与复现](17-phase04.md) 查看剩余验证。当前分支 `feature/mavis-toolkit-v2.1`，用 `git log -1 --format=%H -- docs/toolkit-v2.1/17-phase04.md` 查验本轮交付快照。阶段判断以此处为准，下方及 16 为历史记录。尚未批准发布。
 
-[换机恢复与停工交接](16-handover.md)
+[当前停工与换机交接](19-phase04-handover.md) · [Phase 03 历史交接](16-handover.md)
 
 ## Phase 03 · PDF 综合工作台
 

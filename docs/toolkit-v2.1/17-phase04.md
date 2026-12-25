@@ -67,3 +67,7 @@ JSON、SQL、URL、Base64、正则复用编辑动作。第二文本逐行对比�
 [逐项迁移矩阵](18-upgrade-matrix.md) 记录所有入口和约束。浏览器验证开发工具分类、rotate PDF、图片裁剪、文本对比、URL 解码、zip extractor 和 PDF 旋转。回车直达旋转，再次搜索可直接展开裁剪，已固定的图片压缩仍使用原路径。搜索不触发计费或外部请求。
 
 热态中位数由 59.2 ms（首轮 138.9） 至 57.1 ms（首轮 275.1）。[search1440](../ui-redesign/toolkit-phase04/search1440.png) · [search390](../ui-redesign/toolkit-phase04/search390.png)
+
+## 停工交接复核
+
+在原隔离副本同步 Phase 04 代码后重跑上面的 pytest 和 mocked.py。63 项及 34 个子测试通过（14.12 秒），冒烟 140/140。git diff --check 9d74e75 HEAD 通过。本轮未重跑浏览器场景、全库测试、独立 Gallery 的 lint、类型检查、构建或联网依赖审计。Flask/Jinja 变更由启动、模板渲染与接口回归覆盖。正式部署版本未核验。恢复入口见 [Phase 04 交接](19-phase04-handover.md)。
