@@ -15,3 +15,9 @@
 text_dedup、markdown_preview、data_convert 共用查找、替换、撤销、结果复用、复制、逐行对比与延时统计，5 万字符起按需 Worker。多行批处理只在去重和表格语义下执行，Markdown 手动提交防重。修复去重 trim、异构列并集、CSV 列错位和 XLSX 文本被识别为公式。CSV 保留原文，打开不可信公式仍需注意。unit_convert 保留极小值，color_convert 拒绝越界。22 项及 34 子测试通过，覆盖额度、XLSX 和边界。浏览器去重后回填、撤销、3 次替换与对比成功。
 
 热态中位数由 82.4 ms（首轮 154.7） 至 89.0 ms（首轮 323）。[text1440](../ui-redesign/toolkit-phase04/text1440.png) · [text390](../ui-redesign/toolkit-phase04/text390.png)
+
+## 03 开发 · 8 项
+
+JSON、SQL、URL、Base64、正则复用编辑动作。第二文本逐行对比只在页面内进行，提交工具仍走站内 API，请勿粘贴密钥。修复非标准 JSON、URL 首尾空白、无效 Base64、负时间和小数秒，SQL 延迟加载，正则仅保留前 200 个匹配（仍无执行超时）。哈希只发活动输入，UUID 支持快捷执行。23 项及 34 子测试通过，含 429、精度和解码。Chrome 验证 15 万字符计数和 JSON 格式化回填。
+
+热态中位数由 79.4 ms（首轮 79.5） 至 87.9 ms（首轮 311.6）。[dev1440](../ui-redesign/toolkit-phase04/dev1440.png) · [dev390](../ui-redesign/toolkit-phase04/dev390.png)

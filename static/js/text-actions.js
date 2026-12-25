@@ -20,8 +20,13 @@
       <button type="button" data-edit="next">下一个</button>
       <button type="button" data-edit="replace">全部替换</button>
     </div>
+    <details><summary>与另一份文本对比 · 本机处理</summary>
+      <textarea class="form-control" rows="4" autocomplete="off" spellcheck="false" aria-label="对照文本" placeholder="粘贴对照文本后点“对比”"></textarea>
+    </details>
     <pre tabindex="0" hidden></pre><small role="status"></small>`;
   panel.prepend(bar);
+  input.autocomplete='off';
+  input.spellcheck=false;
   const [find, replacement] = bar.querySelectorAll('input');
   const btn = name => bar.querySelector('[data-edit='+name+']');
   const stats = bar.querySelector('output'), info = bar.querySelector('small');
@@ -33,7 +38,7 @@
   const src = document.currentScript.dataset.worker;
   const readResult = () => output ? output.value : panel.querySelector('#mdPreview')?.innerText;
   if(!output && !panel.querySelector('#mdPreview')){
-    btn('reuse').hidden = btn('compare').hidden = true;
+    btn('reuse').hidden = true;
   }
   function refresh() {
     clearTimeout(timer);
@@ -118,7 +123,7 @@
   panel.addEventListener('converted',e=>{previousFormat=e.detail;});
   btn('compare').onclick=()=>{
     if(!diff.hidden){diff.hidden=true;return;}
-    const raw=readResult();
+    const raw=bar.querySelector('details').open ? bar.querySelector('textarea').value : readResult();
     if(!raw){info.textContent='请先生成结果';return;}
     const a=input.value.split('\n',2001),b=raw.split('\n',2001),rows=[];
     for(let i=0;i<Math.min(2000,Math.max(a.length,b.length)) && rows.length<100;i++){
@@ -134,7 +139,7 @@
   });
   window.addEventListener('pagehide',()=>{
     clearTimeout(timer);worker?.terminate();history.length=0;
-    input.value=find.value=replacement.value=diff.textContent='';
+    input.value=bar.querySelector('textarea').value=find.value=replacement.value=diff.textContent='';
     if(output)output.value='';
   });
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

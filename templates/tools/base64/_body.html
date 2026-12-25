@@ -61,12 +61,18 @@
     const btn = e.submitter;
     const action = btn.id === 'encodeBtn' ? 'encode' : 'decode';
     const fd = new FormData(this);
+    if (action === 'decode' && modeEl.value !== 'text') {
+      document.querySelector('[data-mode="text"]').click();
+      document.querySelector('#textInputArea textarea').focus();
+      return;
+    }
+    fd.delete(modeEl.value === 'text' ? 'file' : 'text');
     fd.set('action', action);
     fd.set('csrf_token', CSRF);
     document.getElementById('errorBox').classList.add('d-none');
     document.getElementById('decodedPreview').classList.add('d-none');
     try {
-      const r = await fetch('{{ url_for("base64.process") }}', { method:'POST', body:fd });
+      const r = await fetch('{{ url_for("base64.process") }}', { method:'POST', headers:{Accept:'application/json'},body:fd });
       const d = await r.json();
       if (d.ok) {
         document.getElementById('b64Output').value = d.result || '';

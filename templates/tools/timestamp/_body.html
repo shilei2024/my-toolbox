@@ -17,6 +17,7 @@
 <div class="mb-3">
   <label class="form-label">输入</label>
   <div class="input-group">
+    <label>时间戳单位<select id="tsUnit" class="form-select"><option value="auto">自动</option><option value="s">秒</option><option value="ms">毫秒</option><option value="us">微秒</option></select></label>
     <input type="text" aria-label="时间戳或日期" id="tsInput" class="form-control font-monospace" placeholder="1714003200 或 2025-01-01T00:00:00" />
     <button id="nowBtn" class="btn btn-outline-secondary"><i class="bi bi-lightning"></i> 当前时间</button>
   </div>
@@ -36,6 +37,7 @@
       <tr><td class="text-muted">ISO 8601</td><td><code id="resIso">—</code></td></tr>
       <tr><td class="text-muted">Unix 秒</td><td><code id="resSec">—</code> <button class="btn btn-sm btn-outline-secondary copyBtn" data-copy="resSec"><i class="bi bi-clipboard"></i></button></td></tr>
       <tr><td class="text-muted">Unix 毫秒</td><td><code id="resMs">—</code> <button class="btn btn-sm btn-outline-secondary copyBtn" data-copy="resMs"><i class="bi bi-clipboard"></i></button></td></tr>
+      <tr><td class="text-muted">Unix 微秒</td><td><code id="resUs">—</code> <button class="btn btn-sm btn-outline-secondary copyBtn" data-copy="resUs"><i class="bi bi-clipboard"></i></button></td></tr>
       <tr><td class="text-muted">当前时间戳</td><td><code id="resNow">—</code></td></tr>
     </table>
   </div>
@@ -61,16 +63,17 @@
     document.getElementById('resultCard').classList.add('d-none');
     try {
       const fd = new FormData();
-      fd.set('value', v);
+      fd.set('value', v); fd.set('unit',document.getElementById('tsUnit').value);
       fd.set('direction', dir);
       fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("timestamp.process") }}', { method: 'POST', body: fd });
+      const r = await fetch('{{ url_for("timestamp.process") }}', { method: 'POST', headers:{Accept:'application/json'},body: fd });
       const d = await r.json();
       if (d.ok) {
         document.getElementById('resChina').textContent = d.result.china;
         document.getElementById('resUtc').textContent = d.result.utc;
         document.getElementById('resIso').textContent = d.result.iso;
         document.getElementById('resSec').textContent = d.result.seconds;
+        document.getElementById('resUs').textContent = d.result.microseconds;
         document.getElementById('resMs').textContent = d.result.milliseconds;
         document.getElementById('resNow').textContent = d.result.current_ts;
         document.getElementById('resultCard').classList.remove('d-none');
@@ -88,7 +91,7 @@
 
   document.getElementById('ts2dtBtn').onclick = function() { dir='ts2dt'; this.className='btn btn-primary w-100'; document.getElementById('dt2tsBtn').className='btn btn-outline-secondary w-100'; input.placeholder='1714003200 或 1714003200000'; };
   document.getElementById('dt2tsBtn').onclick = function() { dir='dt2ts'; this.className='btn btn-primary w-100'; document.getElementById('ts2dtBtn').className='btn btn-outline-secondary w-100'; input.placeholder='2025-01-01T00:00:00 或 2025-01-01 08:00:00'; };
-  document.getElementById('nowBtn').onclick = function() { document.getElementById('ts2dtBtn').click(); const now=Math.floor(Date.now()/1000); input.value=now; send(); };
+  document.getElementById('nowBtn').onclick = function() { document.getElementById('ts2dtBtn').click(); const now=Math.floor(Date.now()/1000); document.getElementById('tsUnit').value='s';input.value=now; send(); };
   input.addEventListener('keydown', function(e) { if (e.key==='Enter') send(); });
 
 })();

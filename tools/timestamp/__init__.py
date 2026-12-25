@@ -1,7 +1,8 @@
 """Timestamp converter — Unix ↔ datetime bidirectional. 100% Python stdlib."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, jsonify, render_template, request
 
@@ -32,48 +33,33 @@ def process():
         commit_usage("timestamp", success=False, message="输入为空")
         return jsonify(error="请输入时间戳或日期时间"), 400
 
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
     try:
         if direction == "ts2dt":
-            ts = float(raw)
-            if raw.find(".") == -1 and abs(ts) >= 100_000_000_000_000:
-                ts = ts / 1_000_000.0  # microseconds
-            elif raw.find(".") == -1 and abs(ts) >= 100_000_000_000:
-                ts = ts / 1000.0  # milliseconds
-            dt_utc = datetime.fromtimestamp(ts, tz=timezone.utc)
-            dt_china = dt_utc.astimezone(CHINA_TIMEZONE)
-            current_ts = int(datetime.now(timezone.utc).timestamp())
-            commit_usage("timestamp", success=True)
-            return jsonify(
-                ok=True,
-                result={
-                    "china": dt_china.strftime("%Y-%m-%d %H:%M:%S UTC+08:00"),
-                    "utc": dt_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
-                    "iso": dt_china.isoformat(),
-                    "seconds": int(ts),
-                    "milliseconds": int(ts * 1000),
-                    "current_ts": current_ts,
-                },
-            )
-        else:
+            number = Decimal(raw)
+            if not number.is_finite() or abs(number) > 10**18:
+                raise ValueError
+            unit = request.form.get("unit", "auto")
+            if unit == "auto":
+                unit = "s" if "." in raw or abs(number) < 10**11 else ("ms" if abs(number) < 10**14 else "us")
+            factor = {"s": 1000000, "ms": 1000, "us": 1}.get(unit)
+            if not factor:
+                raise ValueError
+            dt = epoch + timedelta(microseconds=int(number * factor))
+        elif direction == "dt2ts":
             dt = datetime.fromisoformat(raw)
             if dt.tzinfo is None:
-                # A date entered without an offset is interpreted as China time.
                 dt = dt.replace(tzinfo=CHINA_TIMEZONE)
-            ts = int(dt.timestamp())
-            dt_china = dt.astimezone(CHINA_TIMEZONE)
-            dt_utc = dt.astimezone(timezone.utc)
-            commit_usage("timestamp", success=True)
-            return jsonify(
-                ok=True,
-                result={
-                    "china": dt_china.strftime("%Y-%m-%d %H:%M:%S UTC+08:00"),
-                    "utc": dt_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
-                    "iso": dt_china.isoformat(),
-                    "seconds": ts,
-                    "milliseconds": ts * 1000,
-                    "current_ts": int(datetime.now(timezone.utc).timestamp()),
-                },
-            )
-    except (ValueError, OSError) as e:
-        commit_usage("timestamp", success=False, message=str(e))
-        return jsonify(error=f"转换失败：{e}"), 400
+        else:
+            raise ValueError
+        utc = dt.astimezone(timezone.utc)
+        china = utc.astimezone(CHINA_TIMEZONE)
+        micros = (utc - epoch) // timedelta(microseconds=1)
+        result = dict(china=china.isoformat(" "), utc=utc.isoformat(" "), iso=china.isoformat(),
+                      seconds=micros // 1000000, milliseconds=micros // 1000, microseconds=str(micros),
+                      current_ts=int(datetime.now(timezone.utc).timestamp()))
+    except (ValueError, InvalidOperation, OverflowError, OSError):
+        commit_usage("timestamp", success=False, message="日期或时间戳无效")
+        return jsonify(error="请输入有效日期或指定正确的时间戳单位"), 400
+    commit_usage("timestamp", success=True)
+    return jsonify(ok=True, result=result)

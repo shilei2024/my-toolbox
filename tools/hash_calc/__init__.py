@@ -57,6 +57,6 @@ def process():
         result = h.hexdigest()
         commit_usage("hash_calc", success=True)
         return jsonify(ok=True, result=result, algo=algo.upper(), source=source)
-    except Exception as e:
-        commit_usage("hash_calc", success=False, message=str(e))
-        return jsonify(error=f"计算失败：{e}"), 500
+    except Exception:
+        commit_usage("hash_calc", success=False, message="计算失败")
+        return jsonify(error="无法读取输入"), 500

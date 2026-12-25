@@ -1,7 +1,6 @@
 """SQL formatter / beautifier."""
 from __future__ import annotations
 
-import sqlparse
 
 from flask import Blueprint, jsonify, render_template, request
 
@@ -31,6 +30,7 @@ def process():
         return jsonify(error="请输入 SQL 语句"), 400
 
     try:
+        import sqlparse
         if action == "format":
             result = sqlparse.format(
                 sql,
@@ -50,6 +50,6 @@ def process():
 
         commit_usage("sql_formatter", success=True)
         return jsonify(ok=True, result=result, statements=stmt_count)
-    except Exception as e:
-        commit_usage("sql_formatter", success=False, message=str(e))
-        return jsonify(error=f"处理失败：{e}"), 500
+    except Exception:
+        commit_usage("sql_formatter", success=False, message="SQL 格式化失败")
+        return jsonify(error="无法格式化，请检查语句或分段输入"), 400

@@ -2,7 +2,7 @@
 {% from "workspace/icons.html" import icon, tool_icons %}
 {% block title %}{{ tool.name }} — {{ site_name }}{% endblock %}
 {% block head_extra %}
-{% if tool.id in ['text_dedup','markdown_preview','data_convert','color_convert','unit_convert'] %}
+{% if tool.id in ['text_dedup','markdown_preview','data_convert','color_convert','unit_convert','base64','url_codec','timestamp','hash_calc','regex_tester','json_formatter','sql_formatter','uuid_gen'] %}
 <link rel="stylesheet" href="{{ 'css/text-actions.css'|static_url }}">
 {% endif %}
 <link rel="stylesheet" href="{{ 'css/tool-page.css'|static_url }}" />
@@ -34,6 +34,9 @@
   </header>
   <div class="tp-layout{{ ' tp-files' if compact }}">
     <div class="tp-panel{{ ' tp-editor' if group in ['developer','text'] }}">
+      {% if group == 'developer' and tool.id not in ['timestamp','uuid_gen'] %}
+      <p class="text-muted">编辑、查找及对比在本页完成。执行工具会向本站提交内容，请先移除密钥和访问凭据。</p>
+      {% endif %}
       {% include body_template %}
     </div>
     {% if compact or tool.id in ['fcst_merge','reimbursement'] %}
@@ -65,7 +68,7 @@
 </article>
 {% endblock %}
 {% block scripts_extra %}
-{% if tool.id in ['text_dedup','markdown_preview','data_convert'] %}
+{% if tool.id in ['text_dedup','markdown_preview','data_convert','json_formatter','url_codec','base64','hash_calc','regex_tester','sql_formatter'] %}
 <script src="{{ 'js/text-actions.js'|static_url }}" data-worker="{{ 'js/text-count.js'|static_url }}"></script>
 {% endif %}
 {% if image_actions %}

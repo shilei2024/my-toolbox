@@ -72,7 +72,10 @@ def process():
                 raw = raw.split(",", 1)[1]
             raw = raw.strip()
             try:
-                decoded = base64.b64decode(raw)
+                encoded = ''.join(raw.split())
+                if not encoded:
+                    raise ValueError
+                decoded = base64.b64decode(encoded, validate=True)
             except Exception:
                 commit_usage("base64", success=False, message="Base64 解码失败")
                 return jsonify(error="Base64 字符串无效，无法解码"), 400
@@ -107,9 +110,9 @@ def process():
                 commit_usage("base64", success=False, message="无法解码为文本")
                 return jsonify(error="解码结果不是文本也不是可识别的图片"), 400
 
-    except Exception as e:
-        commit_usage("base64", success=False, message=str(e))
-        return jsonify(error=f"处理失败：{e}"), 500
+    except Exception:
+        commit_usage("base64", success=False, message="处理失败")
+        return jsonify(error="无法处理该内容"), 500
 
 
 @tool_bp.get("/download/<filename>")

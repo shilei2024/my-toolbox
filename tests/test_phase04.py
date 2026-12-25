@@ -68,3 +68,18 @@ class WorkspaceTests04(unittest.TestCase):
         with self.c.get(out['url']) as res:
             cell = load_workbook(io.BytesIO(res.data)).active['B3']
             self.assertEqual((cell.value,cell.data_type), ('=2+2','s'))
+
+    def test_developer(self):
+        moment = self.post('timestamp', direction='dt2ts', value='2026-01-01T08:00:00.789').json['result']
+        self.assertEqual(moment['milliseconds'], 1767225600789)
+        self.assertEqual(self.post('timestamp', value='-1', unit='us').json['result']['microseconds'], '-1')
+        self.assertEqual(self.post('base64', text='!!!', action='decode').status_code, 400)
+        self.assertEqual(self.post('base64', text='YQ==\n', action='decode').json['result'], 'a')
+        self.assertEqual(self.post('url-codec', text=' A+ ').json['result'], '%20A%2B%20')
+        out = self.post('regex-tester', pattern='a', text='a'*230).json
+        self.assertEqual((out['count'], len(out['matches'])), (230, 200))
+        self.assertEqual(self.post('sql-formatter', sql='SELECT 1; SELECT 2;').json['statements'], 2)
+        self.assertEqual(self.post('json-formatter', text='[NaN]').status_code, 400)
+        self.assertEqual(self.post('json-formatter', text='[]').status_code, 200)
+        with patch.dict(self.app.config, ANON_FREE_LIMIT=1):
+            self.assertEqual(self.post('json-formatter', text='[]').status_code, 429)

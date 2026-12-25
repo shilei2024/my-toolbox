@@ -44,7 +44,11 @@ def process():
 
     try:
         compiled = re.compile(pattern, flags)
-        matches = list(compiled.finditer(text))
+        matches = []
+        count = 0
+        for count, match in enumerate(compiled.finditer(text), 1):
+            if count <= 200:
+                matches.append(match)
         results = []
         for m in matches:
             results.append({
@@ -56,12 +60,12 @@ def process():
         commit_usage("regex_tester", success=True)
         return jsonify(
             ok=True,
-            count=len(results),
-            matches=results[:200],
-            highlighted=_highlight(text, matches[:200]),
+            count=count,
+            matches=results,
+            highlighted=_highlight(text, matches),
         )
     except re.error as e:
-        commit_usage("regex_tester", success=False, message=str(e))
+        commit_usage("regex_tester", success=False, message="正则表达式错误")
         return jsonify(error=f"正则表达式错误：{e}"), 400
 
 

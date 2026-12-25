@@ -26,7 +26,7 @@ def index():
 @require_usage("url_codec")
 def process():
     action = request.form.get("action", "encode")
-    raw = request.form.get("text", "").strip()
+    raw = request.form.get("text", "")
     if not raw:
         commit_usage("url_codec", success=False, message="输入为空")
         return jsonify(error="请输入文本"), 400
@@ -38,6 +38,6 @@ def process():
             result = unquote(raw)
         commit_usage("url_codec", success=True)
         return jsonify(ok=True, result=result)
-    except Exception as e:
-        commit_usage("url_codec", success=False, message=str(e))
-        return jsonify(error=f"处理失败：{e}"), 400
+    except Exception:
+        commit_usage("url_codec", success=False, message="处理失败")
+        return jsonify(error="编码失败，请检查内容"), 400

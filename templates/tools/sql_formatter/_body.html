@@ -22,7 +22,7 @@
     document.getElementById('errorBox').classList.add('d-none');
     try {
       const fd = new FormData(); fd.set('sql', sql); fd.set('action', action); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("sql_formatter.process") }}', {method:'POST', body:fd});
+      const r = await fetch('{{ url_for("sql_formatter.process") }}', {method:'POST', headers:{Accept:'application/json'},body:fd});
       const d = await r.json();
       if(d.ok){
         out.value = d.result;
