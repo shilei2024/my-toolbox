@@ -47,7 +47,7 @@ def process():
             continue
         if key not in seen:
             seen.add(key)
-            result.append(line)
+            result.append(line.strip() if trim else line)
 
     if sort_output:
         result.sort()

@@ -11,6 +11,7 @@
 #   other     — 其他工具 (fallback)
 tools:
   - id: pdf_merge
+    keywords: "merge pdf combine pdf 拼接 合并文档"
     name: PDF 合并
     description: 把多个 PDF 按你拖拽的顺序合并成一个文件。
     icon: bi-files
@@ -22,6 +23,7 @@ tools:
     order: 10
 
   - id: pdf_split
+    keywords: "split pdf extract pages 提取页面 分割"
     name: PDF 拆分
     description: 按页码范围提取页面，支持 `1-3,5,7-9` 或多段拆成多个文件。
     icon: bi-scissors
@@ -33,6 +35,7 @@ tools:
     order: 20
 
   - id: pdf_watermark
+    keywords: "watermark pdf 加印 防盗"
     name: PDF 加水印
     description: 给 PDF 每页盖半透明斜向文字水印，可调字号/颜色/透明度/旋转。
     icon: bi-stamp
@@ -44,6 +47,7 @@ tools:
     order: 30
 
   - id: pdf_rotate
+    keywords: "rotate pdf turn pdf 页面转向 旋转pdf 调整方向"
     name: PDF 旋转
     description: 把 PDF 页面顺时针旋转 90°/180°/270°，可选全部或指定页码。
     icon: bi-arrow-clockwise
@@ -55,6 +59,7 @@ tools:
     order: 35
 
   - id: pdf_to_word
+    keywords: "pdf to docx 文档转换"
     name: PDF 转 Word
     description: 把 PDF 转成可编辑的 .docx，尽量保留文字/表格/图片布局。
     icon: bi-file-earmark-word
@@ -70,6 +75,7 @@ tools:
   # 并重启应用后，首页自动显示「AI 作图」卡片并跳转到新链路；留空则隐藏。
   # 旧 Flask 实现 tools/ai_image 已移除，/tools/ai-image 不再注册路由。
   - id: ai_image
+    keywords: "ai image generator 文生图 生图"
     name: AI 作图
     description: 输入一句话，AI 生成方形/横版/竖版图片（新链路 Gallery）。
     icon: bi-brush
@@ -82,8 +88,11 @@ tools:
     order: 40
 
   - id: image_compress
+    keywords: "compress image resize image 图片缩小 修改尺寸 调整大小 照片压缩 图片裁剪 图片旋转 裁图 crop rotate image"
+    shortcuts:
+      image-edit: "图片旋转 图片裁剪 裁图 裁剪 旋转图片 crop rotateimage imagerotate"
     name: 图片压缩
-    description: 本地压缩 PNG/JPG/WebP，保留透明通道，可调质量。
+    description: 本机预览，提交到本站批量压缩、缩放、旋转或裁剪图片。
     icon: bi-image
     color: "#fd7e14"
     route: /tools/image-compress
@@ -93,6 +102,7 @@ tools:
     order: 50
 
   - id: fcst_merge
+    keywords: "forecast merge 预测表 料号映射"
     name: FCST 预测合并
     description: 上传 FCST 预测文件，按品号汇总每月预测，匹配料号映射表输出原厂料号/品牌。
     icon: bi-table
@@ -105,6 +115,7 @@ tools:
     order: 60
 
   - id: image_convert
+    keywords: "convert image jpg png webp gif bmp 照片转格式 图片转jpg 图片转png"
     name: 图片格式转换
     description: PNG / JPG / WEBP / GIF / BMP 任意互转，可调 JPEG 质量。
     icon: bi-arrow-left-right
@@ -116,6 +127,7 @@ tools:
     order: 55
 
   - id: image_to_pdf
+    keywords: "images to pdf jpg转pdf 照片合并"
     name: 图片转 PDF
     description: 把多张图片按顺序合并成一个 PDF 文件。
     icon: bi-file-earmark-pdf
@@ -127,6 +139,7 @@ tools:
     order: 45
 
   - id: json_formatter
+    keywords: "json beautify pretty print json压缩 格式校验"
     name: JSON 格式化
     description: 粘贴 JSON，一键美化或压缩，自动校验格式错误。
     icon: bi-braces
@@ -138,8 +151,9 @@ tools:
     order: 70
 
   - id: timestamp
+    keywords: "unix epoch time converter 时间转换 毫秒 微秒"
     name: 时间戳转换
-    description: Unix 秒 / 毫秒 ↔ 可读日期时间，自动检测格式，显示实时时间。
+    description: Unix 秒 / 毫秒 / 微秒与日期时间互转，可指定单位。
     icon: bi-clock
     color: "#20c997"
     route: /tools/timestamp
@@ -149,6 +163,9 @@ tools:
     order: 75
 
   - id: base64
+    keywords: "base64 encode base64 decode b64 base64解码 base64编码 data uri"
+    shortcuts:
+      decodeBtn: "解码 decode"
     name: Base64 编解码
     description: 文本 / 文件 / 图片 Data URI ↔ Base64 双向转换，支持图片解码预览。
     icon: bi-file-binary
@@ -160,6 +177,9 @@ tools:
     order: 80
 
   - id: url_codec
+    keywords: "url encode url decode uri 百分号编码 url解码 url编码"
+    shortcuts:
+      decodeBtn: "解码 decode"
     name: URL 编解码
     description: URL Encode / Decode，一键编码或解码 URL 字符串。
     icon: bi-link-45deg
@@ -171,6 +191,7 @@ tools:
     order: 85
 
   - id: uuid_gen
+    keywords: "uuid generator guid 唯一标识"
     name: UUID 生成器
     description: 批量生成 UUID v1 / v4，支持大写、一键复制全部。
     icon: bi-fingerprint
@@ -183,6 +204,7 @@ tools:
 
   # ===== 第二梯队 =====
   - id: qr_gen
+    keywords: "qr code generator 生成二维码 扫码"
     name: 二维码生成
     description: 输入文本或链接，生成可自定义颜色和尺寸的二维码 PNG。
     icon: bi-qr-code
@@ -194,6 +216,7 @@ tools:
     order: 56
 
   - id: hash_calc
+    keywords: "hash calculator checksum 文件校验 摘要"
     name: 哈希计算
     description: 计算文本或文件的 MD5 / SHA1 / SHA256 / SHA512 哈希值。
     icon: bi-hash
@@ -205,8 +228,9 @@ tools:
     order: 91
 
   - id: regex_tester
+    keywords: "regular expression regex 正则表达式 匹配"
     name: 正则测试器
-    description: 输入正则表达式和文本，实时查看匹配结果和捕获组。
+    description: 输入正则表达式和文本，测试匹配结果和捕获组。
     icon: bi-code-square
     color: "#6f42c1"
     route: /tools/regex-tester
@@ -216,6 +240,7 @@ tools:
     order: 92
 
   - id: sql_formatter
+    keywords: "format sql sql beautifier sql美化"
     name: SQL 格式化
     description: SQL 语句美化、压缩，自动检测语句数量。
     icon: bi-database
@@ -227,6 +252,7 @@ tools:
     order: 93
 
   - id: word_to_pdf
+    keywords: "docx to pdf docx转pdf"
     name: Word 转 PDF
     description: 上传 .docx 文件，转换为 PDF 格式。
     icon: bi-file-earmark-pdf
@@ -239,8 +265,9 @@ tools:
 
   # ===== 第三梯队 =====
   - id: markdown_preview
+    keywords: "md preview render markdown md预览"
     name: Markdown 预览
-    description: 输入 Markdown，实时预览渲染效果，支持表格、代码块、列表。
+    description: 输入 Markdown，按 Ctrl+Enter 渲染预览，支持表格、代码块、列表。
     icon: bi-markdown
     color: "#6f42c1"
     route: /tools/markdown-preview
@@ -250,6 +277,10 @@ tools:
     order: 100
 
   - id: text_dedup
+    keywords: "deduplicate lines remove duplicates 去掉重复行 文本对比 text diff 文本替换 查找替换 字数统计"
+    shortcuts:
+      compare: "文本对比 文本比较 textdiff diff"
+      replace: "查找替换 文本替换 替换"
     name: 文本去重
     description: 粘贴多行文本，去重、排序、统计行数。
     icon: bi-funnel
@@ -261,6 +292,7 @@ tools:
     order: 105
 
   - id: unit_convert
+    keywords: "unit converter 单位转换 长度换算"
     name: 单位换算
     description: 长度、重量、温度、存储容量、时间单位互转。
     icon: bi-rulers
@@ -272,6 +304,7 @@ tools:
     order: 110
 
   - id: color_convert
+    keywords: "color converter hex rgb 色值"
     name: 颜色转换
     description: HEX ↔ RGB ↔ HSL 颜色值互转，实时预览色块。
     icon: bi-palette
@@ -283,8 +316,9 @@ tools:
     order: 115
 
   - id: data_convert
+    keywords: "data converter csv tsv json excel xlsx 表格转换 json转csv csv转json"
     name: 数据格式转换
-    description: CSV ↔ JSON ↔ Excel(.xlsx) ↔ TSV 数据格式互转。
+    description: CSV、TSV、JSON 互转，支持导出 Excel (.xlsx)。
     icon: bi-arrow-left-right
     color: "#0dcaf0"
     route: /tools/data-convert
@@ -294,6 +328,7 @@ tools:
     order: 120
 
   - id: pdf_compress
+    keywords: "compress pdf 缩小pdf pdf瘦身"
     name: PDF 压缩
     description: 减小 PDF 文件大小，可调压缩等级，预览压缩前后体积变化。
     icon: bi-file-earmark-zip
@@ -305,6 +340,7 @@ tools:
     order: 36
 
   - id: pdf_protect
+    keywords: "protect pdf encrypt pdf pdf加密 pdf解锁"
     name: PDF 解锁/加密
     description: 移除 PDF 打开密码或给 PDF 添加密码保护。
     icon: bi-shield-lock
@@ -316,6 +352,7 @@ tools:
     order: 37
 
   - id: reimbursement
+    keywords: "expense claims 发票报销 报销封面"
     name: 报销助手
     description: 上传发票自动生成报销封面，支持应酬费/派车/出差明细，一键批量打印。
     icon: bi-receipt
@@ -328,6 +365,7 @@ tools:
     order: 65
 
   - id: invoice_printer
+    keywords: "invoice printer zip extractor 发票打印 批量打印 解压发票"
     name: 发票提取与批量打印
     description: 上传ZIP、PDF或图片；安全提取压缩包内发票后，统一预览、批量打印或导出。
     icon: bi-printer

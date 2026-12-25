@@ -49,7 +49,7 @@
       {%- elif external -%}{{ '查看创作选项' if key == 'ai_image' else '外部应用' }}
       {%- elif current_user.is_authenticated and (is_admin or current_user.plan in ('member','vip','pro')) -%}不限次数
       {%- else -%}
-        {% set left = remaining_for(key) if current_user.is_authenticated else anonymous_remaining.get(key, config.ANON_FREE_LIMIT) %}
+        {% set left = catalog_remaining[key] %}
         <span{% if left == 0 %} class="mv-exhausted"{% endif %}>{{ '今日剩余' if current_user.is_authenticated else '可试用' }} {{ left }} 次</span>
       {%- endif -%}
       </small>

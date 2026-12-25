@@ -36,6 +36,9 @@
 <script>
 (function() {
   const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+  document.getElementById('uuidCount').addEventListener('keydown', e=>{
+    if(e.key==='Enter')document.getElementById('genBtn').click();
+  });
   document.getElementById('genBtn').onclick = async function() {
     const cnt = parseInt(document.getElementById('uuidCount').value) || 1;
     const ver = document.getElementById('uuidVer').value;
@@ -44,8 +47,8 @@
     document.getElementById('uuidResult').classList.add('d-none');
     try {
       const fd = new FormData(); fd.set('count', cnt); fd.set('version', ver); fd.set('uppercase', upper); fd.set('csrf_token', CSRF);
-      const r = await fetch('{{ url_for("uuid_gen.process") }}', { method:'POST', body:fd });
-      const d = await r.json();
+      const d = await submitEditor('{{ url_for("uuid_gen.process") }}', fd);
+      if (!d) return;
       if(d.ok) {
         document.getElementById('uuidList').value = d.uuids.join('\n');
         document.getElementById('uuidCountSpan').textContent = d.count;

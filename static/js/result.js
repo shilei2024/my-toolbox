@@ -105,6 +105,11 @@
 
     if (resetBtn) resetBtn.addEventListener("click", reset);
 
+    let uncertain;
+    const changed = () => { uncertain = null; };
+    form.addEventListener("input", changed);
+    form.addEventListener("filesupdated", changed);
+    form.addEventListener("reset", changed);
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (form.inert) return;
@@ -116,16 +121,18 @@
 
       try {
         const fd = new FormData(form);
+        uncertain ||= toolRequestHeaders();
         const resp = await fetch(form.action, {
           method: form.method || "POST",
           body: fd,
-          headers: { "Accept": "application/json" },
+          headers: { "Accept": "application/json", ...uncertain },
         });
 
         // try JSON first
         let data = null;
         try { data = await resp.json(); } catch (_) {}
 
+        if (data && resp.status !== 409 && resp.status < 500) uncertain = null;
         if (!resp.ok || (data && data.error)) {
           const msg = (data && data.error) || `请求失败 (HTTP ${resp.status})`;
           showError(msg);
@@ -222,7 +229,7 @@
         result.classList.remove("d-none");
         try { result.scrollIntoView({ behavior: "auto", block: "start" }); } catch (_) {}
       } catch (err) {
-        showError("无法完成请求，请检查网络后重试。");
+        showError("结果未确认，请核对剩余次数，避免重复提交。");
       } finally {
         form.inert = false;
         if (submitBtn) submitBtn.disabled = false;

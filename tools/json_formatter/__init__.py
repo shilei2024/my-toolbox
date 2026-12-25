@@ -32,15 +32,21 @@ def process():
         return jsonify(error="请输入 JSON 文本"), 400
 
     try:
-        parsed = json.loads(raw)
+        def invalid_constant(_):
+            raise ValueError
+        parsed = json.loads(raw, parse_constant=invalid_constant)
+        if isinstance(parsed, float) and abs(parsed) == float("inf"):
+            raise ValueError
         if action == "format":
-            result = json.dumps(parsed, ensure_ascii=False, indent=2)
+            result = json.dumps(parsed, allow_nan=False, ensure_ascii=False, indent=2)
         elif action == "compress":
-            result = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
+            result = json.dumps(parsed, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
         else:
-            result = json.dumps(parsed, ensure_ascii=False, indent=2)
+            result = json.dumps(parsed, allow_nan=False, ensure_ascii=False, indent=2)
         commit_usage("json_formatter", success=True)
         return jsonify(ok=True, result=result)
     except json.JSONDecodeError as e:
         commit_usage("json_formatter", success=False, message=str(e))
         return jsonify(error=f"JSON 格式错误：{e}"), 400
+    except (ValueError, RecursionError):
+        return jsonify(error="数值或嵌套层级超出 JSON 支持范围"), 400

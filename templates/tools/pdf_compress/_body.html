@@ -1,21 +1,7 @@
-{% from 'tools/_files.html' import upload, result with context %}
-<p class="text-muted">上传 PDF，选择压缩等级，预览压缩前后体积变化。</p>
-
-<form action="{{ url_for('pdf_compress.process') }}" method="post" enctype="multipart/form-data" data-async="1" data-preview="pdf">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-  {{ upload('pdf', '.pdf', 'PDF') }}
-  <div class="row g-2 mb-3">
-    <div class="col-md-4">
-      <label class="form-label small">压缩等级</label>
-      <select name="level" class="form-select">
-        <option value="light">轻度（保留最多细节）</option>
-        <option value="medium" selected>标准（推荐）</option>
-        <option value="aggressive">激进（最小体积）</option>
-      </select>
-    </div>
-  </div>
-  <button type="submit" class="btn btn-primary" id="submitBtn"><i class="bi bi-file-earmark-zip"></i> 开始压缩</button>
-  <span role="status" id="busy" class="ms-2 text-muted d-none"><span class="spinner-border spinner-border-sm"></span> 压缩中…</span>
-</form>
-
-{{ result(tool.id) }}
+<label for="pw-level">压缩等级</label>
+<select name="level" class="form-select" id="pw-level">
+  <option value="light">轻度 · 跳过已编码的内容流</option>
+  <option value="medium" selected>标准 · 重新压缩页面内容流</option>
+  <option value="aggressive">深度 · 同时清除文档信息与 XMP 元数据</option>
+</select>
+<p>不降低图片分辨率。扫描件可能没有明显变化，文件也可能变大。深度压缩不能用于彻底脱敏。</p>

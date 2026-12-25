@@ -1,4 +1,8 @@
 /* Business surfaces keep their own data, pagination and modal controllers. */
+.site-main:has([data-group=business]),.mv-tool-page[data-group=business] * { box-sizing:border-box; }
+#ipFind:not([hidden]) { display:block; margin-block:12px; }
+#ipQuery { width:min(100%,22rem); display:block; }
+.ip-queue-item .ip-q-main .ip-q-name { display:block; }
 .mv-tool-page[data-group=business] {
   --ip-primary:var(--mv-accent);
   --ip-secondary:var(--mv-muted);
